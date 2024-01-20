@@ -9,44 +9,52 @@ if [ -e "$dossier" ]; then
 else
     echo -e "n'a pas été trouvé.\033[0m"
     echo -n -e "\033[96mCréation de l'environnement : . . .\033[0m"
-    python3 -m venv .venv || { echo -e "\x1b[6D\033[91mErreur lors de la création de l'environnement.\033[0m"; exit 1; } && echo -e "\x1b[6D\033[92mFait !"
+    python3 -m venv .venv || {
+        echo -e "\x1b[6D\033[91mErreur lors de la création de l'environnement.\033[0m"
+        exit 1
+    } && echo -e "\x1b[6D\033[92mFait !"
 fi
 
 env=$(dirname $(dirname $(which python3)))
 if ! [[ "$env" == *"/.venv" ]]; then
     echo -n -e "\033[96mActivation de l'environnement : . . .\033[0m"
     if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-        { echo -e "\033[5D\033[91mERREUR !\nIl faut faire : \033[93msource ./env.sh\033[0m"; exit 1; }
+        {
+            echo -e "\033[5D\033[91mERREUR !\nIl faut faire : \033[93msource ./env.sh\033[0m"
+            exit 1
+        }
     else
-        source ./.venv/bin/activate || { echo -e "\x1b[6D\033[91mErreur lors de l'activation de l'environnement.\033[0m"; exit 1; } && echo -e "\033[5D\033[92mFait !\033[0m\n"
+        source ./.venv/bin/activate || {
+            echo -e "\x1b[6D\033[91mErreur lors de l'activation de l'environnement.\033[0m"
+            exit 1
+        } && echo -e "\033[5D\033[92mFait !\033[0m\n"
     fi
-else 
+else
     echo -e "\033[92mEnvironement déjà actif\033[0m"
 fi
-
 
 echo -e "\033[96mVérification des dépendances\033[0m"
 echo -n -e "\033[96m(prend un peu de temps)\033[0m\r"
 
 freeze=$(mktemp)
-pip freeze > "$freeze"
+pip freeze >"$freeze"
 requi=$(cat requirements.txt)
 tmpfile_err=$(mktemp)
 
 if [ "$(cat "$freeze")" != "$requi" ]; then
     echo -e "\033[96mIl y a eu des changements dans les dépendances : \033[0m"
-    diff -u "$freeze" requirements.txt 
+    diff -u "$freeze" requirements.txt
     echo -e "\033[96mInstallation...\033[0m"
     packages_to_install=$(comm -13 <(sort "$freeze") <(sort requirements.txt))
     if [ -n "$packages_to_install" ]; then
-            pip install $(echo "$packages_to_install")
-            if [ $? -eq 0 ]; then
-                echo -e "\033[92mDépendances installées avec succès!\033[0m"
-            else
-                echo -e "\x1b[6D\033[91mErreur lors de l'installation des dépendances.\033[0m"
-            fi
+        pip install $(echo "$packages_to_install")
+        if [ $? -eq 0 ]; then
+            echo -e "\033[92mDépendances installées avec succès!\033[0m"
         else
-            echo -e "\033[92mAucune dépendance à installer.\033[0m"
+            echo -e "\x1b[6D\033[91mErreur lors de l'installation des dépendances.\033[0m"
+        fi
+    else
+        echo -e "\033[92mAucune dépendance à installer.\033[0m"
     fi
 
     echo -e "\033[96mDésinstallation...\033[0m"
@@ -62,7 +70,7 @@ if [ "$(cat "$freeze")" != "$requi" ]; then
         echo -e "\033[92mAucune dépendance à désinstaller.\033[0m"
     fi
 
-else 
+else
     echo -e "\033[92mRien n'a changé !\033[0K\033[0m"
 fi
 
