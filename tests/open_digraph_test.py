@@ -1,20 +1,21 @@
+from modules import open_digraph as od
+# from modules import *
+import unittest
 import sys
 import os
-# root = os.path.normpath(os.path.join("__file__",".."))
-# sys.path.append(root) # allows us to fetch files from the project root
+root = os.path.normpath(os.path.join("__file__", ".."))
+sys.path.append(root)  # allows us to fetch files from the project root
 
-import unittest
-# from modules import *
-from modules import open_digraph as od
 
 class InitTest(unittest.TestCase):
     def test_init_node(self):
-        n0 = od.node(0, 'i', {}, {1:1})
+        n0 = od.node(0, 'i', {}, {1: 1})
         self.assertEqual(n0.id, 0)
         self.assertEqual(n0.label, 'i')
         self.assertEqual(n0.parents, {})
-        self.assertEqual(n0.children, {1:1})
+        self.assertEqual(n0.children, {1: 1})
         self.assertIsInstance(n0, od.node)
-                
-if __name__ == '__main__': # the following code is called only when
-    unittest.main() # precisely this file is run
+
+
+if __name__ == '__main__':  # the following code is called only when
+    unittest.main()  # precisely this file is run
