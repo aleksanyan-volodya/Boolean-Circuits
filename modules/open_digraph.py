@@ -1,6 +1,9 @@
+#!../.venv/bin/python3
+
 from typing import List, Dict, Generator
 # from type_enforced import Enforcer
 # @Enforcer
+from mpl_toolkits.mplot3d import Axes3D
 
 import random
 import matplotlib.pyplot as plt
@@ -89,8 +92,6 @@ def rand_graph(n: int) -> open_digraph:
             # dst.parents[src.id] = 1
     return open_digraph([], [], nodes)
 
-            
-
 N = 10
 graph = rand_graph(N)
 print(graph)
@@ -98,10 +99,15 @@ x,y,z = generate_polygon_coordinates_3d(N, N+1)
 point_assoc = {n: c for c, n in zip(zip(x,y,z), graph.nodes.values())}
 
 fig = plt.figure()
+plt.subplots_adjust(left=0, right=1, bottom=0, top=1)
 ax = fig.add_subplot(111, projection='3d')
 ax.set_xlim(-(N+3),N+3)
 ax.set_ylim(-(N+3),N+3)
 ax.scatter(x,y,z, linewidths=2)
+for i, label in enumerate(graph.nodes.values()):
+    x,y,z = point_assoc[label]
+    ax.text(x, y, z, str(label.id), color='black')
+
 for src in graph.nodes.values():
     print (point_assoc[src])
     srcx,srcy,srcz = point_assoc[src]
@@ -109,6 +115,7 @@ for src in graph.nodes.values():
         dst = graph.nodes[dst]
         dstx,dsty,dstz = point_assoc[dst]
         ax.plot([srcx, dstx], [srcy, dsty], [srcz, dstz], linewidth=2)
+        #ax.quiver(srcx, srcy, srcz, dstx, dsty, dstz)
 
 plt.show()
 
