@@ -1,4 +1,3 @@
-from modules import open_digraph as od
 # from modules import *
 import unittest
 import sys
@@ -6,6 +5,7 @@ import os
 root = os.path.normpath(os.path.join("__file__", ".."))
 sys.path.append(root)  # allows us to fetch files from the project root
 
+from modules import open_digraph as od
 
 class InitTest(unittest.TestCase):
     def test_init_node(self):
@@ -15,6 +15,20 @@ class InitTest(unittest.TestCase):
         self.assertEqual(n0.parents, {})
         self.assertEqual(n0.children, {1: 1})
         self.assertIsInstance(n0, od.node)
+
+    def test_open_digraph(self):
+        n1 = od.node(1, 'a', {5:1}, {3: 1, 2:1})
+        n2 = od.node(2, 'b', {1:1, 2:2}, {3:2, 4:1})
+        n3 = od.node(3, 'c', {1:1, 2:2, 5:1}, {2:2})
+        Out1 = od.node(4, 'Out', {2:1}, {})
+        In1 = od.node(5, 'Input', {}, {1: 1, 3:1})
+        
+
+        graph = od.open_digraph([In1.id], [Out1.id], [n1, n2, n3, Out1, In1])
+
+        # tests
+        for noeud in graph:
+            pass
 
 
 if __name__ == '__main__':  # the following code is called only when
