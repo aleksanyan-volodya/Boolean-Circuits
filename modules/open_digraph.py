@@ -41,6 +41,27 @@ class node:
     def get_children(self):
         return self.children
     
+    #Setters
+    def set_id(self,id_):
+        self.id=id_
+
+    def set_label(self,label_):
+        self.label = label_
+
+    def set_children(self,children_):
+        self.children = children_
+
+    def add_parent_id(self,parent_id):
+        if parent_id in self.parents.keys():
+            self.parents[parent_id]+=1
+        else:
+            self.parents[parent_id]=1
+
+    def add_child_id(self,child_id):
+        if child_id in self.children.keys():
+            self.children[child_id]+=1
+        else:
+            self.children[child_id]=1
 
 class open_digraph:  # for open directed graph
     inputs: List[int]
