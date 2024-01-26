@@ -34,8 +34,8 @@ class open_digraph:  # for open directed graph
         """inputs: int list; the ids of the input nodes
         outputs: int list; the ids of the output nodes
         nodes: node iter; """
-        self.inputs = inputs
-        self.outputs = outputs
+        self.inputs = inputs.copy()
+        self.outputs = outputs.copy()
         # self.nodes: <int,node> dict
         self.nodes = {node.id: node for node in nodes}
 
@@ -53,3 +53,7 @@ class open_digraph:  # for open directed graph
         cls.inputs = []
         cls.outputs = []
         cls.nodes = {}
+
+    def copy(self):
+        copyClass = open 
+        return
