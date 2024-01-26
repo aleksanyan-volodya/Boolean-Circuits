@@ -47,3 +47,9 @@ class open_digraph:  # for open directed graph
     
     def __repr__(self) -> str:
         return repr(str(self))
+    
+    @classmethod
+    def empty(cls):
+        cls.inputs = []
+        cls.outputs = []
+        cls.nodes = {}
