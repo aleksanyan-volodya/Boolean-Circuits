@@ -25,6 +25,23 @@ class node:
     def __repr__(self) -> str:
         return repr(str(self))
 
+    def copy(self):
+        copyClass = node(self.id, )
+        return 
+    # Getters
+    def get_id(self):
+        return self.id
+    
+    def get_label(self):
+        return self.label 
+    
+    def get_parents(self):
+        return self.parents
+    
+    def get_children(self):
+        return self.children
+    
+
 class open_digraph:  # for open directed graph
     inputs: List[int]
     outputs: List[int]
@@ -55,5 +72,28 @@ class open_digraph:  # for open directed graph
         cls.nodes = {}
 
     def copy(self):
-        copyClass = open 
+        copyClass = open_digraph(self.inputs, self.outputs, self.nodes) 
         return
+    
+    #Getters
+    def get_input_ids(self):
+        return self.inputs
+    
+    def get_output_ids(self):
+        return self.outputs
+    
+    def get_id_node_map(self):
+        return self.nodes
+    
+    def get_nodes(self):
+        return self.nodes.values()
+        
+    def getnode_ids(self):
+        return self.nodes.keys()
+    
+    def get_node_by_id(self,id):
+        return self.nodes[id]
+    
+    def get_nodes_by_ids(self,id_list):
+        return [self.nodes[id] for id in id_list]
+    
