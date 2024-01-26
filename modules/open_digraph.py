@@ -10,10 +10,12 @@ class node:
     children: Dict[int, int]
 
     def __init__(self, identity: int, label: str, parents: Dict[int, int], children: Dict[int, int]):
-        """identity: unique id in the graph
+        """
+        identity: unique id in the graph
         label: string;
         parents: maps a parent nodes id to its multiplicity
-        children: maps a child nodes id to its multiplicity """
+        children: maps a child nodes id to its multiplicity 
+        """
         self.id = int(identity)
         self.label = str(label)
         self.parents = parents.copy()
@@ -26,6 +28,9 @@ class node:
         return repr(str(self))
 
     def copy(self):
+        """
+        make a copy of the node
+        """
         copyClass = node(self.id, self.label, self.parents, self.children)
         return copyClass
     # Getters
@@ -88,6 +93,9 @@ class open_digraph:  # for open directed graph
     
     @classmethod
     def empty(cls):
+        """
+        Create an empty graph
+        """
         cls.inputs = []
         cls.outputs = []
         cls.nodes = {}

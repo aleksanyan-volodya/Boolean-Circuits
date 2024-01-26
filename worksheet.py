@@ -1,4 +1,5 @@
 from modules import open_digraph as od
+import inspect
 
 node1 = od.node(identity=1, label="Node 1", parents={}, children={})
 node2 = od.node(identity=2, label="Node 2", parents={}, children={})
