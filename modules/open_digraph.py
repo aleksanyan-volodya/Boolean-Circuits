@@ -118,3 +118,17 @@ class open_digraph:  # for open directed graph
     def get_nodes_by_ids(self,id_list):
         return [self.nodes[id] for id in id_list]
     
+    #Setters
+    def set_inputs(self,inpust_):
+        self.inputs = inpust_
+    
+    def set_outputs(self,outputs_):
+        self.outputs = outputs_
+
+    def add_input_id(self,input_id):
+        self.inputs.append(input_id)
+
+    def add_output_id(self,output_id):
+        self.outputs.append(output_id)
+
+    
