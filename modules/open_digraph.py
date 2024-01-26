@@ -1,5 +1,5 @@
 from typing import List, Dict, Generator
-# from type_enforced import Enforcer
+from type_enforced import Enforcer
 # @Enforcer
 
 
@@ -19,15 +19,8 @@ class node:
         self.parents = parents
         self.children = children
 
-    def __repr__(self):
-
-        parents = ", ".join([str(noeud) for noeud in self.parents.keys()])
-        children = ", ".join([str(noeud) for noeud in self.children.keys()])
-
-        return repr("Node ID: " + str(self.id) + "\nLabel: " + self.label + "\nParents: " + parents + "\nChildren: " + children)
-
-    def __repr__()
-        return repr()
+    def __str__(self):
+        return f"Node ID: {self.id}, Label: {self.label}, Parents: {self.parents}, Children: {self.children}"
 
 
 class open_digraph:  # for open directed graph
