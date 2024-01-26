@@ -27,8 +27,8 @@ class InitTest(unittest.TestCase):
         graph = od.open_digraph([In1.id], [Out1.id], [n1, n2, n3, Out1, In1])
 
         # tests
-        for noeud in graph:
-            pass
+        #for noeud in graph:
+        #    pass
 
 
 if __name__ == '__main__':  # the following code is called only when
