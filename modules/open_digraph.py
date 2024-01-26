@@ -54,7 +54,7 @@ class open_digraph:  # for open directed graph
         self.inputs = inputs.copy()
         self.outputs = outputs.copy()
         # self.nodes: <int,node> dict
-        self.nodes = {node.id: node for node in nodes}
+        self.nodes = {node.id: node.copy() for node in nodes}
 
     def __str__(self):
         input_str = f"Inputs: {self.inputs}"
@@ -73,7 +73,7 @@ class open_digraph:  # for open directed graph
 
     def copy(self):
         copyClass = open_digraph(self.inputs, self.outputs, self.nodes) 
-        return
+        return copyClass
     
     #Getters
     def get_input_ids(self):
