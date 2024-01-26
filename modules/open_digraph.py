@@ -35,39 +35,41 @@ class node:
         copyClass = node(self.id, self.label, self.parents, self.children)
         return copyClass
     # Getters
+
     def get_id(self):
         return self.id
-    
+
     def get_label(self):
-        return self.label 
-    
+        return self.label
+
     def get_parents(self):
         return self.parents
-    
+
     def get_children(self):
         return self.children
-    
-    #Setters
-    def set_id(self,id_):
-        self.id=id_
 
-    def set_label(self,label_):
+    # Setters
+    def set_id(self, id_):
+        self.id = id_
+
+    def set_label(self, label_):
         self.label = label_
 
-    def set_children(self,children_):
+    def set_children(self, children_):
         self.children = children_
 
-    def add_parent_id(self,parent_id):
+    def add_parent_id(self, parent_id):
         if parent_id in self.parents.keys():
-            self.parents[parent_id]+=1
+            self.parents[parent_id] += 1
         else:
-            self.parents[parent_id]=1
+            self.parents[parent_id] = 1
 
-    def add_child_id(self,child_id):
+    def add_child_id(self, child_id):
         if child_id in self.children.keys():
-            self.children[child_id]+=1
+            self.children[child_id] += 1
         else:
-            self.children[child_id]=1
+            self.children[child_id] = 1
+
 
 class open_digraph:  # for open directed graph
     inputs: List[int]
@@ -90,10 +92,10 @@ class open_digraph:  # for open directed graph
         output_str = f"Outputs: {self.outputs}"
         nodes_str = "\n".join([str(node) for node in self.nodes.values()])
         return f"{input_str}\n{output_str}\nNodes:\n{nodes_str}"
-    
+
     def __repr__(self) -> str:
         return repr(str(self))
-    
+
     @classmethod
     def empty(cls):
         """
@@ -104,45 +106,43 @@ class open_digraph:  # for open directed graph
         cls.nodes = {}
 
     def copy(self):
-        copyClass = open_digraph(self.inputs, self.outputs, self.nodes) 
+        copyClass = open_digraph(self.inputs, self.outputs, self.nodes)
         return copyClass
-    
-    #Getters
+
+    # Getters
     def get_input_ids(self):
         return self.inputs
-    
+
     def get_output_ids(self):
         return self.outputs
-    
+
     def get_id_node_map(self):
         return self.nodes
-    
+
     def get_nodes(self):
         return self.nodes.values()
-        
+
     def getnode_ids(self):
         return self.nodes.keys()
-    
-    def get_node_by_id(self,id):
+
+    def get_node_by_id(self, id):
         return self.nodes[id]
-    
-    def get_nodes_by_ids(self,id_list):
+
+    def get_nodes_by_ids(self, id_list):
         return [self.nodes[id] for id in id_list]
-    
-    #Setters
-    def set_inputs(self,inpust_):
+
+    # Setters
+    def set_inputs(self, inpust_):
         self.inputs = inpust_
-    
-    def set_outputs(self,outputs_):
+
+    def set_outputs(self, outputs_):
         self.outputs = outputs_
 
-    def add_input_id(self,input_id):
+    def add_input_id(self, input_id):
         self.inputs.append(input_id)
 
-    def add_output_id(self,output_id):
+    def add_output_id(self, output_id):
         self.outputs.append(output_id)
-
-    
 
     @classmethod
     def rand_one_way_graph(n: int, n_starting_node: int = 3, n_same_link: int = 3):
