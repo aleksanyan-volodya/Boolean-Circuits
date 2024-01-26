@@ -16,8 +16,8 @@ class node:
         children: maps a child nodes id to its multiplicity """
         self.id = int(identity)
         self.label = str(label)
-        self.parents = parents
-        self.children = children
+        self.parents = parents.copy()
+        self.children = children.copy()
 
     def __str__(self):
         return f"Node ID: {self.id}, Label: {self.label}, Parents: {self.parents}, Children: {self.children}"
@@ -26,8 +26,8 @@ class node:
         return repr(str(self))
 
     def copy(self):
-        copyClass = node(self.id, )
-        return 
+        copyClass = node(self.id, self.label, self.parents, self.children)
+        return copyClass
     # Getters
     def get_id(self):
         return self.id

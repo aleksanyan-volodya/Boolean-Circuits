@@ -29,9 +29,11 @@ class InitTest(unittest.TestCase):
         # tests
         #for noeud in graph:
         #    pass
-
         empty = od.open_digraph.empty()
+
         print("empty: \n", empty)
+        self.assertIsNot(graph.copy(),graph)
+
 
 
 if __name__ == '__main__':  # the following code is called only when
