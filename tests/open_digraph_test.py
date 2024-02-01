@@ -29,6 +29,7 @@ class InitTest(unittest.TestCase):
         # tests
         #for noeud in graph:
         #    pass
+        
         empty = od.open_digraph.empty()
 
         print("empty: \n", empty)

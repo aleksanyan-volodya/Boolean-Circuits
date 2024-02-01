@@ -58,6 +58,7 @@ class node:
     def set_children(self, children_):
         self.children = children_
 
+    # Adding nodes
     def add_parent_id(self, parent_id):
         if parent_id in self.parents.keys():
             self.parents[parent_id] += 1
@@ -69,6 +70,58 @@ class node:
             self.children[child_id] += 1
         else:
             self.children[child_id] = 1
+
+    # Removing nodes
+
+    def remove_parent_once (self, parent_id):
+        """
+        Remove a multipilicity of @parent_id node
+        @parent_id : the id of the parent 
+        """
+        try :
+            if self.parents[parent_id] <= 1:
+                del self.parents[parent_id]
+            else:
+                self.parents[parent_id] -= 1
+        except:
+            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
+
+
+    def remove_child_once (self, child_id):
+        """
+        Remove a multipilicity of @child_id node
+        @child_id : the id of the child 
+        """
+        try :
+            if self.children[child_id] <= 1:
+                del self.children[child_id]
+            else:
+                self.children[child_id] -= 1
+        except:
+            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a child with id {child_id}")
+
+
+    def remove_parent_id (self, parent_id):
+        """
+        Remove the @parent_id node 
+        @parent_id : the id of the parent 
+        """
+        try:
+            del self.parents[parent_id]
+        except:
+            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
+
+
+    def remove_child_id (self, child_id):
+        """
+        Remove the @child_id node 
+        @child_id : the id of the child 
+        """
+        try:
+            del self.children[child_id]
+        except:
+            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a child with id {child_id}")
+
 
 
 class open_digraph:  # for open directed graph
@@ -106,22 +159,32 @@ class open_digraph:  # for open directed graph
         cls.nodes = {}
 
     def copy(self):
+        """
+        Returns a copy of the graph
+        """
         copyClass = open_digraph(self.inputs, self.outputs, self.nodes)
         return copyClass
 
     def new_id(self):
+        """
+        Returns a new ID that doesn't occure in the graph's nodes
+        """
         return max(self.nodes.keys())+1 
 
     def add_edge(self, src, tgt):
-        #src : parent ID 
-        #tgt : child ID 
-        # if one of the two IDs doesnt exist in the graph, an error will occur !
+        """
+        @src : parent ID 
+        @tgt : child ID 
+        if one of the two IDs doesnt exist in the graph, an error will occur !
+        """
         self.nodes[src].add_child_id(tgt)
         self.nodes[tgt].add_parent_id(src)
         
         
     def add_edges(self, edges):
-        # edges : parent_node*child_node list
+        """
+        @edges : parent_node*child_node list
+        """
         for par,chi in edges:
             self.add_edge(par,chi)
 
@@ -133,10 +196,10 @@ class open_digraph:  # for open directed graph
             IMPORTANT : 
                 This method won't add the new node as an input or an output,
                 other methods will be used to add inputs/outputs
-            return the new node's id
+            returns the new node's id
         """
         N_id = self.new_id()
-        N = node(N_id,label,parents,children)
+        N = node(N_id, label, parents, children)
         self.nodes[N_id]=N
         for par,mul in parents:
             for _ in range(mul):
