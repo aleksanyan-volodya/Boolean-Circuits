@@ -109,6 +109,22 @@ class open_digraph:  # for open directed graph
         copyClass = open_digraph(self.inputs, self.outputs, self.nodes)
         return copyClass
 
+    def new_id(self):
+        return max(self.nodes.keys())+1 
+
+    def add_edge(self, src, tgt):
+        #src : parent ID 
+        #tgt : child ID 
+        # if one of the two IDs doesnt exist in the graph, an error will occur !
+        self.nodes[src].add_child_id(tgt)
+        self.nodes[tgt].add_parent_id(src)
+        
+        
+    def add_edges(self, edges):
+        # edges : parent_node*child_node list
+        for par,chi in edges:
+            self.add_edge(par,chi)
+
     # Getters
     def get_input_ids(self):
         return self.inputs
