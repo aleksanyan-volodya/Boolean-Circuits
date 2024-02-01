@@ -11,7 +11,7 @@ else
     echo -n -e "\033[96mCréation de l'environnement : . . .\033[0m"
     python3 -m venv .venv || {
         echo -e "\x1b[6D\033[91mErreur lors de la création de l'environnement.\033[0m"
-        exit 1
+        return 1
     } && echo -e "\x1b[6D\033[92mFait !"
 fi
 
@@ -21,18 +21,26 @@ if ! [[ "$env" == *"/.venv" ]]; then
     if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
         {
             echo -e "\033[5D\033[91mERREUR !\nIl faut faire : \033[93msource ./env.sh\033[0m"
-            exit 1
+            return 1
         }
     else
         source ./.venv/bin/activate || {
             echo -e "\x1b[6D\033[91mErreur lors de l'activation de l'environnement.\033[0m"
-            exit 1
-        } && echo -e "\033[5D\033[92mFait !\033[0m\n"
+            return 1
+        } && echo -e "\033[5D\033[92mFait !\033[0m(il faut faire \033[93mdeactivate\033[0m pour en sortir)\n"
     fi
 else
     echo -e "\033[92mEnvironement déjà actif\033[0m"
 fi
 
+echo -e "\033[96mMettre à jour les paquets ? (o/n) [default : no]\033[0m"
+read -r choice
+
+if  [ "$choice" != "y" ] ||
+    [ "$choice" != "Y" ] ||
+    [ "$choice" != "yes" ] ||
+    [ "$choice" != "Yes" ] ; then return 
+fi
 echo -e "\033[96mVérification des dépendances\033[0m"
 echo -n -e "\033[96m(prend un peu de temps)\033[0m\r"
 
