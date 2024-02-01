@@ -125,6 +125,28 @@ class open_digraph:  # for open directed graph
         for par,chi in edges:
             self.add_edge(par,chi)
 
+    def add_node(self, label="", parents=None,children=None):
+        """
+            label : label of the new node
+            parents : maps a parent of the new node to its multiplicity
+            children: maps a child of the new node to its multiplicity
+            IMPORTANT : 
+                This method won't add the new node as an input or an output,
+                other methods will be used to add inputs/outputs
+            return the new node's id
+        """
+        N_id = self.new_id()
+        N = node(N_id,label,parents,children)
+        self.nodes[N_id]=N
+        for par,mul in parents:
+            for _ in range(mul):
+                self.add_edge(par,N_id)
+        for chi,mul in children:
+            for _ in range(mul):
+                self.add_edge(N_id,chi)
+        return N_id
+        
+
     # Getters
     def get_input_ids(self):
         return self.inputs
