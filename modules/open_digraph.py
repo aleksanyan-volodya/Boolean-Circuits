@@ -150,6 +150,7 @@ class open_digraph:  # for open directed graph
     def __contains__(self, id_):
         return id_ in self.nodes
 
+
     @classmethod
     def empty(cls):
         """
@@ -159,6 +160,7 @@ class open_digraph:  # for open directed graph
         cls.outputs = []
         cls.nodes = {}
 
+
     def copy(self):
         """
         Returns a copy of the graph
@@ -166,59 +168,12 @@ class open_digraph:  # for open directed graph
         copyClass = open_digraph(self.inputs, self.outputs, self.nodes)
         return copyClass
 
+
     def new_id(self):
         """
         Returns a new ID that doesn't occure in the graph's nodes
         """
         return max(self.nodes.keys())+1 
-
-    # Adding elements in the graph
-    def add_edge(self, src, tgt):
-        """
-        @src : parent ID 
-        @tgt : child ID 
-        if one of the two IDs doesnt exist in the graph, an error will occur !
-        """
-        self.nodes[src].add_child_id(tgt)
-        self.nodes[tgt].add_parent_id(src)
-        
-        
-    def add_edges(self, edges):
-        """
-        @edges : parent_node*child_node list
-        """
-        for par,chi in edges:
-            self.add_edge(par,chi)
-
-    def add_node(self, label="", parents=None,children=None):
-        """
-        label : label of the new node
-        parents : maps a parent of the new node to its multiplicity
-        children: maps a child of the new node to its multiplicity
-        IMPORTANT : 
-            This method won't add the new node as an input or an output,
-            other methods will be used to add inputs/outputs
-        returns the new node's id
-        """
-        N_id = self.new_id()
-        N = node(N_id, label, parents, children)
-        self.nodes[N_id]=N
-        for par,mul in parents:
-            for _ in range(mul):
-                self.add_edge(par,N_id)
-        for chi,mul in children:
-            for _ in range(mul):
-                self.add_edge(N_id,chi)
-        return N_id
-        
-    def add_input_id(self, input_id):
-        """
-        Add a new input id in the 
-        """
-        self.inputs.append(input_id)
-
-    def add_output_id(self, output_id):
-        self.outputs.append(output_id)
 
 
     # Getters
@@ -243,12 +198,89 @@ class open_digraph:  # for open directed graph
     def get_nodes_by_ids(self, id_list):
         return [self.nodes[id] for id in id_list]
 
+
     # Setters
-    def set_inputs(self, inpust_):
-        self.inputs = inpust_
+    def set_inputs(self, inputs_):
+        self.inputs = inputs_
 
     def set_outputs(self, outputs_):
         self.outputs = outputs_
+
+
+    # Adding elements in the graph
+    def add_edge(self, src : int, tgt : int):
+        """
+        @src : parent ID 
+        @tgt : child ID 
+        if one of the two IDs doesnt exist in the graph, an error will occur !
+        """
+        self.nodes[src].add_child_id(tgt)
+        self.nodes[tgt].add_parent_id(src)
+        
+    def add_edges(self, edges):
+        """
+        @edges : parent_node*child_node list
+        """
+        for par,chi in edges.items():
+            self.add_edge(par,chi)
+
+    def add_node(self, label="", parents=None,children=None):
+        """
+        label : label of the new node
+        parents : maps a parent of the new node to its multiplicity
+        children: maps a child of the new node to its multiplicity
+        IMPORTANT : 
+            This method won't add the new node as an input or an output,
+            other methods will be used to add inputs/outputs
+        returns the new node's id
+        """
+        N_id = self.new_id()
+        N = node(N_id, label, parents, children)
+        self.nodes[N_id]=N
+        for par,mul in parents.items():
+            for _ in range(mul):
+                self.add_edge(par,N_id)
+        for chi,mul in children.items():
+            for _ in range(mul):
+                self.add_edge(N_id,chi)
+        return N_id
+        
+    def add_input_id(self, input_id : int):
+        """
+        Adds a new input id in the graph
+        """
+        self.inputs.append(input_id)
+
+    def add_output_id(self, output_id : int):
+        """
+        Adds a new output id in the graph
+        """
+        self.outputs.append(output_id)
+
+
+    # Remove elements from the graph
+    def remove_edge(self, src : int, tgt : int):
+        """
+        Removes one edge connecting node at id @src with @tgt
+        @src : The id of the source node
+        @tgt : The id of the target node
+        """
+        ...
+
+    def remove_parallel_edges(self, src : int, tgt : int):
+        """
+        Removes all the edges connecting node at id @src with @tgt
+        @src : The id of the source node
+        @tgt : The id of the target node
+        """
+        ...
+
+    def remove_node_by_id(self, id_ : int):
+        """
+        Removes the node at id @id_ with all the edges connected to it
+        @id_ : The id of the node to be removed
+        """
+        ...
 
 
     # Creating graph with ...
