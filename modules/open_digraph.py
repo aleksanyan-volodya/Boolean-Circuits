@@ -345,6 +345,10 @@ class open_digraph:  # for open directed graph
             self.remove_node_by_id(id_)
 
     def is_well_formed(self):
+        """
+        Returns True if the Graph respects the all the criterias
+        """
+        # Test case 1 : inputs
         for id_ in self.get_input_ids():
             if not(id_ in self):
                 return False
@@ -352,10 +356,12 @@ class open_digraph:  # for open directed graph
             node_ = self.get_node_by_id(id_)
             if node_.get_parents() != {} or len(node_.get_children())!=1:
                 return False
+
             for unique in node_.get_children().values():
                 if unique!=1:
                     return False
-            
+
+        # Test case 2 : outputs
         for id_ in self.get_output_ids():
             if not(id_ in self.get_nodes()):
                 return False
