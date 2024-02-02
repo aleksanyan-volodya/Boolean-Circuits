@@ -34,8 +34,8 @@ class node:
         """
         copyClass = node(self.id, self.label, self.parents, self.children)
         return copyClass
+    
     # Getters
-
     def get_id(self):
         return self.id
 
@@ -72,7 +72,6 @@ class node:
             self.children[child_id] = 1
 
     # Removing nodes
-
     def remove_parent_once (self, parent_id):
         """
         Remove a multipilicity of @parent_id node
@@ -85,7 +84,6 @@ class node:
                 self.parents[parent_id] -= 1
         except:
             print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
-
 
     def remove_child_once (self, child_id):
         """
@@ -100,7 +98,6 @@ class node:
         except:
             print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a child with id {child_id}")
 
-
     def remove_parent_id (self, parent_id):
         """
         Remove the @parent_id node 
@@ -110,7 +107,6 @@ class node:
             del self.parents[parent_id]
         except:
             print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
-
 
     def remove_child_id (self, child_id):
         """
@@ -132,9 +128,11 @@ class open_digraph:  # for open directed graph
     """Nodes in the graph"""
 
     def __init__(self, inputs: List[int], outputs: List[int], nodes: List[node]):
-        """inputs: int list; the ids of the input nodes
+        """
+        inputs: int list; the ids of the input nodes
         outputs: int list; the ids of the output nodes
-        nodes: node iter; """
+        nodes: node iter; 
+        """
         self.inputs = inputs.copy()
         self.outputs = outputs.copy()
         # self.nodes: <int,node> dict
@@ -148,6 +146,9 @@ class open_digraph:  # for open directed graph
 
     def __repr__(self) -> str:
         return repr(str(self))
+
+    def __contains__(self, id_):
+        return id_ in self.nodes
 
     @classmethod
     def empty(cls):
@@ -171,6 +172,7 @@ class open_digraph:  # for open directed graph
         """
         return max(self.nodes.keys())+1 
 
+    # Adding elements in the graph
     def add_edge(self, src, tgt):
         """
         @src : parent ID 
@@ -190,13 +192,13 @@ class open_digraph:  # for open directed graph
 
     def add_node(self, label="", parents=None,children=None):
         """
-            label : label of the new node
-            parents : maps a parent of the new node to its multiplicity
-            children: maps a child of the new node to its multiplicity
-            IMPORTANT : 
-                This method won't add the new node as an input or an output,
-                other methods will be used to add inputs/outputs
-            returns the new node's id
+        label : label of the new node
+        parents : maps a parent of the new node to its multiplicity
+        children: maps a child of the new node to its multiplicity
+        IMPORTANT : 
+            This method won't add the new node as an input or an output,
+            other methods will be used to add inputs/outputs
+        returns the new node's id
         """
         N_id = self.new_id()
         N = node(N_id, label, parents, children)
@@ -209,6 +211,15 @@ class open_digraph:  # for open directed graph
                 self.add_edge(N_id,chi)
         return N_id
         
+    def add_input_id(self, input_id):
+        """
+        Add a new input id in the 
+        """
+        self.inputs.append(input_id)
+
+    def add_output_id(self, output_id):
+        self.outputs.append(output_id)
+
 
     # Getters
     def get_input_ids(self):
@@ -223,7 +234,7 @@ class open_digraph:  # for open directed graph
     def get_nodes(self):
         return self.nodes.values()
 
-    def getnode_ids(self):
+    def get_node_ids(self):
         return self.nodes.keys()
 
     def get_node_by_id(self, id):
@@ -239,12 +250,8 @@ class open_digraph:  # for open directed graph
     def set_outputs(self, outputs_):
         self.outputs = outputs_
 
-    def add_input_id(self, input_id):
-        self.inputs.append(input_id)
 
-    def add_output_id(self, output_id):
-        self.outputs.append(output_id)
-
+    # Creating graph with ...
     @classmethod
     def rand_one_way_graph(n: int, n_starting_node: int = 3, n_same_link: int = 3):
         nodes = [node(identity=i, label=f"{i}") for i in range(0, n)]
