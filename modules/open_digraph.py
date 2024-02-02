@@ -19,8 +19,8 @@ class node:
         """
         self.id = int(identity)
         self.label = str(label)
-        self.parents = parents.copy().copy()
-        self.children = children.copy().copy()
+        self.parents = parents.copy()
+        self.children = children.copy()
 
     def __str__(self):
         return f"Node ID: {self.id}, Label: {self.label}, Parents: {self.parents}, Children: {self.children}"
@@ -43,9 +43,14 @@ class node:
         return self.label
 
     def get_parents(self):
+        """
+        
+        """
         return self.parents
 
     def get_children(self):
+        """
+        """
         return self.children
 
     # Setters
@@ -61,10 +66,11 @@ class node:
     # Adding nodes
     def add_parent_id(self, parent_id):
         if parent_id in self.parents.keys():
+            
             self.parents[parent_id] += 1
         else:
             self.parents[parent_id] = 1
-
+            
     def add_child_id(self, child_id):
         if child_id in self.children.keys():
             self.children[child_id] += 1
@@ -82,7 +88,7 @@ class node:
                 del self.parents[parent_id]
             else:
                 self.parents[parent_id] -= 1
-        except:
+        except :
             print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
 
     def remove_child_once (self, child_id):
@@ -156,9 +162,8 @@ class open_digraph:  # for open directed graph
         """
         Create an empty graph
         """
-        cls.inputs = []
-        cls.outputs = []
-        cls.nodes = {}
+        return cls([],[],{})
+
 
 
     def copy(self):
@@ -178,33 +183,53 @@ class open_digraph:  # for open directed graph
 
     # Getters
     def get_input_ids(self):
+        """
+        
+        """
         return self.inputs
 
     def get_output_ids(self):
+        """
+        
+        """
         return self.outputs
 
     def get_id_node_map(self):
+        """
+        
+        """
         return self.nodes
 
     def get_nodes(self):
+        """
+        
+        """
         return self.nodes.values()
 
     def get_node_ids(self):
         return self.nodes.keys()
 
-    def get_node_by_id(self, id):
+    def get_node_by_id(self, id:int):
+        """
+        @raise IndexError si pas trouvé 
+        """
         return self.nodes[id]
 
     def get_nodes_by_ids(self, id_list):
-        return [self.nodes[id] for id in id_list]
+        """
+        
+        """
+        return list(self.nodesget_node_by_id(id) for id in id_list)
 
 
     # Setters
     def set_inputs(self, inputs_):
         self.inputs = inputs_
+        return self
 
     def set_outputs(self, outputs_):
         self.outputs = outputs_
+        return self
 
 
     # Adding elements in the graph
@@ -214,14 +239,18 @@ class open_digraph:  # for open directed graph
         @tgt : child ID 
         if one of the two IDs doesnt exist in the graph, an error will occur !
         """
-        self.nodes[src].add_child_id(tgt)
-        self.nodes[tgt].add_parent_id(src)
+        try:
+            self.nodes[src].add_child_id(tgt)
+            self.nodes[tgt].add_parent_id(src)
+        except Exception as e:
+            print(f"An error has occured while add_edge(g,{src},{tgt}) :\n{e}");
+
         
     def add_edges(self, edges):
         """
         @edges : parent_node*child_node list
         """
-        for par,chi in edges.items():
+        for par,chi in edges:
             self.add_edge(par,chi)
 
     def add_node(self, label="", parents=None,children=None):
@@ -234,16 +263,21 @@ class open_digraph:  # for open directed graph
             other methods will be used to add inputs/outputs
         returns the new node's id
         """
-        N_id = self.new_id()
-        N = node(N_id, label, parents, children)
-        self.nodes[N_id]=N
+        
+        parents = {} if parents is None else parents
+        children = {} if parents is None else parents
+
+        new_id = self.new_id()
+        # N = node(new_id, label, parents, children)
+        # self.nodes[new_id]=N
+        self.get_node_by_id(new_id).add_child_id(new_id)
+        
+        
         for par,mul in parents.items():
-            for _ in range(mul):
-                self.add_edge(par,N_id)
+            (self.add_edge(par,new_id) for _ in range(mul))
         for chi,mul in children.items():
-            for _ in range(mul):
-                self.add_edge(N_id,chi)
-        return N_id
+            (self.add_edge(new_id,chi) for _ in range(mul))
+        return new_id
         
     def add_input_id(self, input_id : int):
         """
@@ -265,27 +299,90 @@ class open_digraph:  # for open directed graph
         @src : The id of the source node
         @tgt : The id of the target node
         """
-        ...
+        self.get_node_by_id(src).remove_child_once(tgt)
+        self.get_node_by_id(tgt).remove_parent_once(src)
+        return self
 
+    def remove_edges(self, src_tgt_list):
+        """
+        removes one edge (one multiplicity) of multiple couples of 
+        parents * children
+        @src_tgt_list : list of ID pairs parent*child to remove a connection
+        """
+        for src,tgt in src_tgt_list:
+            self.remove_edge(src,tgt)
+        return self
+    
     def remove_parallel_edges(self, src : int, tgt : int):
         """
         Removes all the edges connecting node at id @src with @tgt
         @src : The id of the source node
         @tgt : The id of the target node
         """
-        ...
+        self.get_node_by_id(src).remove_child_id(tgt)
+        self.get_node_by_id(tgt).remove_parent_id(src)
+        return self
 
+    def remove_several_parallel_edges(self,src_tgt_list):
+        """
+        Removes all the edges between multiple pairs of src*tgt
+        @src_tgt_list :  list of ID pairs to remove all the edges from
+        """
+        for src,tgt in src_tgt_list:
+            self.remove_parallel_edges(src,tgt)
+            
     def remove_node_by_id(self, id_ : int):
         """
         Removes the node at id @id_ with all the edges connected to it
         @id_ : The id of the node to be removed
         """
-        ...
+        self.remove_edges([(id_,chi) for chi in self.get_node_by_id(id_).get_children().keys()])
+        self.remove_edges([(par,id_) for par in self.get_node_by_id(id_).get_parents().keys()])
+        self.remove_node_by_id(id_)
+        
+    def remove_nodes_by_id(self,id_list):
+        for id_ in id_list:
+            self.remove_node_by_id(id_)
 
+    def is_well_formed(self):
+        for id_ in self.get_input_ids():
+            if not(id_ in self):
+                return False
+            
+            node_ = self.get_node_by_id(id_)
+            if node_.get_parents() != {} or len(node_.get_children())!=1:
+                return False
+            for unique in node_.get_children().values():
+                if unique!=1:
+                    return False
+            
+        for id_ in self.get_output_ids():
+            if not(id_ in self.get_nodes()):
+                return False
+            node_ = self.get_node_by_id(id_)
+            if node_.get_children() != {} or len(node_.get_parents())!=1:
+                return False
+            for unique in node_.get_parents.values():
+                if unique!=1:
+                    return False
+                
+        for key,node in self.get_nodes().items():
+            if key != node.get_id():
+                return False
+            for chi_id,chi_mul in node.get_children().items():
+                chi_node = self.get_nodes()[chi_id]
+                if chi_node.get_parents()[key]!=chi_mul:
+                    return False
+            for par_id, par_mul in node.get_parents().items():
+                par_node = self.get_nodes()[par_id]
+                if par_node.get_children()[key]!=par_mul:
+                    return False
+        return True
+        
 
     # Creating graph with ...
     @classmethod
-    def rand_one_way_graph(n: int, n_starting_node: int = 3, n_same_link: int = 3):
+    def rand_one_way_graph(cls, n: int, n_starting_node: int = 3, n_same_link: int = 3):
         nodes = [node(identity=i, label=f"{i}") for i in range(0, n)]
         for src in nodes:
             nb_links = random.randint(1, n_starting_node)
