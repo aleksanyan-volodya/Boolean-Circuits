@@ -246,7 +246,7 @@ class open_digraph:  # for open directed graph
         return list(self.get_id_node_map().values())
 
     def get_node_ids(self):
-        return list(self.get_id_node_map().keys())
+        return list( self.get_id_node_map().keys())
 
     def get_node_by_id(self, id: int):
         """
@@ -297,10 +297,10 @@ class open_digraph:  # for open directed graph
         self.__outputs = outputs
         return self
 
-    def set_nodes(self, nodes):
+    def set_nodes(self, nodes: Dict):
         self.__nodes = nodes
         return self
-
+    
     # Adding elements in the graph
     def add_input_id(self, input_id: int):
         """
@@ -367,10 +367,8 @@ class open_digraph:  # for open directed graph
             s = f"The node with id tgt: {tgt} isn't in the graph\n{repr(self)}"
             # log.exception(s)
             raise KeyError(s)
-
-        print(repr(self.__nodes[src]))
+        # TODO
         self.__nodes[src].add_child_id(tgt)
-        print("ici : ", repr(self.__nodes[src]))
         self.__nodes[tgt].add_parent_id(src)
 
     def add_edges(self, edges):
@@ -527,21 +525,30 @@ class open_digraph:  # for open directed graph
     # Creating graph with ...
 
     @classmethod
-    def rand_one_way_graph(cls, n: int, n_starting_node: int = 3, n_same_link: int = 3):
-        nodes = [node(identity=i, label=f"{i}", children={
-        }, parents={}) for i in range(0, n)]
-        for src in nodes:
-            nb_links = random.randint(1, n_starting_node)
-            targets = random.sample(
-                [node for node in nodes if node != src], min(nb_links, n - 1))
-            for dst in targets:
-                src.children[dst.id] = random.randint(1, n_same_link)
-                # dst.parents[src.id] = 1
-        return open_digraph([], [], nodes)
+    def rand_one_way_graph(cls, 
+                           n: int, 
+                           max_connected: int = 3, 
+                           max_weight: int = 3):
+        from random import randint, sample, choices
+        
+        nodes = {i:node(i, f"{i}", {}, {}) for i in range(0, n)}
+        g = open_digraph.empty().set_nodes(nodes)
+        nids = g.get_node_ids()
+        for src_id in nids:
+            
+            nb_co = min(randint(1, max_connected), n - 1)
+            other_node = list(filter(lambda x : x != src_id, nids))
+            targets = sample(other_node, nb_co) #w/out rep
+            targets = choices(other_node, k=nb_co) #w/ rep
+            
+            for tgt_id in targets:
+                for _ in range(randint(1,max_weight)):
+                    g.add_edge(src_id, tgt_id)
+        return g
 
     @classmethod
     def rand_graph(cls, n: int, n_starting_node: int = 3, n_same_link: int = 2):
-        nodes = [node(identity=i, label=f"{i}", children={
+        nodes = [node(identity=i, label=f"{i} yeah", children={
         }, parents={}) for i in range(0, int(n))]
         random.shuffle(nodes)
         for src in nodes:
@@ -559,11 +566,27 @@ class open_digraph:  # for open directed graph
     def into_dot_file(self, filename: str):
         with open(filename, 'w') as fichier:
             fichier.write("digraph {\n")
-            for idsrc, src in self.nodes.items():
-                for dst, w in src.children.items():
+            inputs = self.get_input_ids()
+            if (inputs != []):
+                fichier.write("start [label=\"\", shape=plaintext];\n")
+                for inp in inputs :
+                    inpl =self.get_node_by_id(inp).get_label()
+                    fichier.write(f"start -> \"{inpl}\";\n")
+            
+            outputs = self.get_input_ids()
+            if (outputs != []):
+                fichier.write("end [label=\"\", shape=plaintext];\n")
+                for out in self.get_output_ids() :
+                    outl =self.get_node_by_id(out).get_label()
+                    fichier.write(f"\"{outl}\" -> end;\n")
+                
+            for idsrc, src in self.get_id_node_map().items():
+                for dst, w in src.get_children().items():
                     for i in range(w):
+                        src_lab = self.get_node_by_id(idsrc).get_label()
+                        dst_lab = self.get_node_by_id(dst).get_label()
                         fichier.write(
-                            f"{idsrc}:port{i+1} -> {dst}:port{i+1};\n")
+                            f"\"{src_lab}\" -> \"{dst_lab}\";\n")
             fichier.write("}\n")
 
 
