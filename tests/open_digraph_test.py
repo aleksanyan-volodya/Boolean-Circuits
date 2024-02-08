@@ -158,11 +158,77 @@ class InitTest(unittest.TestCase):
         self.assertEqual(g.get_node_ids(), [0,1,2,3,5])
         self.assertEqual(g.get_nodes(), [nodein, node1, node2,node3, nodeout])
         
+        i, o, n = g.get_info()
+        self.assertEqual(i, g.get_input_ids())
+        self.assertEqual(o, g.get_output_ids())
+        self.assertEqual(n, g.get_id_node_map())
+        
         for k, nod in g.get_id_node_map().items():
             self.assertEqual(k, nod.get_id())
+
+    def test_adding_removing(self):
+        nodein = od.node(0, "in", {}, {1:1})
+        node1 = od.node(1, "uno", {2:1}, {3:1})
+        node2 = od.node(2, "dos", {1:1}, {})
+        node3 = od.node(3, "tre", {1:1}, {})
+        nodeout = od.node(5, "end", {3:1}, {})
+        inputs = []
+        outputs = []
+        nodes = [nodein, node1, node2, node3, nodeout]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        ogg = g
+        g = g.copy()
+        
+        id = g.new_id()
+        self.assertTrue(id not in [0,1,2,3,5])
+        
+        added_node = od.node(id, "add", {}, {})
+        id_added = g.add_node("add", {}, {})
+        self.assertEqual(id, id_added)
+        self.assertNotEqual(g,ogg)
+        self.assertEqual(g.get_nodes(), nodes + [added_node])
+        
+        g.add_input_id(0)
+        g.add_output_id(5)
+        self.assertEqual([0], g.get_input_ids())
+        self.assertEqual([5], g.get_output_ids())
+        
+        g.add_edge(2,3)
+        srcnode = g.get_node_by_id(2)
+        tgtnode = g.get_node_by_id(3)
+        self.assertTrue(3 in srcnode.get_children())
+        self.assertTrue(srcnode.get_children()[3] == 1)
+        self.assertTrue(2 in tgtnode.get_parents())
+        self.assertTrue(tgtnode.get_parents()[2] == 1)
+        self.assertRaises(KeyError, g.add_edge, 69, 3)
+        self.assertRaises(KeyError, g.add_edge, 2, 69)
+        
+        g.add_edges([(2,3),(3,2)])
+        self.assertTrue(srcnode.get_children()[3] == 2)
+        self.assertTrue(tgtnode.get_parents()[2] == 2)
+        self.assertTrue(3 in srcnode.get_parents())
+        self.assertTrue(2 in tgtnode.get_children())
+        self.assertTrue(srcnode.get_parents()[3] == 1)
+        self.assertTrue(tgtnode.get_children()[2] == 1)
+        
+        self.assertTrue(id_added in g)
+        g.remove_node_by_id(id_added)
+        self.assertFalse(id_added in g)
+        
+        srcnode = g.get_node_by_id(2)
+        tgtnode = g.get_node_by_id(3)
+        g.remove_edge(2,3)
+        self.assertTrue(srcnode.get_children()[3] == 1)
+        self.assertTrue(tgtnode.get_parents()[2] == 1)
+        
+        self.assertTrue(g.is_well_formed())
+        
+        g.remove_edges([(2,3),(3,2)])
+        g.remove_input_id(0)
+        g.remove_output_id(5)
+        self.assertEqual(g, ogg)
         
         
-        ...
         
 
 if __name__ == '__main__':  # the following code is called only when
