@@ -486,7 +486,7 @@ class open_digraph:  # for open directed graph
         """
         Returns True if the Graph respects the all the criterias
         """
-        #TODO message de debug
+        # TODO message de debug
         # Test case 1 : inputs
         for id_ in self.get_input_ids():
             if not (id_ in self):
