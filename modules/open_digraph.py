@@ -6,10 +6,10 @@ import logging as log
 
 
 class node:
-    id: int
-    label: str
-    parents: Dict[int, int]
-    children: Dict[int, int]
+    __id: int
+    __label: str
+    __parents: Dict[int, int]
+    __children: Dict[int, int]
 
     def __init__(self, identity: int, label: str, parents: Dict[int, int], children: Dict[int, int]):
         """
@@ -18,51 +18,59 @@ class node:
         parents: maps a parent nodes id to its multiplicity
         children: maps a child nodes id to its multiplicity 
         """
-        self.id = int(identity)
-        self.label = str(label)
-        self.parents = parents.copy()
-        self.children = children.copy()
+        self.__id = int(identity)
+        self.__label = str(label)
+        self.__parents = parents.copy()
+        self.__children = children.copy()
+
+    def get_info(self):
+        """
+        i, l, p, c = self.get_info()
+        """
+        return self.get_id(), self.get_label(), self.get_parents(), self.get_children()
 
     def __str__(self):
-        return f"Node ID: {self.id}, Label: {self.label}, Parents: {self.parents}, Children: {self.children}"
+        i, l, p, c = self.get_info()
+        return f"Node ID: {i} (Labeled \"{l}\")\nParents: {p}, Children: {c}"
 
     def __repr__(self) -> str:
-        return repr(str(self))
+        t = " "*4
+        i, l, p, c = self.get_info()
+        return f"Node{{{t}id: {i}\n{t}label: \"{l}\"\n{t}parents: {p}\n{t}children: {c}"
 
     def copy(self):
         """
         make a copy of the node
         """
-        copyClass = node(self.id, self.label, self.parents, self.children)
+        i, l, p, c = self.get_info()
+        copyClass = node(i, l, p, c)
         return copyClass
 
     # Getters
     def get_id(self):
-        return self.id
+        return self.__id
 
     def get_label(self):
-        return self.label
+        return self.__label
 
     def get_parents(self):
-        """
-
-        """
-        return self.parents
+        return self.__parents
 
     def get_children(self):
-        """
-        """
-        return self.children
+        return self.__children
 
     # Setters
-    def set_id(self, id_):
-        self.id = id_
+    def set_id(self, id):
+        self.__id = id
+        return self
 
-    def set_label(self, label_):
-        self.label = label_
+    def set_label(self, label):
+        self.__label = label
+        return self
 
-    def set_children(self, children_):
-        self.children = children_
+    def set_children(self, children):
+        self.__children = children
+        return self
 
     # Adding nodes
     def add_parent_id(self, parent_id):
@@ -86,17 +94,17 @@ class node:
 
         @raise KeyError - if the id doesnt exist
         """
-        id_ = int(parent_id)
+        id = int(parent_id)
 
-        if (not id_ in self.parents):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id_}\n{self.__str__()}"
+        if (not id in self.__parents):
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{self.__str__()}"
             # log.exception(s)
             raise KeyError(s)
 
-        if self.parents[id_] <= 1:
-            del self.parents[id_]
+        if self.__parents[id] <= 1:
+            del self.__parents[id]
         else:
-            self.parents[id_] -= 1
+            self.__parents[id] -= 1
 
     def remove_child_once(self, child_id):
         """
@@ -105,15 +113,15 @@ class node:
 
         @raise KeyError - if the id doesnt exist
         """
-        id_ = int(child_id)
-        if (not id_ in self.parents):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id_}\n{self.__str__()}"
+        id = int(child_id)
+        if (not id in self.parents):
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id}\n{self.__str__()}"
             log.exception(s)
             raise KeyError(s)
-        if self.children[child_id] <= 1:
-            del self.children[child_id]
+        if self.__children[child_id] <= 1:
+            del self.__children[child_id]
         else:
-            self.children[child_id] -= 1
+            self.__children[child_id] -= 1
 
     def remove_parent_id(self, parent_id):
         """
@@ -122,12 +130,12 @@ class node:
 
         @raise KeyError - if the id doesnt exist
         """
-        id_ = int(parent_id)
-        if (not id_ in self.parents):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id_}\n{self.__str__()}"
+        id = int(parent_id)
+        if (not id in self.__parents):
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{self.__str__()}"
             log.exception(s)
             raise KeyError(s)
-        del self.parents[parent_id]
+        del self.__parents[parent_id]
 
     def remove_child_id(self, child_id):
         """
@@ -136,12 +144,12 @@ class node:
 
         @raise KeyError - if the id doesnt exist
         """
-        id_ = int(child_id)
-        if (not id_ in self.parents):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id_}\n{self.__str__()}"
+        id = int(child_id)
+        if (not id in self.__children):
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id}\n{self.__str__()}"
             log.exception(s)
             raise KeyError(s)
-        del self.children[child_id]
+        del self.__children[child_id]
 
 
 class open_digraph:  # for open directed graph
