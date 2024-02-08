@@ -2,7 +2,7 @@
 
 from typing import List, Dict, Generator
 import random
-
+import logging as log
 
 class node:
     id: int
@@ -82,47 +82,68 @@ class node:
         """
         Remove a multipilicity of @parent_id node
         @parent_id : the id of the parent 
+        
+        @raise KeyError - if the id doesnt exist
         """
-        try :
-            if self.parents[parent_id] <= 1:
-                del self.parents[parent_id]
-            else:
-                self.parents[parent_id] -= 1
-        except :
-            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
+        id_ = int(parent_id)
+        
+        if (not id_ in self.parents) :
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id_}\n{self.__str__()}"
+            #log.exception(s)
+            raise KeyError(s)
+
+        if self.parents[id_] <= 1:
+            del self.parents[id_]
+        else:
+            self.parents[id_] -= 1
+
 
     def remove_child_once (self, child_id):
         """
         Remove a multipilicity of @child_id node
         @child_id : the id of the child 
+        
+        @raise KeyError - if the id doesnt exist
         """
-        try :
-            if self.children[child_id] <= 1:
-                del self.children[child_id]
-            else:
-                self.children[child_id] -= 1
-        except:
-            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a child with id {child_id}")
+        id_ = int(child_id)
+        if (not id_ in self.parents) :
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id_}\n{self.__str__()}"
+            log.exception(s)
+            raise KeyError(s)
+        if self.children[child_id] <= 1:
+            del self.children[child_id]
+        else:
+            self.children[child_id] -= 1
 
     def remove_parent_id (self, parent_id):
         """
         Remove the @parent_id node 
         @parent_id : the id of the parent 
+        
+        @raise KeyError - if the id doesnt exist
         """
-        try:
-            del self.parents[parent_id]
-        except:
-            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a parent with id {parent_id}")
+        id_ = int(parent_id)
+        if (not id_ in self.parents) :
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id_}\n{self.__str__()}"
+            log.exception(s)
+            raise KeyError(s)
+        del self.parents[parent_id]
 
     def remove_child_id (self, child_id):
         """
         Remove the @child_id node 
         @child_id : the id of the child 
+        
+        @raise KeyError - if the id doesnt exist
         """
-        try:
-            del self.children[child_id]
-        except:
-            print(f"The node {self.get_label()} (id: {self.get_id()}) dosn't have a child with id {child_id}")
+        id_ = int(child_id)
+        if (not id_ in self.parents) :
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id_}\n{self.__str__()}"
+            log.exception(s)
+            raise KeyError(s)
+        del self.children[child_id]
+
+
 
 
 
@@ -213,11 +234,16 @@ class open_digraph:  # for open directed graph
         """
         @raise IndexError si pas trouvé 
         """
+        if (not id in self.nodes) :
+            #log.debug(f"error while get_node_by_id(g,{id})")
+            s = f"The node with id: {self.get_id()} was not found in graph :\n{self.__str__()}"
+            log.exception(s)
+            raise IndexError(s)
         return self.nodes[id]
 
     def get_nodes_by_ids(self, id_list):
         """
-        
+        @raise IndexError if one of them is not found 
         """
         return list(self.nodesget_node_by_id(id) for id in id_list)
 
@@ -237,21 +263,33 @@ class open_digraph:  # for open directed graph
         """
         @src : parent ID 
         @tgt : child ID 
-        if one of the two IDs doesnt exist in the graph, an error will occur !
+        
+        @raise KeyError - if one of the two IDs doesnt exist in the graph
         """
-        try:
-            self.nodes[src].add_child_id(tgt)
-            self.nodes[tgt].add_parent_id(src)
-        except Exception as e:
-            print(f"An error has occured while add_edge(g,{src},{tgt}) :\n{e}");
+        # f"An error has occured while add_edge(g,{src},{tgt}) :\n{e}"
+        src, tgt = int(src), int(tgt)
+        if (not src in self.nodes) :
+            s = f"The node with id: {src} isn't in the graph\n{self.__str__()}"
+            log.exception(s)
+            raise KeyError(s)
+        if (not tgt in self.nodes) :
+            s = f"The node with id: {src} isn't in the graph\n{self.__str__()}"
+            log.exception(s)
+            raise KeyError(s)
+        
+        self.nodes[src].add_child_id(tgt)
+        self.nodes[tgt].add_parent_id(src)
+
 
         
     def add_edges(self, edges):
         """
         @edges : parent_node*child_node list
+        
+        @raise KeyError - if an ID isn't in the graph
         """
-        for par,chi in edges:
-            self.add_edge(par,chi)
+        for src,tgt in edges:
+            self.add_edge(src,tgt)
 
     def add_node(self, label="", parents=None,children=None):
         """
@@ -262,6 +300,8 @@ class open_digraph:  # for open directed graph
             This method won't add the new node as an input or an output,
             other methods will be used to add inputs/outputs
         returns the new node's id
+        
+        @raise KeyError - if an ID isn't in the graph
         """
         
         parents = {} if parents is None else parents
@@ -272,11 +312,16 @@ class open_digraph:  # for open directed graph
         # self.nodes[new_id]=N
         self.get_node_by_id(new_id).add_child_id(new_id)
         
-        
-        for par,mul in parents.items():
-            (self.add_edge(par,new_id) for _ in range(mul))
-        for chi,mul in children.items():
-            (self.add_edge(new_id,chi) for _ in range(mul))
+        try :
+            for par,mul in parents.items():
+                (self.add_edge(par,new_id) for _ in range(mul))
+            for chi,mul in children.items():
+                (self.add_edge(new_id,chi) for _ in range(mul))
+        except KeyError as k:
+            s = f"error while adding the node {node(new_id,label,parents,children)}"
+            k.add_note(s)
+            raise k
+
         return new_id
         
     def add_input_id(self, input_id : int):
@@ -298,9 +343,16 @@ class open_digraph:  # for open directed graph
         Removes one edge connecting node at id @src with @tgt
         @src : The id of the source node
         @tgt : The id of the target node
+        
+        @raise KeyError - if an id isnt in the graph
         """
-        self.get_node_by_id(src).remove_child_once(tgt)
-        self.get_node_by_id(tgt).remove_parent_once(src)
+        try :
+            self.get_node_by_id(src).remove_child_once(tgt)
+            self.get_node_by_id(tgt).remove_parent_once(src)
+        except KeyError as k:
+            s = f"error while remove_edge(g, src : {src}, tgt : {tgt})"
+            k.add_note(s)
+            raise k
         return self
 
     def remove_edges(self, src_tgt_list):
@@ -308,9 +360,16 @@ class open_digraph:  # for open directed graph
         removes one edge (one multiplicity) of multiple couples of 
         parents * children
         @src_tgt_list : list of ID pairs parent*child to remove a connection
+        
+        @raise KeyError - if an id isnt in the graph
         """
-        for src,tgt in src_tgt_list:
-            self.remove_edge(src,tgt)
+        try : 
+            for src,tgt in src_tgt_list:
+                self.remove_edge(src,tgt)
+        except KeyError as k:
+            s = f"error while remove_edges(g, list : {src_tgt_list})"
+            k.add_note(s)
+            raise k
         return self
     
     def remove_parallel_edges(self, src : int, tgt : int):
@@ -319,8 +378,13 @@ class open_digraph:  # for open directed graph
         @src : The id of the source node
         @tgt : The id of the target node
         """
-        self.get_node_by_id(src).remove_child_id(tgt)
-        self.get_node_by_id(tgt).remove_parent_id(src)
+        try : 
+            self.get_node_by_id(src).remove_child_id(tgt)
+            self.get_node_by_id(tgt).remove_parent_id(src)
+        except KeyError as k:
+            s = f"error while remove_parallel_edges(g, src : {src}, tgt : {tgt})"
+            k.add_note(s)
+            raise k
         return self
 
     def remove_several_parallel_edges(self,src_tgt_list):
@@ -328,14 +392,20 @@ class open_digraph:  # for open directed graph
         Removes all the edges between multiple pairs of src*tgt
         @src_tgt_list :  list of ID pairs to remove all the edges from
         """
-        for src,tgt in src_tgt_list:
-            self.remove_parallel_edges(src,tgt)
+        try:
+            for src,tgt in src_tgt_list:
+                self.remove_parallel_edges(src,tgt)
+        except KeyError as k:
+            s = f"error while remove_edges(g, list : {src_tgt_list})"
+            k.add_note(s)
+            raise k
             
     def remove_node_by_id(self, id_ : int):
         """
         Removes the node at id @id_ with all the edges connected to it
         @id_ : The id of the node to be removed
         """
+        # bro wtf
         self.remove_edges([(id_,chi) for chi in self.get_node_by_id(id_).get_children().keys()])
         self.remove_edges([(par,id_) for par in self.get_node_by_id(id_).get_parents().keys()])
         self.remove_node_by_id(id_)
@@ -425,4 +495,4 @@ class open_digraph:  # for open directed graph
             fichier.write("}\n")
 
 
-# if __name__ == '__main__':  # the following code is called only when precisely this file is run
+#if __name__ == '__main__':  # the following code is called only when precisely this file is run
