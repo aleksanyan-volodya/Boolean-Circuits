@@ -4,6 +4,25 @@ from typing import List, Dict, Generator
 import random
 import logging as log
 
+SUP = {
+    "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶",
+    "7": "⁷", "8": "⁸", "9": "⁹", "a": "ᵃ", "b": "ᵇ", "c": "ᶜ", "d": "ᵈ",
+    "e": "ᵉ", "f": "ᶠ", "g": "ᵍ", "h": "ʰ", "i": "ᶦ", "j": "ʲ", "k": "ᵏ",
+    "l": "ˡ", "m": "ᵐ", "n": "ⁿ", "o": "ᵒ", "p": "ᵖ", "q": "۹", "r": "ʳ",
+    "s": "ˢ", "t": "ᵗ", "u": "ᵘ", "v": "ᵛ", "w": "ʷ", "x": "ˣ", "y": "ʸ",
+    "z": "ᶻ", "A": "ᴬ", "B": "ᴮ", "C": "ᶜ", "D": "ᴰ", "E": "ᴱ", "F": "ᶠ",
+    "G": "ᴳ", "H": "ᴴ", "I": "ᴵ", "J": "ᴶ", "K": "ᴷ", "L": "ᴸ", "M": "ᴹ",
+    "N": "ᴺ", "O": "ᴼ", "P": "ᴾ", "Q": "Q", "R": "ᴿ", "S": "ˢ", "T": "ᵀ",
+    "U": "ᵁ", "V": "ⱽ", "W": "ᵂ", "X": "ˣ", "Y": "ʸ", "Z": "ᶻ", "+": "⁺",
+    "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾"}
+
+
+def prit_id_mul(d: Dict[int, int], delim=" "):
+    res = ""
+    for k, v in d.items():
+        res += str(k)+SUP[str(v)]+delim
+    return res
+
 
 class node:
     __id: int
@@ -25,12 +44,12 @@ class node:
 
     def __str__(self):
         i, l, p, c = self.get_info()
-        return f"Node ID: {i} (Labeled \"{l}\"); Parents: {p} Children: {c}"
+        return f"Node ID: {i} (Labeled \"{l}\"); Parents: {prit_id_mul(p)} Children: {prit_id_mul(c)}"
 
     def __repr__(self) -> str:
         t = " "*4
         i, l, p, c = self.get_info()
-        return f"Node {{\n{t}id: {i}\n{t}label: \"{l}\"\n{t}parents: {p}\n{t}children: {c}\n}}"
+        return f"Node {{id: {i} label: \"{l}\" parents: {p} children: {c}}}"
 
     def __eq__(self, other):
         if not isinstance(other, node):
@@ -167,10 +186,10 @@ class node:
 
 
 class open_digraph:  # for open directed graph
-    inputs: List[int]
-    outputs: List[int]
+    __inputs: List[int]
+    __outputs: List[int]
 
-    nodes: Dict[int, node]
+    __nodes: Dict[int, node]
     """Nodes in the graph"""
 
     def __init__(self, inputs: List[int], outputs: List[int], nodes: List[node]):
@@ -179,22 +198,10 @@ class open_digraph:  # for open directed graph
         outputs: int list; the ids of the output nodes
         nodes: node iter; 
         """
-        self.inputs = inputs.copy()
-        self.outputs = outputs.copy()
+        self.__inputs = inputs.copy()
+        self.__outputs = outputs.copy()
         # self.nodes: <int,node> dict
-        self.nodes = {node.id: node.copy() for node in nodes}
-
-    def __str__(self):
-        input_str = f"Inputs: {self.inputs}"
-        output_str = f"Outputs: {self.outputs}"
-        nodes_str = "\n".join([str(node) for node in self.nodes.values()])
-        return f"{input_str}\n{output_str}\nNodes:\n{nodes_str}"
-
-    def __repr__(self) -> str:
-        return repr(str(self))
-
-    def __contains__(self, id_):
-        return id_ in self.nodes
+        self.__nodes = {node.get_id(): node.copy() for node in nodes}
 
     @classmethod
     def empty(cls):
@@ -202,6 +209,62 @@ class open_digraph:  # for open directed graph
         Create an empty graph
         """
         return cls([], [], {})
+
+    def __str__(self):
+        i, o, n = self.get_info()
+        t = " "*4
+        input_str = f"Inputs: {i}"
+        output_str = f"Outputs: {o}"
+        nodes_str = f"\n{t}".join([str(node) for node in n.values()])
+        return f"{input_str}\n{output_str}\nNodes:\n{t}{nodes_str}"
+
+    def __repr__(self) -> str:
+        t = " "*4
+        i, o, n = self.get_info()
+        nstr = f"\n{t}".join(map(repr, n.values()))
+        return f"open_digraph {{\n{t}__inputs : {i}\n{t}__outputs : {o}\n{t}__nodes : \n{t}" + nstr + "\n}\n"
+
+    def __contains__(self, id):
+        return id in self.get_nodes()
+
+    # Getters
+
+    def get_input_ids(self):
+        return self.__inputs
+
+    def get_output_ids(self):
+        return self.__outputs
+
+    def get_id_node_map(self):
+        return self.__nodes
+
+    def get_nodes(self):
+        return list(self.get_id_node_map().values())
+
+    def get_node_ids(self):
+        return list(self.get_id_node_map().keys())
+
+    def get_node_by_id(self, id: int):
+        """
+        @raise KeyError si pas trouvé 
+        """
+        if (not id in self.__nodes):
+            s = f"The node with id: {id} was not found in graph :\n{repr(self)}"
+            # log.exception(s)
+            raise KeyError(s)
+        return self.__nodes[id]
+
+    def get_nodes_by_ids(self, id_list):
+        """
+        @raise KeyError if one of them is not found 
+        """
+        return list(self.get_node_by_id(id) for id in id_list)
+
+    def get_info(self):
+        """
+        i, o, n = self.get_info()
+        """
+        return self.get_input_ids(), self.get_output_ids(), self.get_id_node_map()
 
     def copy(self):
         """
@@ -214,62 +277,20 @@ class open_digraph:  # for open directed graph
         """
         Returns a new ID that doesn't occure in the graph's nodes
         """
-        return max(self.nodes.keys())+1
-
-    # Getters
-
-    def get_input_ids(self):
-        """
-
-        """
-        return self.inputs
-
-    def get_output_ids(self):
-        """
-
-        """
-        return self.outputs
-
-    def get_id_node_map(self):
-        """
-
-        """
-        return self.nodes
-
-    def get_nodes(self):
-        """
-
-        """
-        return self.nodes.values()
-
-    def get_node_ids(self):
-        return self.nodes.keys()
-
-    def get_node_by_id(self, id: int):
-        """
-        @raise IndexError si pas trouvé 
-        """
-        if (not id in self.nodes):
-            # log.debug(f"error while get_node_by_id(g,{id})")
-            s = f"The node with id: {self.get_id()} was not found in graph :\n{self.__str__()}"
-            # log.exception(s)
-            raise IndexError(s)
-        return self.nodes[id]
-
-    def get_nodes_by_ids(self, id_list):
-        """
-        @raise IndexError if one of them is not found 
-        """
-        return list(self.nodesget_node_by_id(id) for id in id_list)
+        return max(self.get_node_ids())+1
 
     # Setters
 
-    def set_inputs(self, inputs_):
-        self.inputs = inputs_
+    def set_inputs(self, inputs):
+        self.__inputs = inputs
         return self
 
-    def set_outputs(self, outputs_):
-        self.outputs = outputs_
+    def set_outputs(self, outputs):
+        self.__outputs = outputs
+        return self
+
+    def set_nodes(self, nodes):
+        self.__nodes = nodes
         return self
 
     # Adding elements in the graph
@@ -474,7 +495,8 @@ class open_digraph:  # for open directed graph
 
     @classmethod
     def rand_one_way_graph(cls, n: int, n_starting_node: int = 3, n_same_link: int = 3):
-        nodes = [node(identity=i, label=f"{i}") for i in range(0, n)]
+        nodes = [node(identity=i, label=f"{i}", children={
+        }, parents={}) for i in range(0, n)]
         for src in nodes:
             nb_links = random.randint(1, n_starting_node)
             targets = random.sample(
@@ -486,16 +508,18 @@ class open_digraph:  # for open directed graph
 
     @classmethod
     def rand_graph(cls, n: int, n_starting_node: int = 3, n_same_link: int = 2):
-        nodes = [node(identity=i, label=f"{i}") for i in range(0, int(n))]
+        nodes = [node(identity=i, label=f"{i}", children={
+        }, parents={}) for i in range(0, int(n))]
         random.shuffle(nodes)
         for src in nodes:
             nb_links = random.randint(1, n_starting_node)
             targets = random.sample(
                 [node for node in nodes if node != src], min(nb_links, n - 1))
             for dst in targets:
-                src.children[dst.id] = random.randint(1, n_same_link)
-                dst.parents[src.id] = random.choices(list(range(n_same_link)), [
-                                                     (n_same_link-x) for x in range(0, n_same_link)])[0]
+                src._node__children[dst._node__id] = random.randint(
+                    1, n_same_link)
+                dst._node__parents[src._node__id] = random.choices(list(range(n_same_link)), [
+                    (n_same_link-x) for x in range(0, n_same_link)])[0]
         return open_digraph([], [], nodes)
 
     # dot -Tpng -o output.png test.dot

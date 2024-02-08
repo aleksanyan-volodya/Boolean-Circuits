@@ -129,7 +129,40 @@ class InitTest(unittest.TestCase):
         node.remove_child_id(9)
         self.assertDictEqual(node.get_children(), {})
     
+    def test_open_dig(self):
+        g = od.open_digraph.empty()
+        self.assertEqual(g._open_digraph__inputs, [])
+        self.assertEqual(g._open_digraph__outputs, [])
+        self.assertEqual(g._open_digraph__nodes, {})
         
+        nodein = od.node(0, "in", {}, {1:1})
+        node1 = od.node(1, "uno", {2:1}, {3:1})
+        node2 = od.node(2, "dos", {1:1}, {3:1})
+        node3 = od.node(3, "tre", {1:1}, {2:1})
+        nodeout = od.node(5, "end", {3:1}, {})
+        inputs = [0]
+        outputs = [5]
+        nodes = [nodein, node1, node2, node3, nodeout]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes.copy())
+        
+        self.assertEqual(inputs, g.get_input_ids())
+        self.assertEqual(outputs, g.get_output_ids())
+        self.assertEqual({n.get_id():n for n in nodes}, g.get_id_node_map())
+        
+        self.assertEqual(g.get_node_by_id(2), node2)
+        self.assertEqual(g.get_nodes_by_ids([1,2,3]), [node1, node2, node3])
+        
+        self.assertRaises(KeyError, g.get_node_by_id, 10)
+        self.assertRaises(KeyError, g.get_nodes_by_ids, [1,2,10])
+        
+        self.assertEqual(g.get_node_ids(), [0,1,2,3,5])
+        self.assertEqual(g.get_nodes(), [nodein, node1, node2,node3, nodeout])
+        
+        for k, nod in g.get_id_node_map().items():
+            self.assertEqual(k, nod.get_id())
+        
+        
+        ...
         
 
 if __name__ == '__main__':  # the following code is called only when
