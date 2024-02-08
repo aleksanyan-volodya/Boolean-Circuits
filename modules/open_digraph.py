@@ -4,7 +4,6 @@ from typing import List, Dict, Generator
 import random
 import logging as log
 
-
 class node:
     __id: int
     __label: str
@@ -22,6 +21,15 @@ class node:
         self.__label = str(label)
         self.__parents = parents.copy()
         self.__children = children.copy()
+        
+    @classmethod
+    def _default(cls):
+        res = cls(0, "", {}, {})
+        res.__id = None
+        res.__label = None
+        res.__children = None
+        res.__parents = None
+        return res
 
     def get_info(self):
         """
@@ -37,6 +45,17 @@ class node:
         t = " "*4
         i, l, p, c = self.get_info()
         return f"Node{{{t}id: {i}\n{t}label: \"{l}\"\n{t}parents: {p}\n{t}children: {c}"
+    
+    def __eq__(self, other):
+        if not isinstance(other, node):
+            return False
+        return (
+            self.__id == other.__id and
+            self.__label == other.__label and
+            self.__parents == other.__parents and
+            self.__children == other.__children
+        )
+
 
     def copy(self):
         """
@@ -66,6 +85,10 @@ class node:
 
     def set_label(self, label):
         self.__label = label
+        return self
+
+    def set_parents(self, parents):
+        self.__parents = parents
         return self
 
     def set_children(self, children):

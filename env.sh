@@ -36,10 +36,15 @@ fi
 echo -e "\033[96mMettre à jour les paquets ? (o/n) [default : no]\033[0m"
 read -r choice
 
-if  [ "$choice" != "y" ] ||
-    [ "$choice" != "Y" ] ||
-    [ "$choice" != "yes" ] ||
-    [ "$choice" != "Yes" ] ; then return 
+if  [ "$choice" != "y" ] &&
+    [ "$choice" != "Y" ] &&
+    [ "$choice" != "yes" ] &&
+    [ "$choice" != "Yes" ] &&
+    [ "$choice" != "o" ] &&
+    [ "$choice" != "O" ] &&
+    [ "$choice" != "oui" ] &&
+    [ "$choice" != "Oui" ]; then 
+    return 
 fi
 echo -e "\033[96mVérification des dépendances\033[0m"
 echo -n -e "\033[96m(prend un peu de temps)\033[0m\r"
