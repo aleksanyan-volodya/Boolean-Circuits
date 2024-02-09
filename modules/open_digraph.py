@@ -20,7 +20,10 @@ SUP = {
 def prit_id_mul(d: Dict[int, int], delim=" "):
     res = ""
     for k, v in d.items():
-        res += str(k)+SUP[str(v)]+delim
+        res += str(k)
+        for ch in str(v):
+            res += SUP[ch]
+        res += delim
     return res
 
 
@@ -69,9 +72,15 @@ class node:
         return self.__label
 
     def get_parents(self):
+        """
+        return a referance to __parents
+        """
         return self.__parents
 
     def get_children(self):
+        """
+        return a referance to __children
+        """
         return self.__children
 
     def get_info(self):
@@ -107,19 +116,36 @@ class node:
         return self
 
     # Adding nodes
-    def add_parent_id(self, parent_id):
-        if parent_id in self.__parents.keys():
-            self.__parents[parent_id] += 1
+    def __add_parent_or_child_id_aux(self, key, fget):
+        # TODO + docstring
+        if key in fget().keys():
+            fget()[key] += 1
         else:
-            self.__parents[parent_id] = 1
+            fget()[key] = 1
+
+    def add_parent_id(self, parent_id):
+        """
+        Adds the id @parent_id to __parents
+        @parent_id : int 
+        """
+        self.__add_parent_or_child_id_aux(parent_id, self.get_parents)
 
     def add_child_id(self, child_id):
-        if child_id in self.__children.keys():
-            self.__children[child_id] += 1
-        else:
-            self.__children[child_id] = 1
+        """
+        Adds the id @child_id to __children
+        @child_id : int 
+        """
+        self.__add_parent_or_child_id_aux(child_id, self.get_children)
 
     # Removing nodes
+
+    def __remove_parent_or_child_once_aux(self, key, fget):
+        id = int(key)
+        if fget()[id] <= 1:
+            del fget()[id]
+        else:
+            fget()[id] -= 1
+    
     def remove_parent_once(self, parent_id):
         """
         Remove a multipilicity of @parent_id node
@@ -127,17 +153,13 @@ class node:
 
         @raise KeyError - if the id doesnt exist
         """
-        id = int(parent_id)
-
-        if (not id in self.__parents):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{self.__str__()}"
+        try :
+            self.__remove_parent_or_child_once_aux(parent_id, self.get_parents)
+        except KeyError as k :
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{str(self)}"
             # log.exception(s)
-            raise KeyError(s)
+            raise KeyError(s) from k
 
-        if self.__parents[id] <= 1:
-            del self.__parents[id]
-        else:
-            self.__parents[id] -= 1
 
     def remove_child_once(self, child_id):
         """
@@ -146,15 +168,12 @@ class node:
 
         @raise KeyError - if the id doesnt exist
         """
-        id = int(child_id)
-        if (not id in self.__children):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id}\n{self.__str__()}"
+        try :
+            self.__remove_parent_or_child_once_aux(child_id, self.get_children)
+        except KeyError as k :
+            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id}\n{str(self)}"
             # log.exception(s)
-            raise KeyError(s)
-        if self.__children[child_id] <= 1:
-            del self.__children[child_id]
-        else:
-            self.__children[child_id] -= 1
+            raise KeyError(s) from k
 
     def remove_parent_id(self, parent_id):
         """
@@ -164,11 +183,11 @@ class node:
         @raise KeyError - if the id doesnt exist
         """
         id = int(parent_id)
-        if (not id in self.__parents):
+        if (not id in self.get_parents()):
             s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{self.__str__()}"
             # log.exception(s)
             raise KeyError(s)
-        del self.__parents[parent_id]
+        del self.get_parents()[id]
 
     def remove_child_id(self, child_id):
         """
@@ -178,11 +197,11 @@ class node:
         @raise KeyError - if the id doesnt exist
         """
         id = int(child_id)
-        if (not id in self.__children):
+        if (id not in self.get_children()):
             s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id}\n{self.__str__()}"
             # log.exception(s)
             raise KeyError(s)
-        del self.__children[child_id]
+        del self.get_children()[id]
 
 
 class open_digraph:  # for open directed graph
@@ -219,7 +238,7 @@ class open_digraph:  # for open directed graph
         t = " "*4
         input_str = f"Inputs: {i}"
         output_str = f"Outputs: {o}"
-        nodes_str = f"\n{t}".join([str(node) for node in n.values()])
+        nodes_str = f"\n{2*t}".join([str(node) for node in n.values()])
         return f"{input_str}\n{output_str}\nNodes:\n{t}{nodes_str}"
 
     def __repr__(self) -> str:
@@ -230,7 +249,8 @@ class open_digraph:  # for open directed graph
 
     def __contains__(self, id):
         return id in self.get_node_ids()
-
+    #TODO __eq__
+    
     # Getters
 
     def get_input_ids(self):
@@ -252,11 +272,12 @@ class open_digraph:  # for open directed graph
         """
         @raise KeyError si pas trouvé 
         """
-        if (not id in self.__nodes):
+        id = int(id)
+        if (id not in self.get_nodes()):
             s = f"The node with id: {id} was not found in graph :\n{repr(self)}"
             # log.exception(s)
             raise KeyError(s)
-        return self.__nodes[id]
+        return self.get_nodes()[id]
 
     def get_nodes_by_ids(self, id_list):
         """
@@ -307,14 +328,14 @@ class open_digraph:  # for open directed graph
         Adds a new input id in the graph
         """
         # ? TODO safing
-        self.get_input_ids().append(input_id)
+        self.get_input_ids().append(int(input_id))
 
     def add_output_id(self, output_id: int):
         """
         Adds a new output id in the graph
         """
         # ? TODO safing
-        self.get_output_ids().append(output_id)
+        self.get_output_ids().append(int(output_id))
 
     def add_node(self, label="", parents=None, children=None):
         """
@@ -331,12 +352,12 @@ class open_digraph:  # for open directed graph
 
         parents = {} if parents is None else parents
         children = {} if children is None else children
-
         new_id = self.new_id()
-        N = node(new_id, label, parents, children)
-        # self.nodes[new_id]=N
         assert (new_id not in self)
+        N = node(new_id, label, parents, children)
         self.get_id_node_map()[new_id] = N
+
+        # self.nodes[new_id]=N
 
         try:
             for par, mul in parents.items():
