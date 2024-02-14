@@ -17,7 +17,7 @@ SUP = {
     "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾"}
 
 
-def prit_id_mul(d: Dict[int, int], delim=" "):
+def print_id_mul(d: Dict[int, int], delim=" "):
     res = ""
     for k, v in d.items():
         res += str(k)
@@ -47,7 +47,7 @@ class node:
 
     def __str__(self):
         i, l, p, c = self.get_info()
-        return f"Node ID: {i} (Labeled \"{l}\"); Parents: {prit_id_mul(p)} Children: {prit_id_mul(c)}"
+        return f"Node ID: {i} (Labeled \"{l}\"); Parents: {print_id_mul(p)} Children: {print_id_mul(c)}"
 
     def __repr__(self) -> str:
         t = " "*4
@@ -85,18 +85,24 @@ class node:
 
     def get_info(self):
         """
-        i, l, p, c = self.get_info()
+        get :
+            __id
+            __label
+            __parents
+            __clidren
         """
         return self.get_id(), self.get_label(), self.get_parents(), self.get_children()
 
+
+    # Copy the node
     def copy(self):
         """
         make a copy of the node
         """
         i, l, p, c = self.get_info()
-        # no .copy() here because did in __init__
         copyClass = node(i, l, p, c)
         return copyClass
+
 
     # Setters
     def set_id(self, id):
@@ -115,9 +121,12 @@ class node:
         self.__children = children
         return self
 
+
     # Adding nodes
     def __add_parent_or_child_id_aux(self, key, fget):
-        # TODO + docstring
+        """
+        given a getter function, it will increase the the value of the @key
+        """
         if key in fget().keys():
             fget()[key] += 1
         else:
@@ -137,8 +146,8 @@ class node:
         """
         self.__add_parent_or_child_id_aux(child_id, self.get_children)
 
-    # Removing nodes
 
+    # Removing nodes
     def __remove_parent_or_child_once_aux(self, key, fget):
         id = int(key)
         if fget()[id] <= 1:
@@ -159,7 +168,6 @@ class node:
             s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{str(self)}"
             # log.exception(s)
             raise KeyError(s) from k
-
 
     def remove_child_once(self, child_id):
         """
