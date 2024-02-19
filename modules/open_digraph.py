@@ -266,6 +266,25 @@ class open_digraph:  # for open directed graph
         return id in self.get_node_ids()
     # TODO __eq__
 
+    def __getitem__(self, args):
+        """
+        @raise KeyError si pas trouvé
+        """
+        args = (args,)
+        if len(args) == 0 :
+            return self.get_nodes()
+        else :
+            def geto(i):
+                key = int(i)
+                if (key not in self.get_node_ids()):
+                    s = f"The node with id: {key} was not found in graph :\n{repr(self)}"
+                    # log.exception(s)
+                    raise KeyError(s)
+                return self.get_nodes()[key]
+            return geto(*args) if len(args) == 1 else [geto(a) for a in args]
+            
+        
+
     # Getters
 
     def get_input_ids(self):
@@ -287,21 +306,17 @@ class open_digraph:  # for open directed graph
         """
         @raise KeyError si pas trouvé
         """
-        id = int(id)
-        if (id not in self.get_nodes()):
-            s = f"The node with id: {id} was not found in graph :\n{repr(self)}"
-            # log.exception(s)
-            raise KeyError(s)
-        return self.get_nodes()[id]
+        return self[id]
 
     def get_nodes_by_ids(self, id_list):
         """
         @raise KeyError if one of them is not found
         """
-        try:
-            return list(self.get_node_by_id(id) for id in id_list)
-        except KeyError as k:
-            raise KeyError from k
+        return self[tuple(id_list)]
+        # try:
+        #     return list(self.get_node_by_id(id) for id in id_list)
+        # except KeyError as k:
+        #     raise KeyError from k
 
     def get_info(self):
         """
