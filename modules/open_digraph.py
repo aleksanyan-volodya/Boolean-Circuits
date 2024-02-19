@@ -270,23 +270,63 @@ class open_digraph:  # for open directed graph
         """
         @raise KeyError si pas trouvé
         """
-        args = (args,)
-        if len(args) == 0 :
-            return self.get_nodes()
-        else :
-            def geto(i):
-                key = int(i)
-                if (key not in self.get_node_ids()):
-                    s = f"The node with id: {key} was not found in graph :\n{repr(self)}"
-                    # log.exception(s)
-                    raise KeyError(s)
-                return self.get_nodes()[key]
-            return geto(*args) if len(args) == 1 else [geto(a) for a in args]
-            
+        if isinstance(args, slice):
+            parent: node | list[node] = args.start if args.start is not None else self[()]
+            child: node | list[node] = args.stop if args.stop is not None else self[()]
+            return parent, child 
         
+        if isinstance(args, int): # only one
+            key = int(args)
+            if key not in self.get_node_ids():
+                s = f"The node with id: {key} was not found in graph :\n{repr(self)}"
+                # log.exception(s)
+                raise KeyError(s)
+            return self.get_id_node_map()[key]
+        elif isinstance(args, tuple):
+            if len(args) == 0: # all
+                return list(self.get_id_node_map().values())
+            else: # listed
+                # self.__getitem__(a)
+                return list(self[a] for a in args)
+        else:
+            raise TypeError("L'index doit être un entier ou un tuple")
+            
+    def __setitem__(self, key: int, value):
+        if isinstance(key, slice): # self[a:b] = ...
+            raise TypeError("does not make sense")
+        key = int(key)
+        if isinstance(value, node):
+            self.get_id_node_map()[int(key)] = value
+        else :
+            raise TypeError("value must be node")
+
+    def __iadd__(self, other):
+        from collections.abc import Iterable        
+        if (not isinstance(other, tuple)) or len(other) != 2 :
+            raise TypeError("nah")
+        isnode = lambda p : isinstance(p, node)
+        p, c = other;
+        p = self[p] if isinstance(p, int) else p
+        c = self[c] if isinstance(c, int) else c
+        if isinstance(other, (node,node)):
+            parent, child = other
+            parent.add_child_id(child.get_id())
+            child.add_parent_id(parent.get_id())
+            return self
+        elif isinstance(p, Iterable) and all(map(isnode, p)):
+            parents, child = other
+            for p in parents:
+                self += p, child
+            return self
+        elif isinstance(other, (node,Iterable)) and all(map(isnode, c)):
+            parent, childs = other
+            for c in childs:
+                self += parent, c
+            return self
+
+
 
     # Getters
-
     def get_input_ids(self):
         return self.__inputs
 
@@ -297,7 +337,7 @@ class open_digraph:  # for open directed graph
         return self.__nodes
 
     def get_nodes(self):
-        return list(self.get_id_node_map().values())
+        return self[()]
 
     def get_node_ids(self):
         return list(self.get_id_node_map().keys())
@@ -308,15 +348,11 @@ class open_digraph:  # for open directed graph
         """
         return self[id]
 
-    def get_nodes_by_ids(self, id_list):
+    def get_nodes_by_ids(self, *id_list):
         """
         @raise KeyError if one of them is not found
         """
-        return self[tuple(id_list)]
-        # try:
-        #     return list(self.get_node_by_id(id) for id in id_list)
-        # except KeyError as k:
-        #     raise KeyError from k
+        return self[tuple(*id_list)]
 
     def get_info(self):
         """
@@ -358,6 +394,8 @@ class open_digraph:  # for open directed graph
         Adds a new input id in the graph
         """
         # ? TODO safing
+        # Do we consider the case when we want to add an id wich as no node in the graph ?
+        # + can add it twice
         self.get_input_ids().append(int(input_id))
 
     def add_output_id(self, output_id: int):
@@ -385,19 +423,18 @@ class open_digraph:  # for open directed graph
         new_id = self.new_id()
         assert (new_id not in self)
         N = node(new_id, label, parents, children)
-        self.get_id_node_map()[new_id] = N
-
-        # self.nodes[new_id]=N
+        self[new_id] = N
 
         try:
             for par, mul in parents.items():
-                (self.add_edge(par, new_id) for _ in range(mul))
+                for _ in range(mul):
+                    self += self[par:new_id]
             for chi, mul in children.items():
-                (self.add_edge(new_id, chi) for _ in range(mul))
+                for _ in range(mul):
+                    self += self[new_id:chi]
         except KeyError as k:
-            s = f"error while adding the node {node(new_id,label,parents,children)}"
-            k.add_note(s)
-            raise KeyError from k
+            s = f"error while adding the node {repr(N)}"
+            raise KeyError(s) from k
 
         return new_id
 
@@ -408,24 +445,15 @@ class open_digraph:  # for open directed graph
 
         @raise KeyError - if one of the two IDs doesnt exist in the graph
         """
-        # f"An error has occured while add_edge(g,{src},{tgt}) :\n{e}"
         src, tgt = int(src), int(tgt)
-        try:
-            src_node = self.get_node_by_id(src)
-        except KeyError as e:
-            s = f"The node with id src: {src} isn't in the graph\n{repr(self)}"
-            # log.exception(s)
-            raise KeyError(s) from e
-
-        try:
-            tgt_node = self.get_node_by_id(tgt)
-        except KeyError as e:
-            s = f"The node with id tgt: {tgt} isn't in the graph\n{repr(self)}"
-            # log.exception(s)
-            raise KeyError(s) from e
-
-        src_node.add_child_id(tgt)
-        tgt_node.add_parent_id(tgt)
+        self += self[src:tgt]
+        # try : 
+        #     src_node = self[src]
+        #     tgt_node = self[tgt]
+        # except KeyError as ke :
+        #     raise KeyError from ke
+        # src_node.add_child_id(tgt)
+        # tgt_node.add_parent_id(tgt)
 
     def add_edges(self, edges):
         """
@@ -435,7 +463,7 @@ class open_digraph:  # for open directed graph
         """
         try:
             for src, tgt in edges:
-                self.add_edge(src, tgt)
+                self += self[src: tgt]
         except KeyError as e:
             raise KeyError from e
 
@@ -452,7 +480,7 @@ class open_digraph:  # for open directed graph
             inputs.remove(input_id)
         except ValueError as ve:
             s = f"remove_input_id(..., input_id: {input_id}) not found in {inputs}"
-            raise ValueError from ve
+            raise ValueError(s) from ve
 
     def remove_output_id(self, output_id: int):
         """
@@ -465,7 +493,7 @@ class open_digraph:  # for open directed graph
             self.get_output_ids().remove(output_id)
         except ValueError as ve:
             s = f"remove_output_id(..., output_id: {output_id}) not found in {outputs}"
-            raise ValueError from ve
+            raise ValueError(s) from ve
         
     def remove_edge(self, src: int, tgt: int):
         """
