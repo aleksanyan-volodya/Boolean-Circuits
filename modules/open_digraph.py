@@ -297,8 +297,8 @@ class open_digraph:  # for open directed graph
         if isinstance(args, slice):
             # begin, end, step
             b, e, s = args.start, args.stop, args.step
-            assert (
-                s is None, "the statement graph[a:b:X], is not supported, please use graph[a:b]")
+            assert (s is None)
+            #  "the statement graph[a:b:X], is not supported, please use graph[a:b]"
             parent: node | list[node] = self.get_nodes() if b is None else b
             child: node | list[node] = self.get_nodes() if e is None else e
             return parent, child
@@ -690,31 +690,39 @@ class open_digraph:  # for open directed graph
         return g
 
     # dot -Tpng -o output.png test.dot
-    def into_dot_file(self, filename: str):
-        with open(filename, 'w') as fichier:
-            fichier.write("digraph {\n")
-            inputs = self.get_input_ids()
-            if (inputs != []):
-                fichier.write("start [label=\"\", shape=plaintext];\n")
-                for inp in inputs:
-                    inpl = self.get_node_by_id(inp).get_label()
-                    fichier.write(f"start -> \"{inpl}\";\n")
-
-            outputs = self.get_input_ids()
-            if (outputs != []):
-                fichier.write("end [label=\"\", shape=plaintext];\n")
-                for out in self.get_output_ids():
-                    outl = self.get_node_by_id(out).get_label()
-                    fichier.write(f"\"{outl}\" -> end;\n")
-
-            for idsrc, src in self.get_id_node_map().items():
-                for dst, w in src.get_children().items():
-                    for i in range(w):
-                        src_lab = self.get_node_by_id(idsrc).get_label()
-                        dst_lab = self.get_node_by_id(dst).get_label()
-                        fichier.write(
-                            f"\"{src_lab}\" -> \"{dst_lab}\";\n")
-            fichier.write("}\n")
+    def save_as_dot_file(self, filename: str):
+        fichier = open(filename, "w")
+        fichier.write("digraph {\n")
+        
+        inputs, outputs, _ = self.get_info()
+        fichier.write("\t// Inputs and outputs declaration :\n")
+        # transparent nodes for inputs and outputs
+        fichier.write("\tstart [label=\"\", shape=plaintext];\n" if inputs else "")
+        fichier.write("\tend [label=\"\", shape=plaintext];\n" if outputs else "")
+        fichier.write("\n\t// Nodes declaration :\n")
+        for n in self[()] :
+            fichier.write("\t{}[label=\"{}\"];\n".format(n.get_id(),lab if (lab := n.get_label()) else str(n.get_id()) ) if outputs else "")
+        
+        fichier.write("\n\t// Inputs and outputs\n")
+        for inp in inputs:
+            fichier.write(f"\tstart -> {inp};\n")
+        for out in outputs:
+            fichier.write(f"\t{out} -> end;\n")
+        fichier.write("\n\t// Nodes :\n")
+        for src_id, src in self.get_id_node_map().items():
+            list_child = [str(ch) for ch, mul in self[src_id].get_children().items()
+                      for _ in range(mul)]
+            if len(list_child) == 0:
+                continue
+            fichier.write(f"\t{src_id} -> ")
+            fichier.write(", ".join(list_child))
+            fichier.write(";\n")
+            # for tgt_id, mul in src.get_children().items():
+            #     # for _ in range(mul):
+            #     s = f"\t{src_id} -> {tgt_id};\n"
+            #     fichier.write(s*mul)
+        fichier.write("}\n")
+        fichier.close()
 
 
 # Partie 3

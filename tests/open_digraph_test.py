@@ -213,7 +213,7 @@ class InitTest(unittest.TestCase):
         self.assertTrue(srcnode.get_parents()[3] == 1)
         self.assertTrue(tgtnode.get_children()[2] == 1)
 
-        # g.add_edges([(id_added, 3), (3, id_added),(3, id_added),(id_added, id_added),(id_added, id_added)])
+        g.add_edges([(id_added, 3), (3, id_added),(3, id_added),(id_added, id_added),(id_added, id_added)])
         g += g[6:]
         self.assertTrue(id_added in g)
         print(g)
