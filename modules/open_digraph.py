@@ -690,7 +690,7 @@ class open_digraph:  # for open directed graph
         return g
 
     # dot -Tpng -o output.png test.dot
-    def save_as_dot_file(self, filename: str):
+    def save_as_dot_file(self, filename: str, verbose=False):
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
         
@@ -701,7 +701,9 @@ class open_digraph:  # for open directed graph
         fichier.write("\tend [label=\"\", shape=plaintext];\n" if outputs else "")
         fichier.write("\n\t// Nodes declaration :\n")
         for n in self[()] :
-            fichier.write("\t{}[label=\"{}\"];\n".format(n.get_id(),lab if (lab := n.get_label()) else str(n.get_id()) ) if outputs else "")
+            if not (lab := (n.get_label()) + "({})".format(n.get_id()) if verbose else ""):
+                lab = str(n.get_id())
+            fichier.write("\t{}[label=\"{}\"];\n".format(n.get_id(), lab) if outputs else "")
         
         fichier.write("\n\t// Inputs and outputs\n")
         for inp in inputs:
@@ -714,15 +716,21 @@ class open_digraph:  # for open directed graph
                       for _ in range(mul)]
             if len(list_child) == 0:
                 continue
-            fichier.write(f"\t{src_id} -> ")
-            fichier.write(", ".join(list_child))
-            fichier.write(";\n")
-            # for tgt_id, mul in src.get_children().items():
-            #     # for _ in range(mul):
-            #     s = f"\t{src_id} -> {tgt_id};\n"
-            #     fichier.write(s*mul)
+            fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
+        
+    def display(self, verbose=False):
+        import tempfile
+        import subprocess
+        import webbrowser
+        with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
+            dot_filename = dot_file.name
+            self.save_as_dot_file(dot_filename, verbose)
+        with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
+            svg_filename = svg_file.name
+        subprocess.run(["dot", "-Tsvg", "-o", svg_filename, dot_filename], check=True)
+        webbrowser.open(svg_filename)
 
 
 # Partie 3
