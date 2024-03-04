@@ -746,3 +746,11 @@ def random_int_matrix(n: int, bound: int):
     """
     return [random_int_list(n, bound) for _ in range(n)]
 
+def random_int_diagonal(n: int, bound: int, matrix):
+    """
+    Set to a random number between 0 and @bound all the values at the diagonal of @matrix
+    """
+    for i in range(n):
+        matrix[i][i] = random.randint(0, bound+1)
+
+    return
