@@ -754,3 +754,48 @@ def random_int_diagonal(n: int, bound: int, matrix):
         matrix[i][i] = random.randint(0, bound+1)
 
     return
+
+def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
+    """
+    Generates a matrix of size @n x n fulled with values bettween 0 and @bound
+    Values of diagonal line are equal to 0 if [null_diag] is set to True 
+
+    """
+    matrix = [[0 for _ in range(n)] for _ in range(n)]
+
+    # Not diagonal elements
+    for i in range(0, n-1):     # n-1 because the last line isn't treated
+        for j in range(i+1, n):
+            matrix[i][j] = random.randint(0, bound+1)
+            matrix[j][i] = matrix[i][j]
+
+    # Diagonal elements
+    if not null_diag:
+        random_int_diagonal(matrix)
+
+
+    return matrix
+
+
+def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
+    """
+    #TODO Docu
+    """
+    matrix = [[0 for _ in range(n)] for _ in range(n)]
+
+    # Not diagonal elements
+    for i in range(0, n-1):     # n-1 because the last line is not treated
+        for j in range(i+1, n):
+            if random.random() <= 0.5:
+                # randomly picks wheter [i][j] will be set to 0 or [j][i]
+                i, j = j, i
+
+            matrix[i][j] = random.randint(0, bound+1)
+            if not matrix[i][j]:
+                matrix[j][i] = random.randint(0, bound+1)
+
+    # Diagonal elements
+    if not null_diag:
+        random_int_diagonal(matrix)
+
+    return matrix 
