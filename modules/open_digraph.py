@@ -736,52 +736,13 @@ class open_digraph:  # for open directed graph
 # Partie 3
 def random_int_list(n: int, bound: int):
     """
-    Generates a list of @n elements from 0 up t
+    Generates a list of @n elements from 0 up to @bound (inculded)
     """
     return [random.randint(0, bound+1) for _ in range(n)]
 
-
 def random_int_matrix(n: int, bound: int):
     """ 
-    ...
+    Genrates a matrix of @n x n elements from 0 up to @bound
     """
     return [random_int_list(n, bound) for _ in range(n)]
 
-
-def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
-    """
-    ...
-    #TODO DOC
-    #TODO optimize with np
-    """
-    matrix = [[0 for _ in range(n)] for _ in range(n)]
-
-    # symetrize the matrix
-    for i in range(0, n):
-        for j in range(i+1, n):
-            matrix[i][j] = random.randint(0, bound+1)
-            matrix[j][i] = matrix[i][j]
-
-    # the diagonal
-    if not null_diag:
-        for i in range(n):
-            matrix[i][i] = random.randint(0, bound+1)
-
-    return matrix
-
-
-# if __name__ == '__main__':  # the following code is called only when precisely this file is run
-def random_matrix(n: int, bound: int, null_diag=False, symmetric=False, oriented=False, dag=False):
-    """
-    Generates a matrix of size @n² 
-    with random integers from 0 up to @bound
-    @null_diag :=
-    @symmetric :=
-    @oriented :=
-    @dag :=
-    """
-    matrix = random_int_matrix(n, bound)
-
-    if null_diag:
-        for i in range(n):
-            matrix[i][i] = 0
