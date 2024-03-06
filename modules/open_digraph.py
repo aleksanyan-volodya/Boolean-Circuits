@@ -740,12 +740,6 @@ def random_int_list(n: int, bound: int):
     """
     return [random.randint(0, bound+1) for _ in range(n)]
 
-def random_int_matrix(n: int, bound: int):
-    """ 
-    Genrates a matrix of @n x n elements from 0 up to @bound
-    """
-    return [random_int_list(n, bound) for _ in range(n)]
-
 def random_int_diagonal(n: int, bound: int, matrix):
     """
     Set to a random number between 0 and @bound all the values at the diagonal of @matrix
@@ -755,11 +749,21 @@ def random_int_diagonal(n: int, bound: int, matrix):
 
     return
 
+def random_int_matrix(n: int, bound: int, null_diag=True):
+    """ 
+    Genrates a matrix of @n x n elements from 0 up to @bound
+    """
+    matrix = [random_int_list(n, bound) for _ in range(n)]
+    
+    if null_diag:
+        random_int_diagonal(n, 0, matrix)
+    
+    return matrix
+
 def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
     """
     Generates a matrix of size @n x n fulled with values bettween 0 and @bound
     Values of diagonal line are equal to 0 if [null_diag] is set to True 
-
     """
     matrix = [[0 for _ in range(n)] for _ in range(n)]
 
@@ -771,11 +775,9 @@ def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
 
     # Diagonal elements
     if not null_diag:
-        random_int_diagonal(matrix)
-
+        random_int_diagonal(n, bound, matrix)
 
     return matrix
-
 
 def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
     """
@@ -791,11 +793,20 @@ def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
                 i, j = j, i
 
             matrix[i][j] = random.randint(0, bound+1)
-            if not matrix[i][j]:
+            if not matrix[i][j]: # If 0 then try to set random number to the other edge
                 matrix[j][i] = random.randint(0, bound+1)
 
     # Diagonal elements
     if not null_diag:
-        random_int_diagonal(matrix)
+        random_int_diagonal(n, bound, matrix)
 
     return matrix 
+
+def random_dag_int_matrix(n, bound, null_diag=True):
+    """
+    #TODO Docu
+    DFS algo : 
+        if cyclic then remove a vertex
+    """
+
+    return 
