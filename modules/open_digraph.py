@@ -736,52 +736,77 @@ class open_digraph:  # for open directed graph
 # Partie 3
 def random_int_list(n: int, bound: int):
     """
-    Generates a list of @n elements from 0 up t
+    Generates a list of @n elements from 0 up to @bound (inculded)
     """
     return [random.randint(0, bound+1) for _ in range(n)]
 
-
-def random_int_matrix(n: int, bound: int):
-    """ 
-    ...
+def random_int_diagonal(n: int, bound: int, matrix):
     """
-    return [random_int_list(n, bound) for _ in range(n)]
+    Set to a random number between 0 and @bound all the values at the diagonal of @matrix
+    """
+    for i in range(n):
+        matrix[i][i] = random.randint(0, bound+1)
 
+    return
+
+def random_int_matrix(n: int, bound: int, null_diag=True):
+    """ 
+    Genrates a matrix of @n x n elements from 0 up to @bound
+    """
+    matrix = [random_int_list(n, bound) for _ in range(n)]
+    
+    if null_diag:
+        random_int_diagonal(n, 0, matrix)
+    
+    return matrix
 
 def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
     """
-    ...
-    #TODO DOC
-    #TODO optimize with np
+    Generates a matrix of size @n x n fulled with values bettween 0 and @bound
+    Values of diagonal line are equal to 0 if [null_diag] is set to True 
     """
     matrix = [[0 for _ in range(n)] for _ in range(n)]
 
-    # symetrize the matrix
-    for i in range(0, n):
+    # Not diagonal elements
+    for i in range(0, n-1):     # n-1 because the last line isn't treated
         for j in range(i+1, n):
             matrix[i][j] = random.randint(0, bound+1)
             matrix[j][i] = matrix[i][j]
 
-    # the diagonal
+    # Diagonal elements
     if not null_diag:
-        for i in range(n):
-            matrix[i][i] = random.randint(0, bound+1)
+        random_int_diagonal(n, bound, matrix)
 
     return matrix
 
-
-# if __name__ == '__main__':  # the following code is called only when precisely this file is run
-def random_matrix(n: int, bound: int, null_diag=False, symmetric=False, oriented=False, dag=False):
+def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
     """
-    Generates a matrix of size @n² 
-    with random integers from 0 up to @bound
-    @null_diag :=
-    @symmetric :=
-    @oriented :=
-    @dag :=
+    #TODO Docu
     """
-    matrix = random_int_matrix(n, bound)
+    matrix = [[0 for _ in range(n)] for _ in range(n)]
 
-    if null_diag:
-        for i in range(n):
-            matrix[i][i] = 0
+    # Not diagonal elements
+    for i in range(0, n-1):     # n-1 because the last line is not treated
+        for j in range(i+1, n):
+            if random.random() <= 0.5:
+                # randomly picks wheter [i][j] will be set to 0 or [j][i]
+                i, j = j, i
+
+            matrix[i][j] = random.randint(0, bound+1)
+            if not matrix[i][j]: # If 0 then try to set random number to the other edge
+                matrix[j][i] = random.randint(0, bound+1)
+
+    # Diagonal elements
+    if not null_diag:
+        random_int_diagonal(n, bound, matrix)
+
+    return matrix 
+
+def random_dag_int_matrix(n, bound, null_diag=True):
+    """
+    #TODO Docu
+    DFS algo : 
+        if cyclic then remove a vertex
+    """
+
+    return 
