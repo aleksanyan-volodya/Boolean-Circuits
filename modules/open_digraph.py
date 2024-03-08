@@ -721,9 +721,7 @@ class open_digraph:  # for open directed graph
         fichier.close()
         
     def display(self, verbose=False):
-        import tempfile
-        import subprocess
-        import webbrowser
+        import tempfile, subprocess, webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
             self.save_as_dot_file(dot_filename, verbose)
@@ -810,3 +808,11 @@ def random_dag_int_matrix(n, bound, null_diag=True):
     """
 
     return 
+
+def random_matrix(n, bound,
+                  null_diag=False,
+                  symmetric=False,
+                  oriented=False, 
+                  dag=False):
+    ...
+    
