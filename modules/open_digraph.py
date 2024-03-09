@@ -693,20 +693,21 @@ class open_digraph:  # for open directed graph
     def save_as_dot_file(self, filename: str, verbose=False):
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
+        print(self)
 
         inputs, outputs, _ = self.get_info()
         fichier.write("\t// Inputs and outputs declaration :\n")
         # transparent nodes for inputs and outputs
-        st_str = "\tstart [label=\"\", shape=plaintext];\n"
-        end_str = "\tend [label=\"\", shape=plaintext];\n"
+        st_str = "\tstart[label=\"\", shape=plaintext];\n"
+        end_str = "\tend[label=\"\", shape=plaintext];\n"
         fichier.write(st_str if inputs else "")
         fichier.write(end_str if outputs else "")
         fichier.write("\n\t// Nodes declaration :\n")
         for n in self.get_nodes():
-            if not (lab := (n.get_label()) + "({})".format(n.get_id()) if verbose else ""):
-                lab = str(n.get_id())
-            fichier.write("\t{}[label=\"{}\"];\n".format(
-                n.get_id(), lab) if outputs else "")
+            name = "{}".format(n.get_id())
+            lab = "[label=\"{}\"]".format(n.get_label())
+            sup = f"({name})" if verbose else ""
+            fichier.write("\t" + name + lab + sup + ";\n")
 
         fichier.write("\n\t// Inputs and outputs\n")
         for inp in inputs:
@@ -759,17 +760,19 @@ class open_digraph:  # for open directed graph
             l = li(file)
         file.close()
         node_to = sorted(node_to_append, key=lambda x: x[0])
+        print(edgesss)
         for tn in node_to:
             new_id = g.add_node(tn[1])
             updated_edges = []
             for e in edgesss:
-                if e[0] == tn[0]:
+                if e[0] != 'start' and e[0] == tn[0]:
                     updated_edges.append((new_id, e[1]))
-                elif e[1] == tn[0]:
+                elif e[1] != 'end' and e[1] == tn[0]:
                     updated_edges.append((e[0], new_id))
                 else:
                     updated_edges.append(e)
             edgesss = updated_edges
+        print(edgesss)
         g.add_edges(edgesss)
         return g
 
@@ -777,7 +780,7 @@ class open_digraph:  # for open directed graph
         import tempfile, subprocess, webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
-            self.save_as_dot_file(dot_filename, verbose)
+            self.save_as_dot_file("test.dot", verbose=verbose)
         with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
             svg_filename = svg_file.name
         subprocess.run(["dot", "-Tsvg", "-o", svg_filename,
