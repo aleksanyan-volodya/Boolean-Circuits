@@ -307,7 +307,7 @@ class open_digraph:  # for open directed graph
         elif isinstance(args, int):  # only one
             key = int(args)
             return self.get_node_by_id(key)
-
+        # graph[()]
         elif isinstance(args, tuple) and len(args) == 0:
             return self.get_nodes()
         # graph[key1, key2, ..., keyn]
@@ -697,12 +697,12 @@ class open_digraph:  # for open directed graph
         inputs, outputs, _ = self.get_info()
         fichier.write("\t// Inputs and outputs declaration :\n")
         # transparent nodes for inputs and outputs
-        fichier.write(
-            "\tstart [label=\"\", shape=plaintext];\n" if inputs else "")
-        fichier.write(
-            "\tend [label=\"\", shape=plaintext];\n" if outputs else "")
+        st_str = "\tstart [label=\"\", shape=plaintext];\n"
+        end_str = "\tend [label=\"\", shape=plaintext];\n"
+        fichier.write(st_str if inputs else "")
+        fichier.write(end_str if outputs else "")
         fichier.write("\n\t// Nodes declaration :\n")
-        for n in self[()]:
+        for n in self.get_nodes():
             if not (lab := (n.get_label()) + "({})".format(n.get_id()) if verbose else ""):
                 lab = str(n.get_id())
             fichier.write("\t{}[label=\"{}\"];\n".format(
@@ -722,6 +722,37 @@ class open_digraph:  # for open directed graph
             fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
+        
+    def from_dot_file(self, dotfilename :str):
+        assert(dotfilename.endswith('.dot'))
+        import re
+        def li(f):
+            l:str = f.readline().strip()
+            while l.startswith('//') or l == "":
+                l:str = f.readline().strip()
+            return None if not l else l
+
+        file = open(dotfilename, 'r')
+        l = li(file)
+        i = 0
+        while l != "}":
+            if '->' in l :
+                couple = re.findall(r'(\w+)\s*->\s*((?:\w+\s*,\s*)*\w+)', l)[0]
+                source = couple[0]
+                destinations = couple[1].split(', ')
+                for dest in destinations:
+                    print("({}, {})".format(source, dest))
+            elif 'label=' in l:
+                label_match = re.search(r'\b(\w+)\b.*label="([^"]*)"', l)
+                if label_match:
+                    node = label_match.group(1)
+                    label = label_match.group(2)
+                    print("Node {}: {}".format(node, label))
+            else:
+                print("Unrecognized l:", l)
+            l = li(file)
+        # file.close()
+        return open_digraph.empty()
 
     def display(self, verbose=False):
         import tempfile, subprocess, webbrowser
