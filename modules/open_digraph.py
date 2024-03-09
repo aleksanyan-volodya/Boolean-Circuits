@@ -693,18 +693,21 @@ class open_digraph:  # for open directed graph
     def save_as_dot_file(self, filename: str, verbose=False):
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
-        
+
         inputs, outputs, _ = self.get_info()
         fichier.write("\t// Inputs and outputs declaration :\n")
         # transparent nodes for inputs and outputs
-        fichier.write("\tstart [label=\"\", shape=plaintext];\n" if inputs else "")
-        fichier.write("\tend [label=\"\", shape=plaintext];\n" if outputs else "")
+        fichier.write(
+            "\tstart [label=\"\", shape=plaintext];\n" if inputs else "")
+        fichier.write(
+            "\tend [label=\"\", shape=plaintext];\n" if outputs else "")
         fichier.write("\n\t// Nodes declaration :\n")
-        for n in self[()] :
+        for n in self[()]:
             if not (lab := (n.get_label()) + "({})".format(n.get_id()) if verbose else ""):
                 lab = str(n.get_id())
-            fichier.write("\t{}[label=\"{}\"];\n".format(n.get_id(), lab) if outputs else "")
-        
+            fichier.write("\t{}[label=\"{}\"];\n".format(
+                n.get_id(), lab) if outputs else "")
+
         fichier.write("\n\t// Inputs and outputs\n")
         for inp in inputs:
             fichier.write(f"\tstart -> {inp};\n")
@@ -713,13 +716,13 @@ class open_digraph:  # for open directed graph
         fichier.write("\n\t// Nodes :\n")
         for src_id, src in self.get_id_node_map().items():
             list_child = [str(ch) for ch, mul in self[src_id].get_children().items()
-                      for _ in range(mul)]
+                          for _ in range(mul)]
             if len(list_child) == 0:
                 continue
             fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
-        
+
     def display(self, verbose=False):
         import tempfile, subprocess, webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
@@ -727,7 +730,8 @@ class open_digraph:  # for open directed graph
             self.save_as_dot_file(dot_filename, verbose)
         with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
             svg_filename = svg_file.name
-        subprocess.run(["dot", "-Tsvg", "-o", svg_filename, dot_filename], check=True)
+        subprocess.run(["dot", "-Tsvg", "-o", svg_filename,
+                       dot_filename], check=True)
         webbrowser.open(svg_filename)
 
 
@@ -738,6 +742,7 @@ def random_int_list(n: int, bound: int):
     """
     return [random.randint(0, bound+1) for _ in range(n)]
 
+
 def random_int_diagonal(n: int, bound: int, matrix):
     """
     Set to a random number between 0 and @bound all the values at the diagonal of @matrix
@@ -747,21 +752,23 @@ def random_int_diagonal(n: int, bound: int, matrix):
 
     return
 
+
 def random_int_matrix(n: int, bound: int, null_diag=True):
-    """ 
+    """
     Genrates a matrix of @n x n elements from 0 up to @bound
     """
     matrix = [random_int_list(n, bound) for _ in range(n)]
-    
+
     if null_diag:
         random_int_diagonal(n, 0, matrix)
-    
+
     return matrix
+
 
 def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
     """
     Generates a matrix of size @n x n fulled with values bettween 0 and @bound
-    Values of diagonal line are equal to 0 if [null_diag] is set to True 
+    Values of diagonal line are equal to 0 if [null_diag] is set to True
     """
     matrix = [[0 for _ in range(n)] for _ in range(n)]
 
@@ -777,6 +784,7 @@ def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
 
     return matrix
 
+
 def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
     """
     #TODO Docu
@@ -791,19 +799,20 @@ def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
                 i, j = j, i
 
             matrix[i][j] = random.randint(0, bound+1)
-            if not matrix[i][j]: # If 0 then try to set random number to the other edge
+            if not matrix[i][j]:  # If 0 then try to set random number to the other edge
                 matrix[j][i] = random.randint(0, bound+1)
 
     # Diagonal elements
     if not null_diag:
         random_int_diagonal(n, bound, matrix)
 
-    return matrix 
+    return matrix
+
 
 def random_dag_int_matrix(n, bound, null_diag=True):
     """
     #TODO Docu
-    DFS algo : 
+    DFS algo :
         if cyclic then remove a vertex
     """
 
