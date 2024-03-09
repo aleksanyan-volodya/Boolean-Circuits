@@ -736,6 +736,7 @@ class open_digraph:  # for open directed graph
 
         file = open(dotfilename, 'r')
         l = li(file)
+        l = li(file)
         node_to_append = []
         edgesss = []
         while l != "}":
@@ -762,6 +763,9 @@ class open_digraph:  # for open directed graph
         node_to = sorted(node_to_append, key=lambda x: x[0])
         print(edgesss)
         for tn in node_to:
+            print(tn)
+            if tn[0] == 'start' or tn[1] == 'end':
+                continue
             new_id = g.add_node(tn[1])
             updated_edges = []
             for e in edgesss:
@@ -773,7 +777,16 @@ class open_digraph:  # for open directed graph
                     updated_edges.append(e)
             edgesss = updated_edges
         print(edgesss)
-        g.add_edges(edgesss)
+        for c in edgesss:
+            if c[0] == 'start' :
+                g.add_input_id(c[1])
+            elif c[1] == 'end' :
+                g.add_output_id(c[0])
+            else :
+                g.add_edge(c[0],c[1])
+                
+        # g.add_edges(edgesss)
+        print(g.get_node_ids())
         return g
 
     def display(self, verbose=False):
