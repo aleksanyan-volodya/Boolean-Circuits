@@ -428,7 +428,7 @@ class open_digraph:  # for open directed graph
         """
         Returns a new ID that doesn't occure in the graph's nodes
         """
-        return max(self.get_node_ids())+1
+        return max(self.get_node_ids(), default=0)+1
 
     # Setters
 
@@ -722,10 +722,11 @@ class open_digraph:  # for open directed graph
             fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
-        
+
     def from_dot_file(self, dotfilename :str):
         assert(dotfilename.endswith('.dot'))
         import re
+        g = open_digraph.empty()
         def li(f):
             l:str = f.readline().strip()
             while l.startswith('//') or l == "":
@@ -734,25 +735,43 @@ class open_digraph:  # for open directed graph
 
         file = open(dotfilename, 'r')
         l = li(file)
-        i = 0
+        node_to_append = []
+        edgesss = []
         while l != "}":
             if '->' in l :
                 couple = re.findall(r'(\w+)\s*->\s*((?:\w+\s*,\s*)*\w+)', l)[0]
                 source = couple[0]
                 destinations = couple[1].split(', ')
                 for dest in destinations:
-                    print("({}, {})".format(source, dest))
-            elif 'label=' in l:
-                label_match = re.search(r'\b(\w+)\b.*label="([^"]*)"', l)
+                    edgesss.append((source,dest))
+                    # print("({}, {})".format(source, dest))
+            else : # 'label=' in l:
+                label_match = re.search(r'\b(\w+)\b(?:.*label="([^"]*)")?', l)
                 if label_match:
                     node = label_match.group(1)
                     label = label_match.group(2)
-                    print("Node {}: {}".format(node, label))
-            else:
-                print("Unrecognized l:", l)
+                    if label:
+                        # print("Node {}: {}".format(node, label))
+                        node_to_append.append((node, label))
+                    else:
+                        # print("Node {}".format(node))
+                        node_to_append.append((node, ""))
             l = li(file)
-        # file.close()
-        return open_digraph.empty()
+        file.close()
+        node_to = sorted(node_to_append, key=lambda x: x[0])
+        for tn in node_to:
+            new_id = g.add_node(tn[1])
+            updated_edges = []
+            for e in edgesss:
+                if e[0] == tn[0]:
+                    updated_edges.append((new_id, e[1]))
+                elif e[1] == tn[0]:
+                    updated_edges.append((e[0], new_id))
+                else:
+                    updated_edges.append(e)
+            edgesss = updated_edges
+        g.add_edges(edgesss)
+        return g
 
     def display(self, verbose=False):
         import tempfile, subprocess, webbrowser
@@ -847,12 +866,11 @@ def random_dag_int_matrix(n, bound, null_diag=True):
         if cyclic then remove a vertex
     """
 
-    return 
+    return
 
 def random_matrix(n, bound,
                   null_diag=False,
                   symmetric=False,
-                  oriented=False, 
+                  oriented=False,
                   dag=False):
     ...
-    
