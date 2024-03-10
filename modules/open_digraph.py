@@ -695,8 +695,6 @@ class open_digraph:  # for open directed graph
     def save_as_dot_file(self, filename: str, verbose=False):
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
-        print(self)
-
         inputs, outputs, _ = self.get_info()
         fichier.write("\t// Inputs and outputs declaration :\n")
         # transparent nodes for inputs and outputs
@@ -717,7 +715,8 @@ class open_digraph:  # for open directed graph
         for out in outputs:
             fichier.write(f"\t{out} -> end;\n")
         fichier.write("\n\t// Nodes :\n")
-        for src_id, src in self.get_id_node_map().items():
+        for src_id, _ in self.get_id_node_map().items():
+            # each child appears its multiplicity of times
             list_child = [str(ch) for ch, mul in self[src_id].get_children().items()
                           for _ in range(mul)]
             if len(list_child) == 0:
@@ -804,16 +803,14 @@ class open_digraph:  # for open directed graph
         return g
 
     def display(self, verbose=False):
-        import tempfile
-        import subprocess
-        import webbrowser
+        import tempfile, subprocess, webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
             self.save_as_dot_file(dot_filename, verbose=verbose)
         with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
             svg_filename = svg_file.name
-        subprocess.run(["dot", "-Tsvg", "-o", svg_filename,
-                       dot_filename], check=True)
+        command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
+        subprocess.run(command, check=True)
         webbrowser.open(svg_filename)
 
 
