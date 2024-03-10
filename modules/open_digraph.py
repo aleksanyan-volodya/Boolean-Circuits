@@ -428,7 +428,7 @@ class open_digraph:  # for open directed graph
         """
         Returns a new ID that doesn't occure in the graph's nodes
         """
-        return max(self.get_node_ids(), default=0)+1
+        return max(self.get_node_ids(), default=-1)+1
 
     # Setters
 
@@ -764,7 +764,7 @@ class open_digraph:  # for open directed graph
         print(edgesss)
         for tn in node_to:
             print(tn)
-            if tn[0] == 'start' or tn[1] == 'end':
+            if tn[0] == 'start' or tn[0] == 'end':
                 continue
             new_id = g.add_node(tn[1])
             updated_edges = []
@@ -784,16 +784,14 @@ class open_digraph:  # for open directed graph
                 g.add_output_id(c[0])
             else :
                 g.add_edge(c[0],c[1])
-                
-        # g.add_edges(edgesss)
-        print(g.get_node_ids())
+
         return g
 
     def display(self, verbose=False):
         import tempfile, subprocess, webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
-            self.save_as_dot_file("test.dot", verbose=verbose)
+            self.save_as_dot_file(dot_filename, verbose=verbose)
         with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
             svg_filename = svg_file.name
         subprocess.run(["dot", "-Tsvg", "-o", svg_filename,
