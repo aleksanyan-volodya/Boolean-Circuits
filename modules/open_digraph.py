@@ -780,6 +780,7 @@ class open_digraph:  # for open directed graph
             new_id = g.add_node(label=label)
             litid_id[litteral_id] = new_id
 
+        # convert lit ids into graph's ids of edges
         n = len(edges_of_graph)
         # cannot modify tuple in place
         edges_graph_id = [None] * n
