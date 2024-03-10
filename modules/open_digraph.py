@@ -3,6 +3,8 @@
 from typing import List, Dict, Generator
 import random
 import logging as log
+import warnings
+warnings.filterwarnings("always", module=__name__)
 
 SUP = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶",
@@ -724,71 +726,87 @@ class open_digraph:  # for open directed graph
         fichier.write("}\n")
         fichier.close()
 
-    def from_dot_file(self, dotfilename :str):
-        assert(dotfilename.endswith('.dot'))
+    def from_dot_file(self, dotfilename: str):
+        assert (dotfilename.endswith('.dot'))
+        # regex
         import re
-        g = open_digraph.empty()
-        def li(f):
-            l:str = f.readline().strip()
-            while l.startswith('//') or l == "":
-                l:str = f.readline().strip()
-            return None if not l else l
+        # not eof
+        def is_empty_line(l): return l.strip() == "" and l.endswith("\n")
+        def is_comment(l): return l.strip().startswith('//')
+        # End Of File
+        def is_eof(l): return not is_empty_line(l) and not l
+
+        def next_line(f):
+            l: str = f.readline()
+            while is_comment(l) or is_empty_line(l) or l.strip() == "}":
+                l: str = f.readline()
+            return None if is_eof(l) else l.strip()
+
+        regex_edge = r'(\w+)\s*->\s*((?:\w+\s*,\s*)*\w+)'
+        regex_node_declaration = r'\b(\w+)\b(?:.*label="([^"]*)")?'
+
+        # stores as "token"/string litteral as it is in the file (with label)
+        node_of_graph = []
+        edges_of_graph = []
+        # TODO Linked list ?
 
         file = open(dotfilename, 'r')
-        l = li(file)
-        l = li(file)
-        node_to_append = []
-        edgesss = []
-        while l != "}":
-            if '->' in l :
-                couple = re.findall(r'(\w+)\s*->\s*((?:\w+\s*,\s*)*\w+)', l)[0]
-                source = couple[0]
-                destinations = couple[1].split(', ')
-                for dest in destinations:
-                    edgesss.append((source,dest))
-                    # print("({}, {})".format(source, dest))
-            else : # 'label=' in l:
-                label_match = re.search(r'\b(\w+)\b(?:.*label="([^"]*)")?', l)
-                if label_match:
-                    node = label_match.group(1)
-                    label = label_match.group(2)
-                    if label:
-                        # print("Node {}: {}".format(node, label))
-                        node_to_append.append((node, label))
-                    else:
-                        # print("Node {}".format(node))
-                        node_to_append.append((node, ""))
-            l = li(file)
+        first_line = next_line(file)
+        assert ("digraph" in first_line)
+        # extract information
+        for line in iter(lambda: next_line(file), None):
+            if '->' in line:  # expect edge ex: A -> B
+                couple = re.findall(regex_edge, line)[0]
+                source, targets = couple[0], couple[1].split(', ')
+                for tgt in targets:
+                    edges_of_graph.append((source, tgt))
+            else:  # expect node declaration ex: A[label="A"]
+                label_match = re.search(regex_node_declaration, line)
+                if not label_match:
+                    warnings.warn("could not read line: {}".format(line))
+                    continue
+                node, label = label_match.groups()
+                node_details = (node, label if label else "")
+                node_of_graph.append(node_details)
         file.close()
-        node_to = sorted(node_to_append, key=lambda x: x[0])
-        print(edgesss)
-        for tn in node_to:
-            print(tn)
-            if tn[0] == 'start' or tn[0] == 'end':
-                continue
-            new_id = g.add_node(tn[1])
-            updated_edges = []
-            for e in edgesss:
-                if e[0] != 'start' and e[0] == tn[0]:
-                    updated_edges.append((new_id, e[1]))
-                elif e[1] != 'end' and e[1] == tn[0]:
-                    updated_edges.append((e[0], new_id))
-                else:
-                    updated_edges.append(e)
-            edgesss = updated_edges
-        print(edgesss)
-        for c in edgesss:
-            if c[0] == 'start' :
-                g.add_input_id(c[1])
-            elif c[1] == 'end' :
-                g.add_output_id(c[0])
-            else :
-                g.add_edge(c[0],c[1])
+        # useless but we love it
+        node_of_graph = sorted(node_of_graph, key=lambda x: x[0])
 
+        # building the graph
+        g = open_digraph.empty()
+        litid_id = dict()
+        for (litteral_id, label) in node_of_graph:
+            if litteral_id == 'start' or litteral_id == 'end':
+                continue
+            new_id = g.add_node(label=label)
+            litid_id[litteral_id] = new_id
+
+        n = len(edges_of_graph)
+        # cannot modify tuple in place
+        edges_graph_id = [None] * n
+        while edges_of_graph:
+            e = edges_of_graph.pop()
+            n -= 1
+            s, t = e
+            if s != 'start':
+                s = litid_id[s]
+            if t != 'end':
+                t = litid_id[t]
+            edges_graph_id[n] = (s, t)
+
+        for c in edges_graph_id:
+            if c[0] == 'start':
+                g.add_input_id(c[1])
+            elif c[1] == 'end':
+                g.add_output_id(c[0])
+            else:
+                g.add_edge(c[0], c[1])
         return g
 
     def display(self, verbose=False):
-        import tempfile, subprocess, webbrowser
+        import tempfile
+        import subprocess
+        import webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
             self.save_as_dot_file(dot_filename, verbose=verbose)
@@ -881,6 +899,7 @@ def random_dag_int_matrix(n, bound, null_diag=True):
     """
 
     return
+
 
 def random_matrix(n, bound,
                   null_diag=False,
