@@ -19,5 +19,9 @@ inputs = [0, 4]
 outputs = [5, 3]
 nodes = [nodein, node1, node2, node3, node4, nodeout]
 g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+# g.save_as_dot_file("dos.dot", verbose=False)
+# g.display()
+g2 = g.from_dot_file("dos.dot")
+print(g2)
 g.display()
 print("finito")
