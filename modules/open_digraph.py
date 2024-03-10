@@ -693,6 +693,12 @@ class open_digraph:  # for open directed graph
 
     # dot -Tpng -o output.png test.dot
     def save_as_dot_file(self, filename: str, verbose=False):
+        """
+        saves the graph in .dot format, at the location specified by filename
+        @verbose adds both the label and the id 
+        """
+        if not filename.endswith(".dot"):
+            filename = filename + ".dot"
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
         inputs, outputs, _ = self.get_info()
@@ -726,6 +732,9 @@ class open_digraph:  # for open directed graph
         fichier.close()
 
     def from_dot_file(self, dotfilename: str):
+        """
+        which reads a .dot file and creates an open_digraph from it
+        """
         assert (dotfilename.endswith('.dot'))
         # regex
         import re
@@ -803,16 +812,26 @@ class open_digraph:  # for open directed graph
                 g.add_edge(c[0], c[1])
         return g
 
-    def display(self, verbose=False):
+    def display(self, verbose=False, url=True):
+        """
+        displays the graph directly using an online viewer
+        """
         import tempfile, subprocess, webbrowser
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
             self.save_as_dot_file(dot_filename, verbose=verbose)
-        with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
-            svg_filename = svg_file.name
-        command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
-        subprocess.run(command, check=True)
-        webbrowser.open(svg_filename)
+        if url :
+            with open(dot_filename, 'r') as f:
+                content = f.read().decode()
+            content2 = content.replace(" ","").replace("\t","").replace("\n","").replace(";","%3B")
+            print("https://dreampuf.github.io/GraphvizOnline/#" + content2)
+        else :
+            with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
+                svg_filename = svg_file.name
+            command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
+            subprocess.run(command, check=True)
+            webbrowser.open(svg_filename)
+
 
 
 # Partie 3
