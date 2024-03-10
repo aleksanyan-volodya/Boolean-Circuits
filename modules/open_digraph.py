@@ -699,6 +699,7 @@ class open_digraph:  # for open directed graph
         """
         if not filename.endswith(".dot"):
             filename = filename + ".dot"
+        print("Saving in " + filename + "...", end="")
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
         inputs, outputs, _ = self.get_info()
@@ -730,6 +731,7 @@ class open_digraph:  # for open directed graph
             fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
+        print("\033[92mSuccesfully saved\033[0m")
 
     def from_dot_file(self, dotfilename: str):
         """
@@ -814,18 +816,24 @@ class open_digraph:  # for open directed graph
 
     def display(self, verbose=False, url=True):
         """
-        displays the graph directly using an online viewer
+        displays the graph directly
+        by printing a url by default
+        or opening a tempory svg
         """
-        import tempfile, subprocess, webbrowser
+        import tempfile, subprocess, webbrowser, urllib.parse
+        # saving as .dot
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
             self.save_as_dot_file(dot_filename, verbose=verbose)
-        if url :
+            
+        if url : # gives url
             with open(dot_filename, 'r') as f:
-                content = f.read().decode()
-            content2 = content.replace(" ","").replace("\t","").replace("\n","").replace(";","%3B")
-            print("https://dreampuf.github.io/GraphvizOnline/#" + content2)
-        else :
+                content = f.read()
+            content2 = urllib.parse.quote(content, safe='')
+            link = "https://dreampuf.github.io/GraphvizOnline/#"
+            link += content2
+            print(link)
+        else: # open tmp .svg
             with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
                 svg_filename = svg_file.name
             command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
