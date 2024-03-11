@@ -968,6 +968,8 @@ class bool_circ(open_digraph):
         outputs = g.get_output_ids()
         nodes = g.get_nodes()
         super().__init__(inputs, outputs, nodes)
+        if not(self.is_well_formed()):
+            print(f"The graph {self} does not match the conditions to be a bool_circ ! ")
         
     def is_well_formed(self):
         for node in self.get_nodes():
