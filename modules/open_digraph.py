@@ -877,6 +877,7 @@ class open_digraph:  # for open directed graph
             webbrowser.open(svg_filename)
 
 
+
 def graph_from_adjacency_matrix(matrix) :
     """
     Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
