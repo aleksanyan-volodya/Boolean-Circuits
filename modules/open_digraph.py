@@ -960,7 +960,16 @@ class open_digraph:  # for open directed graph
                 return True
             # If all nodes are removed, the graph is acyclic
             if self.get_nodes() is None:
-                return False
+                return False      
+    def min_id(self):
+        return min(self.get_node_ids())
+    
+    def max_id(self):
+        return max(self.get_node_ids())
+    
+    def shift_indices(self, n):
+        for node in self.get_nodes():
+            node.set_id(node.get_id()+n)
 
 class bool_circ(open_digraph):
     def __init__(self, g: open_digraph):
