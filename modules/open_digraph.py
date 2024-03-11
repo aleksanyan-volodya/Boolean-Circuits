@@ -877,7 +877,7 @@ class open_digraph:  # for open directed graph
 
 
 
-# Partie 3
+# Part 3
 def random_int_list(n: int, bound: int):
     """
     Generates a list of @n elements from 0 up to @bound (inclusive)
