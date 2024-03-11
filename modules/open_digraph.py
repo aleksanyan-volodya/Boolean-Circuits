@@ -885,9 +885,8 @@ def graph_from_adjacency_matrix(matrix) :
     """
     n = len(matrix)
     g = open_digraph.empty()
-    ids = [None]*n
     for i in range(n):
-        ids[i] = g.add_node()
+        g.add_node(label=f"n{i}")
     for i in range(n):
         for j in range(n):
             if matrix[i][j] > 0 :
