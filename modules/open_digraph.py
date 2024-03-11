@@ -229,6 +229,24 @@ class node:
             raise KeyError(s)
         del self.get_children()[c_id]
 
+    def indegree(self):
+        """
+        Calculate the incoming degree of the node.
+        """
+        return sum(self.__parents.values())
+
+    def outdegree(self):
+        """
+        Calculate the outgoing degree of the node.
+        """
+        return sum(self.__children.values())
+
+    def degree(self):
+        """
+        Calculate the total degree of the node (incoming + outgoing).
+        """
+        return self.indegree() + self.outdegree()
+
 
 class open_digraph:  # for open directed graph
     # TODO Sets ?
@@ -924,7 +942,39 @@ class open_digraph:  # for open directed graph
             subprocess.run(command, check=True)
             webbrowser.open(svg_filename)
 
+    def is_cyclic(self):
+        
+        #a graph with no nodes is considered acyclic
+        if self.get_nodes() is None:
+            return False
+        while True:
+            sink_found = False
+            for node_id in self.get_nodes():
+                if self.get_node(node_id).get_children() is None:
+                    # Remove the sink node and break
+                    self.remove_node(node_id)
+                    sink_found = True
+                    break
+            # If no sink node is found, the graph is cyclic
+            if not sink_found:
+                return True
+            # If all nodes are removed, the graph is acyclic
+            if self.get_nodes() is None:
+                return False
 
+class bool_circ(open_digraph):
+    def __init__(self, g: open_digraph):
+        inputs = g.get_input_ids()
+        outputs = g.get_output_ids()
+        nodes = g.get_nodes()
+        super().__init__(inputs, outputs, nodes)
+        
+    def is_well_formed(self):
+        for node in self.get_nodes():
+            if node.get_label() == "":
+                if node.indegree!=1:
+                    return False
+        return not(self.is_cyclic())
 
 def graph_from_adjacency_matrix(matrix) :
     """
