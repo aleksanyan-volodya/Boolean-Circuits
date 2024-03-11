@@ -995,3 +995,17 @@ def random_matrix(n, bound,
                   oriented=False,
                   dag=False):
     ...
+
+
+def graph_from_adjacency_matrix(matrix) :
+    n = len(matrix)
+    g = open_digraph.empty()
+    ids = [None]*n
+    for i in range(n):
+        ids[i] = g.add_node()
+    for i in range(n):
+        for j in range(n):
+            if matrix[i][j] > 0 :
+                g.add_edge(i,j)
+    return g
+        
