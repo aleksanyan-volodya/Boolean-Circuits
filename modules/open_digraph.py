@@ -2,7 +2,7 @@
 
 from typing import List, Dict, Generator
 import random
-from matrix import random_matrix, random_int_list
+from matrix import random_matrix, random_inputs_outputs
 import logging as log
 import warnings
 warnings.filterwarnings("always", module=__name__)
@@ -703,27 +703,75 @@ class open_digraph:  # for open directed graph
     # Creating graph with ...
 
     @classmethod
-    def rand_one_way_graph(cls,
-                           n: int,
-                           max_connected: int = 3,
-                           max_weight: int = 3):
-        """not required, this function has been written before adjency matrix part"""
-        from random import randint, sample, choices
+    def random(cls, n, bound, inputs=0, outputs=0, form="free"):
+        """
+        # optimize
+        TODO Docu
+        TODO Tests
+        """
+        # Makes sure that there is no more outputs and inputs then nodes
+        assert(inputs+outputs <= n)
 
-        nodes = {i: node(i, f"{i}", {}, {}) for i in range(0, n)}
-        g = open_digraph.empty().set_nodes(nodes)
-        nids = g.get_node_ids()
-        for src_id in nids:
+        if form=="free":
+            matrix = random_matrix(n, bound)
+        elif form=="loop-free":
+            matrix = random_matrix(n, bound, null_diag=True)
+        
+        elif form=="DAG":
+            matrix = random_matrix(n, bound, dag=True)
+        elif form=="loop-free DAG":
+            matrix = random_matrix(n, bound, null_diag=True, dag=True)
 
-            nb_co = min(randint(1, max_connected), n - 1)
-            other_node = list(filter(lambda x: x != src_id, nids))
-            targets = sample(other_node, nb_co)  # w/out rep
-            targets = choices(other_node, k=nb_co)  # w/ rep
+        elif form=="oriented":
+            matrix = random_matrix(n, bound, oriented=True)
+        elif form=="loop-free oriented":
+            matrix = random_matrix(n, bound, null_diag=True, oriented=True)
 
-            for tgt_id in targets:
-                for _ in range(randint(1, max_weight)):
-                    g += g[src_id:tgt_id]
+        elif form=="undirected":
+            matrix = random_matrix(n, bound, undirected=True)
+
+        elif form=="loop-free undirected":
+            matrix = random_matrix(n, bound, null_diag=True, undirected=True)
+
+        else:
+            raise ValueError("Invalid form. Please choose a valid form.")
+
+        # changing the matrix so it includes inputs and outputs
+        inputs_list, outputs_list = random_inputs_outputs(matrix, inputs, outputs)
+
+        g = graph_from_adjacency_matrix(matrix)
+
+        for inp in inputs_list:
+            g.add_input_id(inp)
+        
+        for outp in outputs_list:
+            g.add_output_id(outp)
+
         return g
+
+    # NOT USED, but I let it here in comment
+    # @classmethod
+    # def rand_one_way_graph(cls,
+    #                        n: int,
+    #                        max_connected: int = 3,
+    #                        max_weight: int = 3):
+    #     """not required, this function has been written before adjency matrix part"""
+    #     from random import randint, sample, choices
+
+    #     nodes = {i: node(i, f"{i}", {}, {}) for i in range(0, n)}
+    #     g = open_digraph.empty().set_nodes(nodes)
+    #     nids = g.get_node_ids()
+    #     for src_id in nids:
+
+    #         nb_co = min(randint(1, max_connected), n - 1)
+    #         other_node = list(filter(lambda x: x != src_id, nids))
+    #         targets = sample(other_node, nb_co)  # w/out rep
+    #         targets = choices(other_node, k=nb_co)  # w/ rep
+
+    #         for tgt_id in targets:
+    #             for _ in range(randint(1, max_weight)):
+    #                 g += g[src_id:tgt_id]
+    #     return g
 
     # dot -Tpng -o output.png test.dot
     def save_as_dot_file(self, filename: str, verbose=False):

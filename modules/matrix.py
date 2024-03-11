@@ -150,8 +150,7 @@ def random_matrix(n, bound,
     TODO Docu:
     """
     # Just an assert but will be modified after
-    assert(not ((not oriented) and dag) 
-      and (not (undirected and oriented)))
+    # THERE IS NO ASSERT
 
     if undirected:
         return random_symetric_int_matrix(n, bound, null_diag)
@@ -164,3 +163,26 @@ def random_matrix(n, bound,
 
     else:
         return random_int_matrix(n, bound, null_diag)
+
+def random_inputs_outputs(matrix, inputs=0, outputs=0):
+    """
+    TODO Docu
+    function 
+    """
+    n = len(matrix)
+    assert(inputs+outputs <= n)
+
+    node_set = set(range(n))
+
+    inputs_list = random.sample(node_set, inputs)
+    node_set -= set(inputs_list)
+
+    outputs_list = random.sample(node_set, outputs)
+
+    for j in range(n):
+        for inp in inputs_list:
+            matrix[j][inp] = 0
+        for outp in outputs_list: 
+            matrix[outp][j] = 0
+
+    return [inputs_list, outputs_list]
