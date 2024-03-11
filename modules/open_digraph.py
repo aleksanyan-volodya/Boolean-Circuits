@@ -104,13 +104,16 @@ class node:
 
     def copy(self):
         """
-        make a copy of the node
+        returns a copy of the node
         """
         i, l, p, c = self.get_info()
         copyClass = node(i, l, p, c)
         return copyClass
 
     # Setters
+
+    # return self juste to compose setters 
+    # ex: n.set_id(1).set_label("one")
 
     def set_id(self, id):
         self.__id = id
@@ -133,6 +136,7 @@ class node:
     def __add_parent_or_child_id_aux(self, key, fget):
         """
         given a getter function, it will increase the the value of the @key
+        raise @KeyError if the key does not exists
         """
         if key in fget().keys():
             fget()[key] += 1
@@ -143,6 +147,7 @@ class node:
         """
         Adds the id @parent_id to __parents
         @parent_id : int
+        raise @KeyError if the key does not exists
         """
         self.__add_parent_or_child_id_aux(parent_id, self.get_parents)
 
@@ -150,12 +155,17 @@ class node:
         """
         Adds the id @child_id to __children
         @child_id : int
+        raise @KeyError if the key does not exists
         """
         self.__add_parent_or_child_id_aux(child_id, self.get_children)
 
     # Removing nodes
 
     def __remove_parent_or_child_once_aux(self, key, fget):
+        """
+        given a getter function, it will decrease or delete the the value of the @key
+        raise @KeyError if the key does not exists
+        """
         id = int(key)
         if fget()[id] <= 1:
             del fget()[id]
@@ -220,6 +230,7 @@ class node:
 
 
 class open_digraph:  # for open directed graph
+    # TODO Sets ?
     __inputs: List[int]
     __outputs: List[int]
 
@@ -260,7 +271,7 @@ class open_digraph:  # for open directed graph
         t = " "*4
         i, o, n = self.get_info()
         nstr = f"\n{t}".join(map(repr, n.values()))
-        return f"open_digraph {{\n{t}__inputs : {i}\n{t}__outputs : {o}\n{t}__nodes : \n{t}" + nstr + "\n}\n"
+        return f"open_digraph {{{t}__inputs : {i}; {t}__outputs : {o};{t}__nodes : {t};" + nstr + "}"
 
     # TODO match case ?
     def __contains__(self, other):
@@ -285,6 +296,7 @@ class open_digraph:  # for open directed graph
     def __getitem__(self, args):
         """
         to call graph[idx] or graph[a:b]
+        returns referance.s to node.s
 
         consider graph[a:] == NodeA, [all nodeds in graph]
         similarly graph[:b] == [all nodeds in graph], NodeB
@@ -327,7 +339,7 @@ class open_digraph:  # for open directed graph
         to allow graph[key] = value
         """
         # self[a:b] = value does make sense
-        # TODO or should we ? like an edge setter ?
+        # TODO or should it ? like an edge setter ?
         if isinstance(key, slice):
             raise TypeError("expected a int key graph[key] = value")
         elif isinstance(value, node):
@@ -336,18 +348,35 @@ class open_digraph:  # for open directed graph
             raise TypeError("The value must be a node")
 
     def __edge_modifier_helper(self, other, fsrc_modifier, fdst_modifier):
+        """
+        modifies the graph
+        Exemples :
+        g += a, b # adds en edge from a to b 
+        g += a, [b,c] # adds en edge from, a to b, a to c
+        g += [a, b], c # adds en edge from, a to c, b to c
+        g += [a, b], [c, d] # cartesian product
+        
+        g += g[a:b] # adds en edge from a to b 
+        
+        args :
+            self += other
+            where other = a, b
+            fsrc_modifier : fsrc_modifier(a)
+            fdst_modifier : fdst_modifier(b)
+        """
         # shorter arg name
         fsrc = fsrc_modifier
         ftgt = fdst_modifier
         from collections.abc import Iterable
         if (not isinstance(other, tuple)) or len(other) != 2:
-            raise TypeError("nah")
+            raise TypeError("Can not deduce what to do, use only 2 arguments please")
 
         def isnode(p): return isinstance(p, node)
+        # conversion int -> node
         def conv(o): return self[o] if isinstance(o, int) else o
         parent, child = other
-        # conversion int -> node
 
+        # makes sure a and b are nodes/list[nodes]
         def aux(val):
             return [conv(o) for o in val] if isinstance(val, Iterable) else conv(val)
         p = aux(parent)
@@ -381,9 +410,11 @@ class open_digraph:  # for open directed graph
     # Getters
 
     def get_input_ids(self):
+        """returns a reference to the list"""
         return self.__inputs
 
     def get_output_ids(self):
+        """returns a reference to the list"""
         return self.__outputs
 
     def get_id_node_map(self):
@@ -414,6 +445,7 @@ class open_digraph:  # for open directed graph
 
     def get_info(self):
         """
+        returns tuple(inputs, outputs, nodes)
         i, o, n = self.get_info()
         """
         return self.get_input_ids(), self.get_output_ids(), self.get_id_node_map()
@@ -539,9 +571,9 @@ class open_digraph:  # for open directed graph
         (the node is not removed from the graph)
         @Raise ValueError if not found
         """
-        outputs = self.get_input_ids()
+        outputs = self.get_output_ids()
         try:
-            self.get_output_ids().remove(output_id)
+            outputs.remove(output_id)
         except ValueError as ve:
             s = f"remove_output_id(..., output_id: {output_id}) not found in {outputs}"
             raise ValueError(s) from ve
@@ -674,6 +706,7 @@ class open_digraph:  # for open directed graph
                            n: int,
                            max_connected: int = 3,
                            max_weight: int = 3):
+        """not required, this function has been written before adjency matrix part"""
         from random import randint, sample, choices
 
         nodes = {i: node(i, f"{i}", {}, {}) for i in range(0, n)}
@@ -818,7 +851,9 @@ class open_digraph:  # for open directed graph
         """
         displays the graph directly
         by printing a url by default
-        or opening a tempory svg
+        
+        @verbose adds both the label and the id 
+        @url if false try openning a temp svg 
         """
         import tempfile, subprocess, webbrowser, urllib.parse
         # saving as .dot
