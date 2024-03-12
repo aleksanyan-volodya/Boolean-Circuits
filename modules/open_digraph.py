@@ -559,11 +559,10 @@ class open_digraph:  # for open directed graph
         (the node is not removed from the graph)
         @Raise ValueError if not found
         """
-        inputs = self.get_input_ids()
         try:
-            inputs.remove(input_id)
+            self.get_input_ids().remove(input_id)
         except ValueError as ve:
-            s = f"remove_input_id(..., input_id: {input_id}) not found in {inputs}"
+            s = f"remove_input_id(..., input_id: {input_id}) not found in {self.get_input_ids()}"
             raise ValueError(s) from ve
 
     def remove_output_id(self, output_id: int):
@@ -572,11 +571,10 @@ class open_digraph:  # for open directed graph
         (the node is not removed from the graph)
         @Raise ValueError if not found
         """
-        outputs = self.get_output_ids()
         try:
-            outputs.remove(output_id)
+            self.get_output_ids().remove(output_id)
         except ValueError as ve:
-            s = f"remove_output_id(..., output_id: {output_id}) not found in {outputs}"
+            s = f"remove_output_id(..., output_id: {output_id}) not found in {self.get_output_ids()}"
             raise ValueError(s) from ve
 
     def remove_edge(self, src: int, tgt: int):
@@ -624,6 +622,12 @@ class open_digraph:  # for open directed graph
         list_parent = [par for par, mul in N.get_parents().items()
                        for _ in range(mul)]
         self -= self[list_parent:node_id]
+
+        if node_id in self.get_input_ids():
+            self.remove_input_id(node_id)
+            
+        elif node_id in self.get_output_ids():
+            self.remove_output_id(node_id)
 
         del self.get_id_node_map()[node_id]
 
