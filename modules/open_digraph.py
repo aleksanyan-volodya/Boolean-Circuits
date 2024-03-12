@@ -701,6 +701,18 @@ class open_digraph:  # for open directed graph
         return True
 
     # Creating graph with ...
+    def add_inputs_outputs(self, inputs_ids, outputs_ids):
+        """
+        TODO Docu
+        """
+        for inp in inputs_ids:
+            self.add_input_id(inp)
+
+        # Adding outputs ids
+        for outp in outputs_ids:
+            self.add_output_id(outp)
+
+        return
 
     @classmethod
     def random(cls, n, bound, inputs=0, outputs=0, form="free"):
@@ -709,8 +721,10 @@ class open_digraph:  # for open directed graph
         TODO Docu
         TODO Tests
         """
-        # Makes sure that there is no more outputs and inputs then nodes
-        assert(inputs+outputs <= n)
+        assert(inputs>=0)
+        assert(outputs>=0)
+        assert(bound>=0)
+        assert(n>=0)
 
         if form=="free":
             matrix = random_matrix(n, bound)
@@ -737,15 +751,13 @@ class open_digraph:  # for open directed graph
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        inputs_list, outputs_list = random_inputs_outputs(matrix, inputs, outputs)
+        random_inputs_outputs(matrix, bound, inputs, outputs)
 
         g = graph_from_adjacency_matrix(matrix)
 
-        for inp in inputs_list:
-            g.add_input_id(inp)
-        
-        for outp in outputs_list:
-            g.add_output_id(outp)
+        # Adding inputs ids
+        g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
+                             outputs_ids=range(n+inputs, n+inputs+outputs))
 
         return g
 
@@ -781,7 +793,7 @@ class open_digraph:  # for open directed graph
         Dict[int, int]: node id : unique integer i, 0<=i<n.
         """
         return {node_id: i for i, node_id in enumerate(self.get_node_ids())}
-        
+
     # dot -Tpng -o output.png test.dot
     def save_as_dot_file(self, filename: str, verbose=False):
         """
@@ -950,3 +962,6 @@ def graph_from_adjacency_matrix(matrix) :
                 g.add_edge(i,j)
     return g
         
+if __name__ == '__main__':
+    g = open_digraph.random(5, 9, 3)
+    print(g)
