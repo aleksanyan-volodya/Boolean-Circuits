@@ -164,25 +164,50 @@ def random_matrix(n, bound,
     else:
         return random_int_matrix(n, bound, null_diag)
 
-def random_inputs_outputs(matrix, inputs=0, outputs=0):
+def random_inputs_outputs(matrix, bound, inputs=0, outputs=0):
     """
     TODO Docu
+    TODO Asserts
     function 
     """
+    assert(inputs>=0)
+    assert(outputs>=0)
+    assert(bound>=0)
+
     n = len(matrix)
-    assert(inputs+outputs <= n)
 
-    node_set = set(range(n))
+    # input's children
+    for _ in range(inputs):
+        matrix.append(random_int_list(n, bound))
 
-    inputs_list = random.sample(node_set, inputs)
-    node_set -= set(inputs_list)
+    n+=inputs
+    for i in range(n):
+        # input's parents
+        matrix[i]+=[0]*inputs
+        # output's parents
+        matrix[i] += random_int_list(outputs, bound)
 
-    outputs_list = random.sample(node_set, outputs)
+    n+=outputs
+    # output's children
+    for _ in range(outputs):
+        matrix.append([0]*n)
+    
+    return
 
-    for j in range(n):
-        for inp in inputs_list:
-            matrix[j][inp] = 0
-        for outp in outputs_list: 
-            matrix[outp][j] = 0
+if __name__ == '__main__':
+    n = 5
+    bound = 9
+    matrix = random_int_matrix(n, bound)
+    def pp(matrix, title):
+        print(title)
+        for row in matrix:
+            for ch in row:
+                print(ch, end='  ')
+            print()
 
-    return [inputs_list, outputs_list]
+    pp(matrix, f"matrice {n}x{n}")
+    inputs = 0
+    outputs =0
+    random_inputs_outputs(matrix, bound, inputs, outputs)
+
+    pp(matrix, f"matrice avec {inputs} input et {outputs} output")
