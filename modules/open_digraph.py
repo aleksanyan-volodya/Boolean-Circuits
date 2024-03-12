@@ -773,6 +773,15 @@ class open_digraph:  # for open directed graph
     #                 g += g[src_id:tgt_id]
     #     return g
 
+    def assign_unique_integers(self):
+        """
+        Assigns unique integers to each node id in the graph.
+
+        Returns:
+        Dict[int, int]: node id : unique integer i, 0<=i<n.
+        """
+        return {node_id: i for i, node_id in enumerate(self.get_node_ids())}
+        
     # dot -Tpng -o output.png test.dot
     def save_as_dot_file(self, filename: str, verbose=False):
         """
