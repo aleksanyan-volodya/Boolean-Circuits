@@ -233,13 +233,13 @@ class node:
         """
         Calculate the incoming degree of the node.
         """
-        return sum(self.__parents.values())
+        return sum(self.get_parents().values())
 
     def outdegree(self):
         """
         Calculate the outgoing degree of the node.
         """
-        return sum(self.__children.values())
+        return sum(self.get_children().values())
 
     def degree(self):
         """
@@ -738,7 +738,7 @@ class open_digraph:  # for open directed graph
         """
         # Makes sure that there is no more outputs and inputs then nodes
         assert (inputs+outputs <= n)
-
+        form = form.strip().lower()
         if form == "free":
             matrix = random_matrix(n, bound)
         elif form == "loop-free":
@@ -767,7 +767,7 @@ class open_digraph:  # for open directed graph
         inputs_list, outputs_list = random_inputs_outputs(
             matrix, inputs, outputs)
 
-        g = graph_from_adjacency_matrix(matrix)
+        g = open_digraph.graph_from_adjacency_matrix(matrix)
 
         for inp in inputs_list:
             g.add_input_id(inp)
@@ -954,6 +954,22 @@ class open_digraph:  # for open directed graph
             command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
             subprocess.run(command, check=True)
             webbrowser.open(svg_filename)
+        
+    @classmethod
+    def graph_from_adjacency_matrix(cls, matrix):
+        """
+        Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
+        and returns the tranformed graph without inputs nor outputs
+        """
+        n = len(matrix)
+        g = cls.empty()
+        for i in range(n):
+            g.add_node(label=f"n{i}")
+        for i in range(n):
+            for j in range(n):
+                if matrix[i][j] > 0:
+                    g.add_edge(i, j)
+        return g
 
     def is_cyclic(self):
         """tests if the graph is cyclic"""
@@ -1006,23 +1022,9 @@ class bool_circ(open_digraph):
 
     def is_well_formed(self):
         for node in self.get_nodes():
-            if node.get_label() == "":
-                if node.indegree != 1:
-                    return False
+            if node.is_copy() and node.indegree != 1:
+                return False
         return not (self.is_cyclic())
 
 
-def graph_from_adjacency_matrix(matrix):
-    """
-    Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
-    and returns the tranformed graph without inputs nor outputs
-    """
-    n = len(matrix)
-    g = open_digraph.empty()
-    for i in range(n):
-        g.add_node(label=f"n{i}")
-    for i in range(n):
-        for j in range(n):
-            if matrix[i][j] > 0:
-                g.add_edge(i, j)
-    return g
+
