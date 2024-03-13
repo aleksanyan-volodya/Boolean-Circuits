@@ -1,13 +1,15 @@
 #!../.venv/bin/python3
 import random
 
-def random_int_list(n: int, bound: int):
+random_integer = lambda lower, upper, gen: int(gen() * (upper - lower + 1)) + lower
+
+def random_int_list(n: int, bound: int, number_generator=random.random):
     """
     Generates a list of @n elements from 0 up to @bound (inclusive)
     """
-    return [random.randint(0, bound) for _ in range(n)]
+    return [random_integer(0, bound, number_generator) for _ in range(n)]
 
-def random_int_diagonal(n: int, bound: int, matrix):
+def random_int_diagonal(n: int, bound: int, matrix, number_generator=random.random):
     """
     Sets random numbers between 0 and @bound along the diagonal of @matrix
 
@@ -16,11 +18,11 @@ def random_int_diagonal(n: int, bound: int, matrix):
     @matrix (list of list of int): 2D list representing the matrix.
     """
     for i in range(n):
-        matrix[i][i] = random.randint(0, bound)
+        matrix[i][i] = random_integer(0, bound, number_generator)
 
     return
 
-def random_int_matrix(n: int, bound: int, null_diag=True):
+def random_int_matrix(n: int, bound: int, null_diag=True, number_generator=random.random):
     """ 
     Genrates a random matrix of size @n with values between 0 and @bound (inclusive),
     optionally allowing a null diagonal
@@ -29,14 +31,14 @@ def random_int_matrix(n: int, bound: int, null_diag=True):
     @bound (int): Upper bound for generating random integers (inclusive).
     @null_diag (bool, optional): If True, diagonal elements are set to zero. Default is True.
     """
-    matrix = [random_int_list(n, bound) for _ in range(n)]
+    matrix = [random_int_list(n, bound, number_generator) for _ in range(n)]
 
     if null_diag:
-        random_int_diagonal(n, 0, matrix)
+        random_int_diagonal(n, 0, matrix, number_generator)
 
     return matrix
 
-def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
+def random_symetric_int_matrix(n: int, bound: int, null_diag=True, number_generator=random.random):
     """
     Generates a random symetric matrix of size @n with values bettween 0 and @bound (inclusive),
     optionally allowing a null diagonal
@@ -50,16 +52,16 @@ def random_symetric_int_matrix(n: int, bound: int, null_diag=True):
     # Not diagonal elements
     for i in range(n-1):
         for j in range(i+1, n):
-            matrix[i][j] = random.randint(0, bound)
+            matrix[i][j] = random_integer(0, bound, number_generator)
             matrix[j][i] = matrix[i][j]
 
     # Diagonal elements
     if not null_diag:
-        random_int_diagonal(n, bound, matrix)
+        random_int_diagonal(n, bound, matrix, number_generator)
 
     return matrix
 
-def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
+def random_oriented_int_matrix(n: int, bound: int, null_diag=True, number_generator=random.random):
     """
     Generates a random oriented integer matrix of size @n with values bettween 0 and @bound (inclusive),
     optionally allowing a null diagonal
@@ -78,19 +80,19 @@ def random_oriented_int_matrix(n: int, bound: int, null_diag=True):
             if random.random() <= 0.5:
                 i, j = j, i
 
-            matrix[i][j] = random.randint(0, bound)
+            matrix[i][j] = random_integer(0, bound, number_generator)
 
             # If 0 then try to set random number to the other edge
             if not matrix[i][j]: 
-                matrix[j][i] = random.randint(0, bound)
+                matrix[j][i] = random_integer(0, bound, number_generator)
 
     # Diagonal elements
     if not null_diag:
-        random_int_diagonal(n, bound, matrix)
+        random_int_diagonal(n, bound, matrix, number_generator)
 
     return matrix
 
-def random_dag_int_matrix(n, bound, null_diag=True, connected=False):
+def random_dag_int_matrix(n, bound, null_diag=True, number_generator=random.random, connected=False):
     """
     Generates a random DAG integer matrix of size @n with values bettween 0 and @bound (inclusive),
     optionally allowing a null diagonal, with the option to make it connected.
@@ -116,8 +118,8 @@ def random_dag_int_matrix(n, bound, null_diag=True, connected=False):
         random.shuffle(neighbors)
 
         # At least 1 neighbor
-        for neighbor in neighbors[:random.randint(1, n-node)]:
-            matrix[node][neighbor] = random.randint(1, bound)
+        for neighbor in neighbors[:random_integer(1, n-node, number_generator)]:
+            matrix[node][neighbor] = random_integer(1, bound, number_generator)
             dfs(neighbor)
 
     # Connect all nodes using DFS
@@ -133,19 +135,20 @@ def random_dag_int_matrix(n, bound, null_diag=True, connected=False):
     else:
         for i in range(n-1):
             for j in range(i+1, n):
-                matrix[i][j] = random.randint(0, bound)
+                matrix[i][j] = random_integer(0, bound, number_generator)
 
     # Diagonal elements
     if not null_diag:
-        random_int_diagonal(n, bound, matrix)
+        random_int_diagonal(n, bound, matrix, number_generator)
 
     return matrix
 
-def random_matrix(n, bound,
-                  null_diag=False,
+def random_matrix(n, bound, 
+                  null_diag=False, 
                   undirected=False,
                   oriented=False,
-                  dag=False):
+                  dag=False,
+                  number_generator=random.random):
     """
     TODO Docu:
     """
@@ -153,18 +156,20 @@ def random_matrix(n, bound,
     # THERE IS NO ASSERT
 
     if undirected:
-        return random_symetric_int_matrix(n, bound, null_diag)
+        return random_symetric_int_matrix(n, bound, null_diag, number_generator)
 
     elif oriented:
         if dag:
-            return random_dag_int_matrix(n, bound, null_diag, connected=False)
+            return random_dag_int_matrix(n, bound, null_diag, number_generator, connected=False)
         else:
-            return random_oriented_int_matrix(n, bound, null_diag)
+            return random_oriented_int_matrix(n, bound, null_diag, number_generator)
 
     else:
-        return random_int_matrix(n, bound, null_diag)
+        return random_int_matrix(n, bound, null_diag, number_generator)
 
-def random_inputs_outputs(matrix, bound, inputs=0, outputs=0):
+def random_inputs_outputs(matrix, bound, 
+                        inputs=0, outputs=0,
+                        number_generator=random.random):
     """
     TODO Docu
     TODO Asserts
@@ -178,14 +183,14 @@ def random_inputs_outputs(matrix, bound, inputs=0, outputs=0):
 
     # input's children
     for _ in range(inputs):
-        matrix.append(random_int_list(n, bound))
+        matrix.append(random_int_list(n, bound, number_generator))
 
     n+=inputs
     for i in range(n):
         # input's parents
         matrix[i]+=[0]*inputs
         # output's parents
-        matrix[i] += random_int_list(outputs, bound)
+        matrix[i] += random_int_list(outputs, bound, number_generator)
 
     n+=outputs
     # output's children
@@ -196,8 +201,8 @@ def random_inputs_outputs(matrix, bound, inputs=0, outputs=0):
 
 if __name__ == '__main__':
     n = 5
-    bound = 9
-    matrix = random_int_matrix(n, bound)
+    bound = 10
+    matrix = random_int_matrix(n, bound, False, number_generator=(lambda :random.betavariate(1,5)))
     def pp(matrix, title):
         print(title)
         for row in matrix:
@@ -208,6 +213,7 @@ if __name__ == '__main__':
     pp(matrix, f"matrice {n}x{n}")
     inputs = 0
     outputs =0
-    random_inputs_outputs(matrix, bound, inputs, outputs)
+    random_inputs_outputs(matrix, bound, inputs, outputs, 
+        number_generator=(lambda :random.betavariate(1,5)))
 
     pp(matrix, f"matrice avec {inputs} input et {outputs} output")

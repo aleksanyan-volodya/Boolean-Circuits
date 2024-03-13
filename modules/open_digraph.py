@@ -746,7 +746,7 @@ class open_digraph:  # for open directed graph
         return
 
     @classmethod
-    def random(cls, n, bound, inputs=0, outputs=0, form="free"):
+    def random(cls, n, bound, inputs=0, outputs=0, form="free", number_generator=random.random):
         """
         # optimize
         TODO Docu
@@ -756,31 +756,31 @@ class open_digraph:  # for open directed graph
         assert (inputs+outputs <= n)
         form = form.strip().lower()
         if form == "free":
-            matrix = random_matrix(n, bound)
+            matrix = random_matrix(n, bound, number_generator=number_generator)
         elif form == "loop-free":
-            matrix = random_matrix(n, bound, null_diag=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True)
 
         elif form == "DAG":
-            matrix = random_matrix(n, bound, dag=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, dag=True)
         elif form == "loop-free DAG":
-            matrix = random_matrix(n, bound, null_diag=True, dag=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, dag=True)
 
         elif form == "oriented":
-            matrix = random_matrix(n, bound, oriented=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, oriented=True)
         elif form == "loop-free oriented":
-            matrix = random_matrix(n, bound, null_diag=True, oriented=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, oriented=True)
 
         elif form == "undirected":
-            matrix = random_matrix(n, bound, undirected=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, undirected=True)
 
         elif form == "loop-free undirected":
-            matrix = random_matrix(n, bound, null_diag=True, undirected=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, undirected=True)
 
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, bound, inputs, outputs)
+        random_inputs_outputs(matrix, bound, inputs, outputs, number_generator=number_generator)
 
         g = open_digraph.graph_from_adjacency_matrix(matrix)
 
@@ -816,12 +816,42 @@ class open_digraph:  # for open directed graph
 
     def assign_unique_integers(self):
         """
-        Assigns unique integers to each node id in the graph.
+        Assigns unique integers to each node id in the graph,
+        Ignores inputs and outputs
 
         Returns:
         Dict[int, int]: node id : unique integer i, 0<=i<n.
         """
-        return {node_id: i for i, node_id in enumerate(self.get_node_ids())}
+        return {
+            node_id: i for i, node_id in 
+                enumerate(list(set(self.get_node_ids()) - 
+                         set(self.get_input_ids()) - set(self.get_output_ids())))
+            }
+
+
+    def adjacency_matrix(self):
+        """
+        Generates an adjacency matrix of the graph, 
+        Ignores inputs and outputs
+        """
+        # Get nodes ids whitout inputs and outputs
+        node_index_map = self.assign_unique_integers()
+
+        # Initialize the adjacency matrix with zeros
+        n = len(node_index_map)
+        matrix = [[0] * n for _ in range(n)]
+
+        # Iterate over each node and its children
+        for node_id, node_index in node_index_map.items():
+            children = self.get_node_by_id(node_id).get_children()
+
+            for child_id in children:
+                if child_id in node_index_map:  # Ignore connections to input and output nodes
+                    child_index = node_index_map[child_id]
+                    matrix[node_index][child_index] = children[child_id]
+
+        return matrix
+
 
     # dot -Tpng -o output.png test.dot
     def save_as_dot_file(self, filename: str, verbose=False):
@@ -976,77 +1006,29 @@ class open_digraph:  # for open directed graph
             command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
             subprocess.run(command, check=True)
             webbrowser.open(svg_filename)
+
+
+
+def graph_from_adjacency_matrix(matrix) :
+    """
+    Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
+    and returns the tranformed graph without inputs nor outputs
+    """
+    n = len(matrix)
+    g = open_digraph.empty()
+    for i in range(n):
+        g.add_node(label=f"n{i}")
+    for i in range(n):
+        for j in range(n):
+            for vertex in range(matrix[i][j]):
+                g.add_edge(i,j)
+    return g
         
-    @classmethod
-    def graph_from_adjacency_matrix(cls, matrix):
-        """
-        Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
-        and returns the tranformed graph without inputs nor outputs
-        """
-        n = len(matrix)
-        g = cls.empty()
-        for i in range(n):
-            g.add_node(label=f"n{i}")
-        for i in range(n):
-            for j in range(n):
-                if matrix[i][j] > 0:
-                    g.add_edge(i, j)
-        return g
-
-    def is_cyclic(self):
-        """tests if the graph is cyclic"""
-        # a graph with no nodes is considered acyclic
-        if self.get_nodes() is None:
-            return False
-        while True:
-            sink_found = False
-            for node_id in self.get_nodes():
-                if self.get_node(node_id).get_children() is None:
-                    # Remove the sink node and break
-                    self.remove_node(node_id)
-                    sink_found = True
-                    break
-            # If no sink node is found, the graph is cyclic
-            if not sink_found:
-                return True
-            # If all nodes are removed, the graph is acyclic
-            if self.get_nodes() is None:
-                return False
-
-    def min_id(self):
-        return min(self.get_node_ids())
-
-    def max_id(self):
-        return max(self.get_node_ids())
-
-    def shift_indices(self, n):
-        for node in self.get_nodes():
-            node.set_id(node.get_id()+n)
-
-
-class bool_circ(open_digraph):
-    AND = '&'
-    OR = '|'
-    NOT = '~'
-    COPY = ''
-    ZERO = '0'
-    ONE = '1'
-    XOR = '^'
-
-    def __init__(self, g: open_digraph):
-        inputs = g.get_input_ids()
-        outputs = g.get_output_ids()
-        nodes = g.get_nodes()
-        super().__init__(inputs, outputs, nodes)
-        if not (self.is_well_formed()):
-            print(
-                f"The graph {self} does not match the conditions to be a bool_circ ! ")
-
-    def is_well_formed(self):
-        for node in self.get_nodes():
-            if node.is_copy() and node.indegree != 1:
-                return False
-        return not (self.is_cyclic())
-
-
-
+if __name__ == '__main__':
+    g = open_digraph.random(5, 9, number_generator=(lambda :random.betavariate(1,5)))
+    print(g)
+    m = g.adjacency_matrix()
+    print(m)
+    g1 = graph_from_adjacency_matrix(m)
+    print(g1)
+    print(g1 == g)
