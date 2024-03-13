@@ -719,7 +719,7 @@ class open_digraph:  # for open directed graph
         return
 
     @classmethod
-    def random(cls, n, bound, inputs=0, outputs=0, form="free"):
+    def random(cls, n, bound, inputs=0, outputs=0, form="free", number_generator=random.random):
         """
         # optimize
         TODO Docu
@@ -731,31 +731,31 @@ class open_digraph:  # for open directed graph
         assert(n>=0)
 
         if form=="free":
-            matrix = random_matrix(n, bound)
+            matrix = random_matrix(n, bound, number_generator=number_generator)
         elif form=="loop-free":
-            matrix = random_matrix(n, bound, null_diag=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True)
         
         elif form=="DAG":
-            matrix = random_matrix(n, bound, dag=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, dag=True)
         elif form=="loop-free DAG":
-            matrix = random_matrix(n, bound, null_diag=True, dag=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, dag=True)
 
         elif form=="oriented":
-            matrix = random_matrix(n, bound, oriented=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, oriented=True)
         elif form=="loop-free oriented":
-            matrix = random_matrix(n, bound, null_diag=True, oriented=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, oriented=True)
 
         elif form=="undirected":
-            matrix = random_matrix(n, bound, undirected=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, undirected=True)
 
         elif form=="loop-free undirected":
-            matrix = random_matrix(n, bound, null_diag=True, undirected=True)
+            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, undirected=True)
 
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, bound, inputs, outputs)
+        random_inputs_outputs(matrix, bound, inputs, outputs, number_generator=number_generator)
 
         g = graph_from_adjacency_matrix(matrix)
 
@@ -997,10 +997,10 @@ def graph_from_adjacency_matrix(matrix) :
     return g
         
 if __name__ == '__main__':
-    g = open_digraph.random(5, 5)
+    g = open_digraph.random(5, 9, number_generator=(lambda :random.betavariate(1,5)))
     print(g)
     m = g.adjacency_matrix()
-    #print(m)
+    print(m)
     g1 = graph_from_adjacency_matrix(m)
     print(g1)
     print(g1 == g)
