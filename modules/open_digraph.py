@@ -2,7 +2,11 @@
 
 from typing import List, Dict, Generator
 import random
-from matrix import random_matrix, random_inputs_outputs
+try :
+    from matrix import random_matrix, random_inputs_outputs
+except :
+    from .matrix import random_matrix, random_inputs_outputs
+    
 import logging as log
 import warnings
 warnings.filterwarnings("always", module=__name__)
@@ -826,7 +830,6 @@ class open_digraph:  # for open directed graph
         Returns:
         Dict[int, int]: node id : unique integer i, 0<=i<n.
         """
-        # TODO um um, 
         return {node_id: i for i, node_id in enumerate(list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids())))}
 
     def adjacency_matrix(self):
@@ -1007,21 +1010,78 @@ class open_digraph:  # for open directed graph
             subprocess.run(command, check=True)
             webbrowser.open(svg_filename)
 
+    @classmethod
+    def graph_from_adjacency_matrix(cls, matrix):
+        """
+        Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
+        and returns the tranformed graph without inputs nor outputs
+        """
+        n = len(matrix)
+        g = cls.empty()
+        for i in range(n):
+            g.add_node(label=f"n{i}")
+        for i in range(n):
+            for j in range(n):
+                for vertex in range(matrix[i][j]):
+                    g.add_edge(i, j)
+        return g
 
-def graph_from_adjacency_matrix(matrix):
-    """
-    Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
-    and returns the tranformed graph without inputs nor outputs
-    """
-    n = len(matrix)
-    g = open_digraph.empty()
-    for i in range(n):
-        g.add_node(label=f"n{i}")
-    for i in range(n):
-        for j in range(n):
-            for vertex in range(matrix[i][j]):
-                g.add_edge(i, j)
-    return g
+    def is_cyclic(self):
+        """tests if the graph is cyclic"""
+        # a graph with no nodes is considered acyclic
+        if self.get_nodes() is None:
+            return False
+        while True:
+            sink_found = False
+            for node_id in self.get_nodes():
+                if self.get_node(node_id).get_children() is None:
+                    # Remove the sink node and break
+                    self.remove_node(node_id)
+                    sink_found = True
+                    break
+            # If no sink node is found, the graph is cyclic
+            if not sink_found:
+                return True
+            # If all nodes are removed, the graph is acyclic
+            if self.get_nodes() is None:
+                return False
+
+    def min_id(self):
+        return min(self.get_node_ids())
+
+    def max_id(self):
+        return max(self.get_node_ids())
+
+    def shift_indices(self, n):
+        for node in self.get_nodes():
+            node.set_id(node.get_id()+n)
+
+
+class bool_circ(open_digraph):
+    AND = '&'
+    OR = '|'
+    NOT = '~'
+    COPY = ''
+    ZERO = '0'
+    ONE = '1'
+    XOR = '^'
+
+    def __init__(self, g: open_digraph):
+        inputs = g.get_input_ids()
+        outputs = g.get_output_ids()
+        nodes = g.get_nodes()
+        super().__init__(inputs, outputs, nodes)
+        if not (self.is_well_formed()):
+            print("The graph does not match the conditions to be a bool_circ !")
+
+    def is_well_formed(self):
+        for node in self.get_nodes():
+            if node.is_copy() and node.indegree != 1:
+                return False
+        return not (self.is_cyclic())
+
+
+
 
 
 if __name__ == '__main__':
@@ -1030,6 +1090,6 @@ if __name__ == '__main__':
     print(g)
     m = g.adjacency_matrix()
     print(m)
-    g1 = graph_from_adjacency_matrix(m)
+    g1 = open_digraph.graph_from_adjacency_matrix(m)
     print(g1)
     print(g1 == g)
