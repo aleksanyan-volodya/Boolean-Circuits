@@ -113,7 +113,7 @@ class node:
 
     # Setters
 
-    # return self juste to compose setters 
+    # return self juste to compose setters
     # ex: n.set_id(1).set_label("one")
 
     def set_id(self, id):
@@ -247,6 +247,14 @@ class node:
         """
         return self.indegree() + self.outdegree()
 
+    def is_and(self): return self.get_label() == bool_circ.AND
+    def is_or(self): return self.get_label() == bool_circ.OR
+    def is_not(self): return self.get_label() == bool_circ.NOT
+    def is_copy(self): return self.get_label() == bool_circ.COPY
+    def is_zero(self): return self.get_label() == bool_circ.ZERO
+    def is_one(self): return self.get_label() == bool_circ.ONE
+    def is_xor(self): return self.get_label() == bool_circ.XOR
+
 
 class open_digraph:  # for open directed graph
     # TODO Sets ?
@@ -370,13 +378,13 @@ class open_digraph:  # for open directed graph
         """
         modifies the graph
         Exemples :
-        g += a, b # adds en edge from a to b 
+        g += a, b # adds en edge from a to b
         g += a, [b,c] # adds en edge from, a to b, a to c
         g += [a, b], c # adds en edge from, a to c, b to c
         g += [a, b], [c, d] # cartesian product
-        
-        g += g[a:b] # adds en edge from a to b 
-        
+
+        g += g[a:b] # adds en edge from a to b
+
         args :
             self += other
             where other = a, b
@@ -388,7 +396,8 @@ class open_digraph:  # for open directed graph
         ftgt = fdst_modifier
         from collections.abc import Iterable
         if (not isinstance(other, tuple)) or len(other) != 2:
-            raise TypeError("Can not deduce what to do, use only 2 arguments please")
+            raise TypeError(
+                "Can not deduce what to do, use only 2 arguments please")
 
         def isnode(p): return isinstance(p, node)
         # conversion int -> node
@@ -728,40 +737,41 @@ class open_digraph:  # for open directed graph
         TODO Tests
         """
         # Makes sure that there is no more outputs and inputs then nodes
-        assert(inputs+outputs <= n)
+        assert (inputs+outputs <= n)
 
-        if form=="free":
+        if form == "free":
             matrix = random_matrix(n, bound)
-        elif form=="loop-free":
+        elif form == "loop-free":
             matrix = random_matrix(n, bound, null_diag=True)
-        
-        elif form=="DAG":
+
+        elif form == "DAG":
             matrix = random_matrix(n, bound, dag=True)
-        elif form=="loop-free DAG":
+        elif form == "loop-free DAG":
             matrix = random_matrix(n, bound, null_diag=True, dag=True)
 
-        elif form=="oriented":
+        elif form == "oriented":
             matrix = random_matrix(n, bound, oriented=True)
-        elif form=="loop-free oriented":
+        elif form == "loop-free oriented":
             matrix = random_matrix(n, bound, null_diag=True, oriented=True)
 
-        elif form=="undirected":
+        elif form == "undirected":
             matrix = random_matrix(n, bound, undirected=True)
 
-        elif form=="loop-free undirected":
+        elif form == "loop-free undirected":
             matrix = random_matrix(n, bound, null_diag=True, undirected=True)
 
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        inputs_list, outputs_list = random_inputs_outputs(matrix, inputs, outputs)
+        inputs_list, outputs_list = random_inputs_outputs(
+            matrix, inputs, outputs)
 
         g = graph_from_adjacency_matrix(matrix)
 
         for inp in inputs_list:
             g.add_input_id(inp)
-        
+
         for outp in outputs_list:
             g.add_output_id(outp)
 
@@ -795,7 +805,7 @@ class open_digraph:  # for open directed graph
     def save_as_dot_file(self, filename: str, verbose=False):
         """
         saves the graph in .dot format, at the location specified by filename
-        @verbose adds both the label and the id 
+        @verbose adds both the label and the id
         """
         if not filename.endswith(".dot"):
             filename = filename + ".dot"
@@ -918,24 +928,27 @@ class open_digraph:  # for open directed graph
         """
         displays the graph directly
         by printing a url by default
-        
-        @verbose adds both the label and the id 
-        @url if false try openning a temp svg 
+
+        @verbose adds both the label and the id
+        @url if false try openning a temp svg
         """
-        import tempfile, subprocess, webbrowser, urllib.parse
+        import tempfile
+        import subprocess
+        import webbrowser
+        import urllib.parse
         # saving as .dot
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
             self.save_as_dot_file(dot_filename, verbose=verbose)
-            
-        if url : # gives url
+
+        if url:  # gives url
             with open(dot_filename, 'r') as f:
                 content = f.read()
             content2 = urllib.parse.quote(content, safe='')
             link = "https://dreampuf.github.io/GraphvizOnline/#"
             link += content2
             print(link)
-        else: # open tmp .svg
+        else:  # open tmp .svg
             with tempfile.NamedTemporaryFile(suffix=".svg", delete=False) as svg_file:
                 svg_filename = svg_file.name
             command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
@@ -943,8 +956,8 @@ class open_digraph:  # for open directed graph
             webbrowser.open(svg_filename)
 
     def is_cyclic(self):
-        
-        #a graph with no nodes is considered acyclic
+        """tests if the graph is cyclic"""
+        # a graph with no nodes is considered acyclic
         if self.get_nodes() is None:
             return False
         while True:
@@ -960,34 +973,46 @@ class open_digraph:  # for open directed graph
                 return True
             # If all nodes are removed, the graph is acyclic
             if self.get_nodes() is None:
-                return False      
+                return False
+
     def min_id(self):
         return min(self.get_node_ids())
-    
+
     def max_id(self):
         return max(self.get_node_ids())
-    
+
     def shift_indices(self, n):
         for node in self.get_nodes():
             node.set_id(node.get_id()+n)
 
+
 class bool_circ(open_digraph):
+    AND = '&'
+    OR = '|'
+    NOT = '~'
+    COPY = ''
+    ZERO = '0'
+    ONE = '1'
+    XOR = '^'
+
     def __init__(self, g: open_digraph):
         inputs = g.get_input_ids()
         outputs = g.get_output_ids()
         nodes = g.get_nodes()
         super().__init__(inputs, outputs, nodes)
-        if not(self.is_well_formed()):
-            print(f"The graph {self} does not match the conditions to be a bool_circ ! ")
-        
+        if not (self.is_well_formed()):
+            print(
+                f"The graph {self} does not match the conditions to be a bool_circ ! ")
+
     def is_well_formed(self):
         for node in self.get_nodes():
             if node.get_label() == "":
-                if node.indegree!=1:
+                if node.indegree != 1:
                     return False
-        return not(self.is_cyclic())
+        return not (self.is_cyclic())
 
-def graph_from_adjacency_matrix(matrix) :
+
+def graph_from_adjacency_matrix(matrix):
     """
     Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
     and returns the tranformed graph without inputs nor outputs
@@ -998,7 +1023,6 @@ def graph_from_adjacency_matrix(matrix) :
         g.add_node(label=f"n{i}")
     for i in range(n):
         for j in range(n):
-            if matrix[i][j] > 0 :
-                g.add_edge(i,j)
+            if matrix[i][j] > 0:
+                g.add_edge(i, j)
     return g
-        
