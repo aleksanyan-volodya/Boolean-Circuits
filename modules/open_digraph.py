@@ -791,12 +791,42 @@ class open_digraph:  # for open directed graph
 
     def assign_unique_integers(self):
         """
-        Assigns unique integers to each node id in the graph.
+        Assigns unique integers to each node id in the graph,
+        Ignores inputs and outputs
 
         Returns:
         Dict[int, int]: node id : unique integer i, 0<=i<n.
         """
-        return {node_id: i for i, node_id in enumerate(self.get_node_ids())}
+        return {
+            node_id: i for i, node_id in 
+                enumerate(list(set(self.get_node_ids()) - 
+                         set(self.get_input_ids()) - set(self.get_output_ids())))
+            }
+
+
+    def adjacency_matrix(self):
+        """
+        Generates an adjacency matrix of the graph, 
+        Ignores inputs and outputs
+        """
+        # Get nodes ids whitout inputs and outputs
+        node_index_map = self.assign_unique_integers()
+
+        # Initialize the adjacency matrix with zeros
+        n = len(node_index_map)
+        matrix = [[0] * n for _ in range(n)]
+
+        # Iterate over each node and its children
+        for node_id, node_index in node_index_map.items():
+            children = self.get_node_by_id(node_id).get_children()
+
+            for child_id in children:
+                if child_id in node_index_map:  # Ignore connections to input and output nodes
+                    child_index = node_index_map[child_id]
+                    matrix[node_index][child_index] = children[child_id]
+
+        return matrix
+
 
     # dot -Tpng -o output.png test.dot
     def save_as_dot_file(self, filename: str, verbose=False):
@@ -962,10 +992,15 @@ def graph_from_adjacency_matrix(matrix) :
         g.add_node(label=f"n{i}")
     for i in range(n):
         for j in range(n):
-            if matrix[i][j] > 0 :
+            for vertex in range(matrix[i][j]):
                 g.add_edge(i,j)
     return g
         
 if __name__ == '__main__':
-    g = open_digraph.random(5, 9, 3)
+    g = open_digraph.random(5, 5)
     print(g)
+    m = g.adjacency_matrix()
+    #print(m)
+    g1 = graph_from_adjacency_matrix(m)
+    print(g1)
+    print(g1 == g)
