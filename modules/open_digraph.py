@@ -652,7 +652,7 @@ class open_digraph:  # for open directed graph
 
         if node_id in self.get_input_ids():
             self.remove_input_id(node_id)
-            
+
         elif node_id in self.get_output_ids():
             self.remove_output_id(node_id)
 
@@ -755,39 +755,43 @@ class open_digraph:  # for open directed graph
         # Makes sure that there is no more outputs and inputs then nodes
         assert (inputs+outputs <= n)
         form = form.strip().lower()
+        # shorter the name
+        numgen = number_generator
+        rand_matrix = lambda **k: random_matrix(n,
+                                                bound, number_generator=numgen, **k)
         if form == "free":
-            matrix = random_matrix(n, bound, number_generator=number_generator)
+            matrix = random_matrix(n, bound, number_generator=numgen)
         elif form == "loop-free":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True)
-
+            matrix = rand_matrix(null_diag=True)
+            # random_matrix(n, bound, number_generator=numgen, null_diag=True)
         elif form == "DAG":
-            matrix = random_matrix(n, bound, number_generator=number_generator, dag=True)
-        elif form == "loop-free DAG":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, dag=True)
-
+            matrix = rand_matrix(dag=True)
+            # random_matrix(n, bound, number_generator=numgen, dag=True)
+        elif "loop-free" in form and "DAG" in form:
+            matrix = rand_matrix(null_diag=True, dag=True)
+            # random_matrix(n, bound, number_generator=numgen, null_diag=True, dag=True)
         elif form == "oriented":
-            matrix = random_matrix(n, bound, number_generator=number_generator, oriented=True)
-        elif form == "loop-free oriented":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, oriented=True)
-
+            matrix = rand_matrix(oriented=True)
+            # random_matrix(n, bound, number_generator=numgen, oriented=True)
+        elif "loop-free" in form and "oriented" in form:
+            matrix = rand_matrix(null_diag=True, oriented=True)
+            # random_matrix(n, bound, number_generator=numgen, null_diag=True, oriented=True)
         elif form == "undirected":
-            matrix = random_matrix(n, bound, number_generator=number_generator, undirected=True)
-
-        elif form == "loop-free undirected":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, undirected=True)
-
+            matrix = rand_matrix(undirected=True)
+            # random_matrix(n, bound, number_generator=numgen, undirected=True)
+        elif "loop-free" in form and "undirected" in form:
+            matrix = rand_matrix(null_diag=True, undirected=True)
+            # random_matrix(n, bound, number_generator=numgen,null_diag=True, undirected=True)
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, bound, inputs, outputs, number_generator=number_generator)
-
+        random_inputs_outputs(matrix, bound, inputs,
+                              outputs, number_generator=numgen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
-
         # Adding inputs ids
         g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
                              outputs_ids=range(n+inputs, n+inputs+outputs))
-
         return g
 
     # NOT USED, but I let it here in comment
@@ -822,12 +826,8 @@ class open_digraph:  # for open directed graph
         Returns:
         Dict[int, int]: node id : unique integer i, 0<=i<n.
         """
-        return {
-            node_id: i for i, node_id in 
-                enumerate(list(set(self.get_node_ids()) - 
-                         set(self.get_input_ids()) - set(self.get_output_ids())))
-            }
-
+        # TODO um um, 
+        return {node_id: i for i, node_id in enumerate(list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids())))}
 
     def adjacency_matrix(self):
         """
@@ -852,8 +852,8 @@ class open_digraph:  # for open directed graph
 
         return matrix
 
-
     # dot -Tpng -o output.png test.dot
+
     def save_as_dot_file(self, filename: str, verbose=False):
         """
         saves the graph in .dot format, at the location specified by filename
@@ -1008,8 +1008,7 @@ class open_digraph:  # for open directed graph
             webbrowser.open(svg_filename)
 
 
-
-def graph_from_adjacency_matrix(matrix) :
+def graph_from_adjacency_matrix(matrix):
     """
     Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
     and returns the tranformed graph without inputs nor outputs
@@ -1021,11 +1020,13 @@ def graph_from_adjacency_matrix(matrix) :
     for i in range(n):
         for j in range(n):
             for vertex in range(matrix[i][j]):
-                g.add_edge(i,j)
+                g.add_edge(i, j)
     return g
-        
+
+
 if __name__ == '__main__':
-    g = open_digraph.random(5, 9, number_generator=(lambda :random.betavariate(1,5)))
+    g = open_digraph.random(5, 9, number_generator=(
+        lambda: random.betavariate(1, 5)))
     print(g)
     m = g.adjacency_matrix()
     print(m)
