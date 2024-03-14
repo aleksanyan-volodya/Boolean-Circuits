@@ -1,53 +1,84 @@
 #!../.venv/bin/python3
 import random
+from typing import List, Callable
 
 random_integer = lambda lower, upper, gen: int(gen() * (upper - lower + 1)) + lower
 
-def random_int_list(n: int, bound: int, number_generator=random.random):
+def random_int_list(n: int, bound: int, number_generator: Callable[[], float] = random.random) -> List[int]:
     """
-    Generates a list of @n elements from 0 up to @bound (inclusive)
+    Generates a list of random integers
+
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+    
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
+
+    Returns:
+    List[int]: A list of @n random integers from 0 to @bound (inclusive)
     """
     return [random_integer(0, bound, number_generator) for _ in range(n)]
-
-def random_int_diagonal(n: int, bound: int, matrix, number_generator=random.random):
+    
+def random_int_diagonal(n: int, bound: int, matrix : List[List[int]], number_generator: Callable[[], float] = random.random) -> None:
     """
     Sets random numbers between 0 and @bound along the diagonal of @matrix
 
-    @n (int): Size of the matrix.
-    @bound (int): Upper bound for generating random integers (inclusive).
-    @matrix (list of list of int): 2D list representing the matrix.
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+    <matrix> (List[List[int]]): 2D list representing the matrix
+
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
     """
     for i in range(n):
         matrix[i][i] = random_integer(0, bound, number_generator)
 
     return
 
-def random_int_matrix(n: int, bound: int, null_diag=True, number_generator=random.random):
+def random_int_matrix(n: int, bound: int, null_diag : bool = True, number_generator = random.random) -> List[List[int]]:
     """ 
     Genrates a random matrix of size @n with values between 0 and @bound (inclusive),
     optionally allowing a null diagonal
 
-    @n (int): Size of the matrix
-    @bound (int): Upper bound for generating random integers (inclusive).
-    @null_diag (bool, optional): If True, diagonal elements are set to zero. Default is True.
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero. 
+        Default is True
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
+
+    Returns:
+    List[List[int]]: random generated matrix
     """
-    matrix = [random_int_list(n, bound, number_generator) for _ in range(n)]
+    matrix: List[List[int]] = [random_int_list(n, bound, number_generator) for _ in range(n)]
 
     if null_diag:
         random_int_diagonal(n, 0, matrix, number_generator)
 
     return matrix
 
-def random_symetric_int_matrix(n: int, bound: int, null_diag=True, number_generator=random.random):
+def random_symetric_int_matrix(n: int, bound: int, null_diag: bool = True, number_generator = random.random) -> List[List[int]]:
     """
     Generates a random symetric matrix of size @n with values bettween 0 and @bound (inclusive),
     optionally allowing a null diagonal
 
-    @n (int): Size of the matrix
-    @bound (int): Upper bound for generating random integers (inclusive).
-    @null_diag (bool, optional): If True, diagonal elements are set to zero. Default is True.
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero. 
+        Default is True
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
+        
+    Returns:
+    List[List[int]]: random generated matrix
     """
-    matrix = [[0]*n for i in range(n)]
+    matrix: List[List[int]] = [[0]*n for i in range(n)]
 
     # Not diagonal elements
     for i in range(n-1):
@@ -61,16 +92,24 @@ def random_symetric_int_matrix(n: int, bound: int, null_diag=True, number_genera
 
     return matrix
 
-def random_oriented_int_matrix(n: int, bound: int, null_diag=True, number_generator=random.random):
+def random_oriented_int_matrix(n: int, bound: int, null_diag: bool = True, number_generator: Callable[[], float] = random.random) -> List[List[int]]:
     """
     Generates a random oriented integer matrix of size @n with values bettween 0 and @bound (inclusive),
     optionally allowing a null diagonal
 
-    @n (int): Size of the matrix
-    @bound (int): Upper bound for generating random integers (inclusive).
-    @null_diag (bool, optional): If True, diagonal elements are set to zero. Default is True.
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero. 
+        Default is True
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
+        
+    Returns:
+    List[List[int]]: random generated matrix
     """
-    matrix = [[0]*n for i in range(n)]
+    matrix: List[List[int]] = [[0]*n for i in range(n)]
 
     # Not diagonal elements
     for i in range(n-1):
@@ -92,19 +131,28 @@ def random_oriented_int_matrix(n: int, bound: int, null_diag=True, number_genera
 
     return matrix
 
-def random_dag_int_matrix(n, bound, null_diag=True, number_generator=random.random, connected=False):
+def random_dag_int_matrix(n: int, bound: int, null_diag: bool = True, number_generator: Callable[[], float] = random.random, connected: bool = False) -> List[List[int]]:
     """
     Generates a random DAG integer matrix of size @n with values bettween 0 and @bound (inclusive),
-    optionally allowing a null diagonal, with the option to make it connected.
-    If connected is True, the matrix represents a DAG with all nodes connected.
-    Otherwise, a normal triangular matrix is generated. 
+    optionally allowing a null diagonal, with the option to make it connected
+    If connected is True, the matrix represents a DAG with all nodes connected,
+    otherwise, a normal triangular matrix is generated
 
-    @n (int): Size of the matrix.
-    @bound (int): Upper bound for generating random integers (inclusive).
-    @null_diag (bool, optional): If True, diagonal elements are set to zero. Default is True.
-    @connected (bool, optional): If True, generates a connected DAG using DFS. Default is False.
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero
+        Default is True
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
+    [connected] (bool, optional): If True, generates a connected DAG using DFS
+        Default is False
+
+    Returns:
+    List[List[int]]: random generated matrix
     """
-    matrix = [[0]*n for i in range(n)]
+    matrix: List[List[int]] = [[0]*n for i in range(n)]
 
     def dfs(node):
         """
@@ -113,7 +161,7 @@ def random_dag_int_matrix(n, bound, null_diag=True, number_generator=random.rand
         visited[node] = True
 
         # Consider only not visited nodes
-        neighbors = [i for i in range(node, n) if not visited[i]]
+        neighbors: List[int] = [i for i in range(node, n) if not visited[i]]
 
         random.shuffle(neighbors)
 
@@ -125,7 +173,7 @@ def random_dag_int_matrix(n, bound, null_diag=True, number_generator=random.rand
     # Connect all nodes using DFS
     if connected:
         #Visited nodes
-        visited = [False]*n     
+        visited: List[bool] = [False]*n     
 
         for node in range(n):
             if not visited[node]:
@@ -143,17 +191,37 @@ def random_dag_int_matrix(n, bound, null_diag=True, number_generator=random.rand
 
     return matrix
 
-def random_matrix(n, bound, 
-                  null_diag=False, 
-                  undirected=False,
-                  oriented=False,
-                  dag=False,
-                  number_generator=random.random):
+def random_matrix(n: int, bound: int, null_diag: bool = False, 
+                  undirected: bool = False, oriented: bool = False, dag: bool = False,
+                  number_generator: Callable[[], float] = random.random) -> List[List[int]]:
     """
-    TODO Docu:
-    """
-    # Just an assert but will be modified after
-    # THERE IS NO ASSERT
+    Generates a random matrix based on the specified parameters
+    The matrix can be loop-free, undirected, oriented, or a DAG
+    The matrix contains random integers ranging from 0 to @bound.
+
+    Parameters:
+    <n> (int): The number of elements to generate
+    <bound> (int): The upper bound (inclusive)
+
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero
+        Default is True
+    [undirected] (bool, optional): Whether to generate an undirected matrix
+        Default is False
+    [oriented] (bool, optional): Whether to generate an oriented matrix
+        Default is False
+    [dag] (bool, optional): Whether to generate a Directed Acyclic Graph (DAG)
+        Default is False
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
+
+    Returns:
+    List[List[int]]: A random matrix based on the specified parameters
+
+    Note:
+    - If both undirected and oriented are set to True, the function will prioritize oriented
+    - If oriented is True and dag is True, the function will generate a random DAG
+    - If none of the above conditions are met, a general random integer matrix will be generated
+        """
 
     if undirected:
         return random_symetric_int_matrix(n, bound, null_diag, number_generator)
@@ -163,23 +231,31 @@ def random_matrix(n, bound,
             return random_dag_int_matrix(n, bound, null_diag, number_generator, connected=False)
         else:
             return random_oriented_int_matrix(n, bound, null_diag, number_generator)
-
     else:
         return random_int_matrix(n, bound, null_diag, number_generator)
 
-def random_inputs_outputs(matrix, bound, 
-                        inputs=0, outputs=0,
-                        number_generator=random.random):
+def random_inputs_outputs(matrix: List[List[int]], bound: int, 
+                        inputs: int = 0, outputs: int = 0,
+                        number_generator: Callable[[], float] = random.random) -> None:
     """
-    TODO Docu
-    TODO Asserts
-    function 
+    Adds random inputs and outputs to the given matrix
+
+    Parameters:
+    <matrix> (List[List[int]]): 2D list representing the matrix
+    <bound> (int): The upper bound (inclusive)
+
+    [inputs] (int, optional): The number of input nodes to add
+        Default is 0
+    [outputs] (int, optional): The number of output nodes to add
+        Default is 0
+    [number_generator] (Callable[[], float], optional): The random number generator function
+        Default is random.random
     """
     assert(inputs>=0)
     assert(outputs>=0)
     assert(bound>=0)
 
-    n = len(matrix)
+    n: int = len(matrix)
 
     # input's children
     for _ in range(inputs):

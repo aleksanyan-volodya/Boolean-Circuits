@@ -1,6 +1,6 @@
 #!../.venv/bin/python3
 
-from typing import List, Dict, Generator
+from typing import List, Dict, Generator, Callable
 import random
 from matrix import random_matrix, random_inputs_outputs
 import logging as log
@@ -719,45 +719,74 @@ class open_digraph:  # for open directed graph
         return
 
     @classmethod
-    def random(cls, n, bound, inputs=0, outputs=0, form="free", number_generator=random.random):
+    def random(cls, n : int, bound : int, inputs : int = 0, outputs : int = 0, 
+            form : str = "free", number_generator: Callable[[], float] = random.random) -> object:
         """
-        # optimize
-        TODO Docu
-        TODO Tests
+        Generates a random graph based on specified parameters.
+
+        Parameters:
+        <n> (int): Number of nodes in the graph
+        <bound> (int): Maximum absolute value for edge weights in the graph
+
+        [inputs] (int, optional): Number of inputs, to add to the graph
+        [outputs] (int, optional): Number of outputs, to add to the graph
+        [form] (str, optional): Form of the generated graph. Possible forms :
+            - "free": Random graph
+            - "loop-free": Random graph with no self-loops
+            - "DAG": Random (DAG)
+            - "loop-free DAG": Random DAG with no self-loops
+            - "oriented": Random graph with oriented edges
+            - "loop-free oriented": Random graph with oriented edges and no self-loops
+            - "undirected": Random undirected graph
+            - "loop-free undirected": Random undirected graph with no self-loops
+        [number_generator] (function, optional): random number generator from 0 to 1
+              Default is random.random()
+
+        Returns:
+        g (open_digraph): Generated graph object
+
+        Errors :
+        ValueError: If any of the following conditions are violated:
+            - n, bound, inputs, or outputs are positive
+            - form must be valid
         """
-        assert(inputs>=0)
-        assert(outputs>=0)
-        assert(bound>=0)
-        assert(n>=0)
+        if n < 0:
+            raise ValueError("Number of nodes <n> cannot be negative")
+        if bound < 0:
+            raise ValueError("Bound value cannot be negative")
+        if inputs < 0:
+            raise ValueError("Number of inputs cannot be negative")
+        if outputs < 0:
+            raise ValueError("Number of outputs cannot be negative")
 
-        if form=="free":
-            matrix = random_matrix(n, bound, number_generator=number_generator)
-        elif form=="loop-free":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True)
-        
-        elif form=="DAG":
-            matrix = random_matrix(n, bound, number_generator=number_generator, dag=True)
-        elif form=="loop-free DAG":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, dag=True)
+        matrix : List[List[int]] = [[]]
 
-        elif form=="oriented":
-            matrix = random_matrix(n, bound, number_generator=number_generator, oriented=True)
-        elif form=="loop-free oriented":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, oriented=True)
-
-        elif form=="undirected":
-            matrix = random_matrix(n, bound, number_generator=number_generator, undirected=True)
-
-        elif form=="loop-free undirected":
-            matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, undirected=True)
-
-        else:
-            raise ValueError("Invalid form. Please choose a valid form.")
+        match form:
+            case "free":
+                matrix = random_matrix(n, bound, number_generator=number_generator)
+            case "loop-free":
+                matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True)
+            case "DAG":
+                matrix = random_matrix(n, bound, number_generator=number_generator, dag=True)
+            case "loop-free DAG":
+                matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, dag=True)
+            case "oriented":
+                matrix = random_matrix(n, bound, number_generator=number_generator, oriented=True)
+            case "loop-free oriented":
+                matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, oriented=True)
+            case "undirected":
+                matrix = random_matrix(n, bound, number_generator=number_generator, undirected=True)
+            case "loop-free undirected":
+                matrix = random_matrix(n, bound, number_generator=number_generator, null_diag=True, undirected=True)
+            case _:
+                allowed : Set[str] = {"free", "loop-free", "DAG", "loop-free DAG", "oriented", 
+                                        "loop-free oriented", "undirected", "loop-free undirected"}
+                raise ValueError(f"Invalid form. Please choose a valid form :\n{allowed}")
 
         # changing the matrix so it includes inputs and outputs
         random_inputs_outputs(matrix, bound, inputs, outputs, number_generator=number_generator)
 
-        g = graph_from_adjacency_matrix(matrix)
+        g : object = graph_from_adjacency_matrix(matrix)
 
         # Adding inputs ids
         g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
@@ -789,13 +818,13 @@ class open_digraph:  # for open directed graph
     #                 g += g[src_id:tgt_id]
     #     return g
 
-    def assign_unique_integers(self):
+    def assign_unique_integers(self) -> Dict[int, int]:
         """
         Assigns unique integers to each node id in the graph,
         Ignores inputs and outputs
 
         Returns:
-        Dict[int, int]: node id : unique integer i, 0<=i<n.
+        Dict[int, int]: {node id : unique integer i, 0<=i<n}.
         """
         return {
             node_id: i for i, node_id in 
@@ -804,25 +833,29 @@ class open_digraph:  # for open directed graph
             }
 
 
-    def adjacency_matrix(self):
+    def adjacency_matrix(self) -> List[List[int]] :
         """
         Generates an adjacency matrix of the graph, 
         Ignores inputs and outputs
+
+        Returns:
+        matrix (List[List[int]]): Adjacency matrix of the graph
+
         """
-        # Get nodes ids whitout inputs and outputs
-        node_index_map = self.assign_unique_integers()
+        # Get nodes ids whitout inputs and outputs, assigned to unique integer
+        node_index_map : Dict[int, int] = self.assign_unique_integers()
 
         # Initialize the adjacency matrix with zeros
-        n = len(node_index_map)
-        matrix = [[0] * n for _ in range(n)]
+        n : int = len(node_index_map)
+        matrix : List[List[int]] = [[0] * n for _ in range(n)]
 
         # Iterate over each node and its children
         for node_id, node_index in node_index_map.items():
-            children = self.get_node_by_id(node_id).get_children()
+            children : Dict[int, int] = self.get_node_by_id(node_id).get_children()
 
             for child_id in children:
                 if child_id in node_index_map:  # Ignore connections to input and output nodes
-                    child_index = node_index_map[child_id]
+                    child_index : int = node_index_map[child_id]
                     matrix[node_index][child_index] = children[child_id]
 
         return matrix
@@ -981,15 +1014,23 @@ class open_digraph:  # for open directed graph
 
 
 
-def graph_from_adjacency_matrix(matrix) :
+def graph_from_adjacency_matrix(matrix) -> object:
     """
     Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
     and returns the tranformed graph without inputs nor outputs
+    
+    Parameters:
+    <matrix> (List[List[int]]): The adjacency matrix to transform into a graph.
+
+    Returns:
+    open_digraph: The transformed graph without inputs nor outputs.
     """
-    n = len(matrix)
-    g = open_digraph.empty()
+    n : int = len(matrix)
+    g : open_digraph = open_digraph.empty()
+    
     for i in range(n):
         g.add_node(label=f"n{i}")
+    
     for i in range(n):
         for j in range(n):
             for vertex in range(matrix[i][j]):
