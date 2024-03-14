@@ -1170,6 +1170,39 @@ class open_digraph:  # for open directed graph
         self.set_outputs(new_outputs)
         self.set_nodes(new_map)
 
+    def iparallel(self, g : open_digraph) -> self:
+        """
+        TODO Docu
+        TODO Tests
+        """
+        M1: int = self.max_id()
+        M2: int = g.max_id()
+
+        if M1 > M2:
+            Max: int = M1
+            Min: int = g.min_id()
+        else:
+            Max: int = M2
+            Min: int = self.min_id()
+        
+        # Shift all ids of self so there is no conflict 
+        self.shift_indices(Max-Min+1)
+
+        # self will not share the nodes of g
+        self.get_id_node_map().update(g.get_id_node_map().copy())
+        self.get_input_ids().extend(g.get_input_ids().copy())
+        self.get_output_ids().extend(g.get_output_ids().copy())
+
+    return self
+
+    @classmethod
+    def parallel(cls, g1: open_digraph, g2: open_digraph) -> object:
+        """
+        TODO Docu
+        TODO Tests
+        """
+        return g1.copy().iparallel(g)
+
 
 class bool_circ(open_digraph):
     AND = '&'
