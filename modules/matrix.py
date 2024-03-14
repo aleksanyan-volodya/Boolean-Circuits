@@ -225,12 +225,10 @@ def random_matrix(n: int, bound: int, null_diag: bool = False,
 
     if undirected:
         return random_symetric_int_matrix(n, bound, null_diag, number_generator)
-
+    elif dag:
+        return random_dag_int_matrix(n, bound, null_diag, number_generator, connected=False)
     elif oriented:
-        if dag:
-            return random_dag_int_matrix(n, bound, null_diag, number_generator, connected=False)
-        else:
-            return random_oriented_int_matrix(n, bound, null_diag, number_generator)
+        return random_oriented_int_matrix(n, bound, null_diag, number_generator)
     else:
         return random_int_matrix(n, bound, null_diag, number_generator)
 
