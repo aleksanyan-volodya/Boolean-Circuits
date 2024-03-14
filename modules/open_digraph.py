@@ -3,9 +3,9 @@
 from typing import List, Dict, Generator, Callable
 import random
 try:
-    from matrix import random_matrix, random_inputs_outputs
+    from matrix import random_matrix
 except:
-    from .matrix import random_matrix, random_inputs_outputs
+    from .matrix import random_matrix
 
 import logging as log
 import warnings
@@ -477,6 +477,13 @@ class open_digraph:  # for open directed graph
         """
         return self[tuple(*id_list)]
 
+    def get_node_ids_nor_input_nor_output(self) -> List[int]:
+        """
+        Returns:
+        List[int] : list of node ids that are nor input nor output
+        """
+        return list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids()))
+
     def get_info(self):
         """
         returns tuple(inputs, outputs, nodes)
@@ -545,8 +552,7 @@ class open_digraph:  # for open directed graph
         parents = {} if parents is None else parents
         children = {} if children is None else children
         new_id = self.new_id()
-        assert (new_id not in self)
-        N = node(new_id, label, parents, children)
+        N = node(new_id, label, parents={}, children={})
         self[new_id] = N
 
         try:
@@ -556,6 +562,7 @@ class open_digraph:  # for open directed graph
             for chi, mul in children.items():
                 for _ in range(mul):
                     self += self[new_id:chi]
+
         except KeyError as k:
             s = f"error while adding the node {repr(N)}"
             raise KeyError(s) from k
@@ -765,16 +772,27 @@ class open_digraph:  # for open directed graph
         return True
 
     # Creating graph with ...
-    def add_inputs_outputs(self, inputs_ids, outputs_ids):
+    def add_inputs_outputs(self, inputs=0, outputs=0):
         """
         TODO Docu
         """
-        for inp in inputs_ids:
-            self.add_input_id(inp)
+        assert inputs>=0, "you must have positive number of inputs"
+        assert outputs>=0, "you must have positive number of outputs"
+
+        nodes = self.get_node_ids_nor_input_nor_output()
+
+        for inp in range(inputs):
+            child_id = random.sample(nodes, 1)[0]
+            inp_id = self.add_node(children={child_id:1})
+            self.add_input_id(inp_id)
+            self.get_node_by_id(inp_id).set_label(f"i{inp_id}")
 
         # Adding outputs ids
-        for outp in outputs_ids:
-            self.add_output_id(outp)
+        for outp in range(outputs):
+            parent_id = random.sample(nodes, 1)[0]
+            outp_id = self.add_node(parents={parent_id:1})
+            self.add_output_id(outp_id)
+            self.get_node_by_id(outp_id).set_label(f"i{outp_id}")
 
         return
 
@@ -810,8 +828,6 @@ class open_digraph:  # for open directed graph
             - n, bound, inputs, or outputs are positive
             - form must be valid
         """
-        assert (inputs+outputs <= n)
-
         if n < 0:
             raise ValueError("Number of nodes <n> cannot be negative")
         if bound < 0:
@@ -853,12 +869,12 @@ class open_digraph:  # for open directed graph
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, bound, inputs,
-                            outputs, number_generator=numgen)
+        # random_inputs_outputs(matrix, bound, inputs,
+        #                     outputs, number_generator=numgen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
-        g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
-                              outputs_ids=range(n+inputs, n+inputs+outputs))
+        g.add_inputs_outputs(inputs=inputs,
+                              outputs=outputs)
         return g
 
     # NOT USED, but I let it here in comment
@@ -893,8 +909,7 @@ class open_digraph:  # for open directed graph
         Returns:
         Dict[int, int]: {node id : unique integer i, 0<=i<n}.
         """
-        nodes = list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids()))
-        return {node_id: i for i, node_id in enumerate(nodes)}
+        return {node_id: i for i, node_id in enumerate(self.get_node_ids_nor_input_nor_output())}
 
     def adjacency_matrix(self) -> List[List[int]] :
         """
@@ -1147,7 +1162,7 @@ class bool_circ(open_digraph):
 
 
 if __name__ == '__main__':
-    g = open_digraph.random(5, 9, number_generator=(
+    g = open_digraph.random(5, 9, inputs=5, outputs=3,  number_generator=(
         lambda: random.betavariate(1, 5)))
     print(g)
     m = g.adjacency_matrix()
