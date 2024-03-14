@@ -1126,11 +1126,37 @@ class open_digraph:  # for open directed graph
     def max_id(self):
         return max(self.get_node_ids())
 
-    def shift_indices(self, n):
+    def shift_indices(self, n : int):
+        # old_id -> new_id
+        old_new = {old : old + n for old in self.get_node_ids()}
+        new_map = dict()
         for node in self.get_nodes():
-            num = node.get_id()
-            node.set_id(num+n)
-
+            old = node.get_id()
+            new = old_new[old]
+            node.set_id(new)
+            new_map[new] = node
+            old_child = node.get_children()
+            new_child = {}
+            for kc, mul in old_child.items():
+                new_child[old_new[kc]] = mul
+            node.set_children(new_child)
+            
+            old_parent = node.get_parents()
+            new_parent = {}
+            for kc, mul in old_parent.items():
+                new_parent[old_new[kc]] = mul
+            node.set_parents(new_parent)
+            
+        inputs, outputs, _ = self.get_info()
+        new_inputs = [None]*len(inputs)
+        for i, inp in enumerate(inputs):
+            new_inputs[i] = old_new[inp]
+        self.set_inputs(new_inputs)
+        new_outputs = [None]*len(outputs)
+        for i, out in enumerate(outputs):
+            new_outputs[i] = old_new[out]
+        self.set_outputs(new_outputs)
+        self.set_nodes(new_map)
 
 class bool_circ(open_digraph):
     AND = '&'
