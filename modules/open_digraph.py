@@ -790,8 +790,9 @@ class open_digraph:  # for open directed graph
         """
         assert inputs >= 0, "you must have positive number of inputs"
         assert outputs >= 0, "you must have positive number of outputs"
-
         nodes = self.get_node_ids_nor_input_nor_output()
+        if len(nodes) == 0:
+            return
 
         for inp in range(inputs):
             child_id = random.sample(nodes, 1)[0]
@@ -970,9 +971,9 @@ class open_digraph:  # for open directed graph
         fichier.write("\n\t// Nodes declaration :\n")
         for n in self.get_nodes():
             name = "{}".format(n.get_id())
-            lab = "[label=\"{}\"]".format(n.get_label())
             sup = f"({name})" if verbose else ""
-            fichier.write("\t" + name + lab + sup + ";\n")
+            lab = "[label=\"{}\"]".format(n.get_label() + sup)
+            fichier.write("\t" + name + lab  + ";\n")
 
         fichier.write("\n\t// Inputs and outputs\n")
         for inp in inputs:
@@ -1222,20 +1223,20 @@ class open_digraph:  # for open directed graph
         return g
 
     # everybody to everybody
-    @classmethod
-    def identity(cls, n):
-        g = cls.empty()
-        inputs, outputs = [], []
-        for i in range(n):
-            in_id = g.add_node(label=f"i{i}")
-            inputs.append(in_id)
-            out_id = g.add_node(label=f"o{i}")
-            outputs.append(out_id)
-        g.add_node("the only one", parents={
-                   i: 1 for i in inputs}, children={o: 1 for o in outputs})
-        g.set_inputs(inputs)
-        g.set_outputs(outputs)
-        return g
+    # @classmethod
+    # def identity(cls, n):
+    #     g = cls.empty()
+    #     inputs, outputs = [], []
+    #     for i in range(n):
+    #         in_id = g.add_node(label=f"i{i}")
+    #         inputs.append(in_id)
+    #         out_id = g.add_node(label=f"o{i}")
+    #         outputs.append(out_id)
+    #     g.add_node("the only one", parents={
+    #                i: 1 for i in inputs}, children={o: 1 for o in outputs})
+    #     g.set_inputs(inputs)
+    #     g.set_outputs(outputs)
+    #     return g
 
     def connected_components(self):
         l = []
@@ -1278,13 +1279,16 @@ class open_digraph:  # for open directed graph
         TODO Docu
         TODO Tests
         """
-        # TODO Empty case
         f = f1.copy()
 
-        # TODO Empty
-        # if g == open_digraph.empty():
-        #    return self
-        
+        if self == open_digraph.identity(len(f.get_output_ids())):
+            self.set_inputs(f.get_input_ids())
+            self.set_outputs(f.get_output_ids())
+            self.set_nodes(f.get_id_node_map())
+            return self
+        if f == open_digraph.identity(len(self.get_input_ids())):
+            return self
+
         M1: int = self.max_id()
         M2: int = f.max_id()
 
@@ -1307,18 +1311,23 @@ class open_digraph:  # for open directed graph
         # parent to child directly
         for inp, outp in zip(inputs, outputs):
             parents = list(self.get_node_by_id(outp).get_parents().keys())
-            # children = list(self.get_node_by_id(inp).get_children().keys())
+            children = list(self.get_node_by_id(inp).get_children().keys())
 
-            # self.remove_node_by_id(inp)
-            self.remove_input_id(inp)
+            self.remove_node_by_id(inp)
+            # self.remove_input_id(inp)
             self.remove_node_by_id(outp)
-            # self.add_edge(parents[0], children[0])
-            self.add_edge(parents[0], inp)
+            self.add_edge(parents[0], children[0])
+            # self.add_edge(parents[0], inp)
 
         self.set_inputs(f.get_input_ids())
 
         return self
-
+    @classmethod
+    def compose(cls, f1, f2):
+        """
+        TODO Docu
+        """
+        return f1.copy().icompose(f2)
 
 class bool_circ(open_digraph):
     AND = '&'

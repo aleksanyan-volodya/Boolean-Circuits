@@ -362,9 +362,9 @@ class InitTest(unittest.TestCase):
     def test_compose(self):
         # Id = identity
         # Id.(Id)
-        a = od.open_digraph.identity()
+        a = od.open_digraph.identity(3)
         b = od.open_digraph.compose(
-            od.open_digraph.sequance(), od.open_digraph.sequance())
+            od.open_digraph.identity(3), od.open_digraph.identity(3))
         self.assertEqual(a, b)
 
         nodein = od.node(0, "in", {}, {1: 1})
@@ -377,38 +377,51 @@ class InitTest(unittest.TestCase):
         nodes = [nodein, node1, node2, node3, nodeout]
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         ogg = g.copy()
-        mpty = od.open_digraph.identity()
-        mpty.icompose(g)
-        # g.(Id)
-        self.assertEqual(ogg, mpty)
-        self.assertIsNot(g, mpty)
+        idd = od.open_digraph.identity(1)
+
+        idd.icompose(g)
+        # Id.(g)
+        self.assertEqual(g, idd)
+        self.assertIsNot(g, idd)
+        
+        #g.(Id)
+        g.icompose(od.open_digraph.identity(1))
+        self.assertEqual(g, ogg)
 
         nodein = od.node(0, "in", {}, {1: 1})
-        nodeout = od.node(1, "end", {0: 1}, {})
+        nodemid1 = od.node(1, "mid1", {0: 1, 2: 1}, {2:1, 3: 1})
+        nodemid2 = od.node(2, "mid2", {1:2}, {1:1})
+        nodeout = od.node(3, "end", {1: 1}, {})
         inputs = [0]
-        outputs = [1]
-        nodes = [nodein, nodeout]
+        outputs = [3]
+        nodes = [nodein, nodemid1, nodemid2, nodeout]
         g1 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         nodein = od.node(0, "in", {}, {1: 1})
-        nodeout = od.node(1, "end", {0: 1}, {})
+        nodemid = od.node(1, "mid", {0:1}, {2:1})
+        nodeout = od.node(2, "end", {1:1}, {})
         inputs = [0]
-        outputs = [1]
-        nodes = [nodein, nodeout]
+        outputs = [2]
+        nodes = [nodein, nodemid, nodeout]
         g2 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
-        nodein1 = od.node(0, "in", {}, {1: 1})
-        nodeout1 = od.node(1, "end", {0: 1}, {})
-        nodein2 = od.node(2, "in", {}, {3: 1})
-        nodeout2 = od.node(3, "end", {2: 1}, {})
-        inputs = [0, 2]
-        outputs = [1, 3]
-        nodes = [nodein1, nodein2, nodeout1, nodeout2]
+        nodein = od.node(0, "in", {}, {1: 1})
+        nodemid = od.node(1, "mid", {0:1}, {5:1})
+        # nodenewmid = od.node(2, "end", {1:1}, {})
+
+        nodemid1 = od.node(5, "mid1", {1: 1, 6: 1}, {6:1, 7: 1})
+        nodemid2 = od.node(6, "mid2", {5:2}, {5:1})
+        nodeout = od.node(7, "end", {5: 1}, {})
+        inputs = [0]
+        outputs = [7]
+        nodes = [nodein, nodemid, nodemid1, nodemid2, nodeout]
         gres = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        # g1.display(url=False)
+        # g2.display(url=False)
         g1.icompose(g2)
         # g1.(g2)
         self.assertEqual(g1, gres)  # gres is not right its the parallel
-        # g + Id
+        # g(Id)
         e = g2.copy()
-        f = g2.icompose(od.open_digraph.identity())
+        f = g2.icompose(od.open_digraph.identity(1))
         self.assertEqual(e, f)
 
     def test_connected_components(self):
