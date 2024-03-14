@@ -211,22 +211,23 @@ class InitTest(unittest.TestCase):
         self.assertEqual(g, ogg)
 
     def test_generation(self):
-        g = od.open_digraph.random(5, 2, 1, 1, form="free")
-        self.assertTrue(g.is_well_formed())  # free
-        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free")
-        self.assertTrue(g.is_well_formed())  # loop-free
-        g = od.open_digraph.random(5, 2, 1, 1, form="DAG")
-        self.assertTrue(g.is_well_formed())  # DAG
-        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free DAG")
-        self.assertTrue(g.is_well_formed())  # loop-free DAG
-        g = od.open_digraph.random(5, 2, 1, 1, form="oriented")
-        self.assertTrue(g.is_well_formed())  # oriented
-        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free oriented")
-        self.assertTrue(g.is_well_formed())  # loop-free oriented
-        g = od.open_digraph.random(5, 2, 1, 1, form="undirected")
-        self.assertTrue(g.is_well_formed())  # undirected
-        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free undirected")
-        self.assertTrue(g.is_well_formed())  # loop-free undirected
+        for i in range(50):
+            g = od.open_digraph.random(i, 2, 1, 1, form="free")
+            self.assertTrue(g.is_well_formed())  # free
+            g = od.open_digraph.random(i, 2, 1, 1, form="loop-free")
+            self.assertTrue(g.is_well_formed())  # loop-free
+            g = od.open_digraph.random(i, 2, 1, 1, form="DAG")
+            self.assertTrue(g.is_well_formed())  # DAG
+            g = od.open_digraph.random(i, 2, 1, 1, form="loop-free DAG")
+            self.assertTrue(g.is_well_formed())  # loop-free DAG
+            g = od.open_digraph.random(i, 2, 1, 1, form="oriented")
+            self.assertTrue(g.is_well_formed())  # oriented
+            g = od.open_digraph.random(i, 2, 1, 1, form="loop-free oriented")
+            self.assertTrue(g.is_well_formed())  # loop-free oriented
+            g = od.open_digraph.random(i, 2, 1, 1, form="undirected")
+            self.assertTrue(g.is_well_formed())  # undirected
+            g = od.open_digraph.random(i, 2, 1, 1, form="loop-free undirected")
+            self.assertTrue(g.is_well_formed())  # loop-free undirected
 
     def test_assing_unique(self):
         nodein = od.node(0, "in", {}, {1: 1})
@@ -267,7 +268,6 @@ class InitTest(unittest.TestCase):
         self.assertTrue(adj.is_well_formed())
 
     def test_cyclic(self):
-        
         node1 = od.node(1, "n1", {2: 1}, {3: 1})
         node2 = od.node(2, "n2", {3: 1}, {1: 1})
         node3 = od.node(3, "n3", {1: 1}, {2: 1})
@@ -278,9 +278,6 @@ class InitTest(unittest.TestCase):
         for i in range(60):
             grand = od.open_digraph.random(i, bound=1, inputs=random.randint(0,int(i/2)), outputs=random.randint(0,int(i/2)), form="DAG loop-free")
             self.assertFalse(grand.is_cyclic())
-        grand = od.open_digraph.random(50, bound=1, inputs=1, outputs=1, form="DAG loop-free")
-        grand.display(url=False)
-        self.assertFalse(grand.is_cyclic())
 
     def test_shift(self):
         node0 = od.node(0, "in", {}, {3: 1})
@@ -302,8 +299,14 @@ class InitTest(unittest.TestCase):
             self.assertEqual(g.max_id(), M)
 
     def test_dag_bool_circuit(self):
-        g = od.open_digraph.random(5, 2, 1, 1, form="DAG")
-        bc = od.bool_circ(g)
+        for i in range(25):
+            g = od.open_digraph.random(i, 2, 1, 1, form="free")
+            if (g.is_cyclic()):
+                self.assertRaises(AssertionError, od.bool_circ, g)
+            else :
+                self.assertIsInstance(od.bool_circ(g), od.bool_circ)
+            self.assertTrue(g.is_well_formed())
+    
 
 
 if __name__ == '__main__':  # the following code is called only when

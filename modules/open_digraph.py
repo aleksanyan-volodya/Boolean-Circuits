@@ -1181,10 +1181,10 @@ class bool_circ(open_digraph):
     XOR = '^'
 
     def __init__(self, g: open_digraph):
+        assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
+        # "A boolean circuit should not be cyclic"
         inputs, outputs, nodes = g.get_info()
-        super().__init__(inputs, outputs, nodes)
-        if not self.is_well_formed():
-            print("The graph does not match the conditions to be a bool_circ !")
+        super().__init__(inputs, outputs, list(nodes.values()))
 
     def is_well_formed(self):
         for node in self.get_nodes():
