@@ -306,7 +306,7 @@ class open_digraph:  # for open directed graph
         t = " "*4
         input_str = f"Inputs: {i}"
         output_str = f"Outputs: {o}"
-        nodes_str = f"\n{2*t}".join([str(node) for node in n.values()])
+        nodes_str = f"\n{t}".join([str(node) for node in n.values()])
         return f"{input_str}\n{output_str}\nNodes:\n{t}{nodes_str}"
 
     def __repr__(self) -> str:
