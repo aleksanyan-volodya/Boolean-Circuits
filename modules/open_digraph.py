@@ -2,14 +2,15 @@
 
 from typing import List, Dict, Generator
 import random
-try :
+try:
     from matrix import random_matrix, random_inputs_outputs
-except :
+except:
     from .matrix import random_matrix, random_inputs_outputs
-    
+
 import logging as log
 import warnings
 warnings.filterwarnings("always", module=__name__)
+log.basicConfig(level=log.DEBUG)
 
 SUP = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶",
@@ -74,7 +75,8 @@ class node:
         )
 
     def __del__(self):
-        log.debug(f"deletation of {repr(self)}")
+        # useless lol
+        # log.debug(f"deletation of {repr(self)}")
         del self.__id
         del self.__label
         del self.__children
@@ -697,42 +699,69 @@ class open_digraph:  # for open directed graph
         """
         Returns True if the Graph respects the all the criterias
         """
-        # TODO message de debug
+        # TODO make if cleaner
         # Test case 1 : inputs
-        for id_ in self.get_input_ids():
-            if not (id_ in self):
-                return False
 
-            node_ = self.get_node_by_id(id_)
-            if node_.get_parents() != {} or len(node_.get_children()) != 1:
+        # input  and  output  node  must  be  in  the  graph
+        for inp in self.get_input_ids():
+            if inp not in self:
+                log.debug(f"input id:{inp} not in the graph")
                 return False
-
-            for unique in node_.get_children().values():
-                if unique != 1:
-                    return False
-
-        # Test case 2 : outputs
-        for id_ in self.get_output_ids():
-            if not (id_ in self.get_nodes()):
+        for out in self.get_output_ids():
+            if out not in self:
+                log.debug(f"output id:{inp} not in the graph")
                 return False
-            node_ = self.get_node_by_id(id_)
-            if node_.get_children() != {} or len(node_.get_parents()) != 1:
+            
+        # input node single child and no parent
+        for inp in self.get_input_ids():
+            node_imp = self[inp]
+            rep = repr(node_imp)
+            if len(node_imp.get_parents()) != 0:
+                print(node_imp.get_parents())
+                log.debug(f"input {rep} should not have a parent")
                 return False
-            for unique in node_.get_parents.values():
-                if unique != 1:
-                    return False
-
-        for key, node in self.get_nodes().items():
-            if key != node.get_id():
+            if len(node_imp.get_children()) != 1:
+                log.debug(f"input {rep} should have only one child")
                 return False
-            for chi_id, chi_mul in node.get_children().items():
-                chi_node = self.get_nodes()[chi_id]
-                if chi_node.get_parents()[key] != chi_mul:
+            if sum(node_imp.get_children().values()) != 1:
+                log.debug(f"input {rep} child'mul must be 1")
+                return False
+        
+        # output node single parent and no children
+        for out in self.get_output_ids():
+            node_out = self[out]
+            rep = repr(node_out)
+            if len(node_out.get_children()) != 0:
+                log.debug(f"output {rep} should not have a children")
+                return False
+            if len(node_out.get_parents()) != 1:
+                log.debug(f"output {rep} should have only one parent")
+                return False
+            if sum(node_out.get_parents().values()) != 1:
+                log.debug(f"output {rep} parent'mul must be 1")
+                return False
+        
+        # each key in nodes corresponds to a node which has the key as id
+        for k, n in self.get_id_node_map().items():
+            if k != n.get_id() :
+                log.debug(f"{k}does not correspond to {repr(n)}")
+                return False
+            
+        # same multiplicity each side of an edge
+        for n in self.get_nodes():
+            num = n.get_id()
+            for c, mul in n.get_children().items():
+                p =  self[c].get_parents() 
+                if (num not in p or p[num] != mul):
+                    log.debug(f"Two nodes are linked but multiplicity does not correlate "
+                              f"{repr(n)} parent of {repr(self[c])}")
                     return False
-            for par_id, par_mul in node.get_parents().items():
-                par_node = self.get_nodes()[par_id]
-                if par_node.get_children()[key] != par_mul:
-                    return False
+            for p, mul in n.get_parents().items():
+                c =  self[p].get_children() 
+                if (num not in c or c[num] != mul):
+                    log.debug(f"Two nodes are linked but multiplicity does not correlate "
+                              f"{repr(n)} child of {repr(self[p])}")
+                    return False 
         return True
 
     # Creating graph with ...
@@ -768,10 +797,10 @@ class open_digraph:  # for open directed graph
         elif form == "loop-free":
             matrix = rand_matrix(null_diag=True)
             # random_matrix(n, bound, number_generator=numgen, null_diag=True)
-        elif form == "DAG":
+        elif form == "dag":
             matrix = rand_matrix(dag=True)
             # random_matrix(n, bound, number_generator=numgen, dag=True)
-        elif "loop-free" in form and "DAG" in form:
+        elif "loop-free" in form and "dag" in form:
             matrix = rand_matrix(null_diag=True, dag=True)
             # random_matrix(n, bound, number_generator=numgen, null_diag=True, dag=True)
         elif form == "oriented":
@@ -789,13 +818,15 @@ class open_digraph:  # for open directed graph
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
+        # TODO
+        
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, bound, inputs,
-                              outputs, number_generator=numgen)
+        # random_inputs_outputs(matrix, bound, inputs,
+                            #   outputs, number_generator=numgen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
-        g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
-                             outputs_ids=range(n+inputs, n+inputs+outputs))
+        # g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
+                            #  outputs_ids=range(n+inputs, n+inputs+outputs))
         return g
 
     # NOT USED, but I let it here in comment
@@ -822,7 +853,7 @@ class open_digraph:  # for open directed graph
     #                 g += g[src_id:tgt_id]
     #     return g
 
-    def assign_unique_integers(self):
+    def assign_unique_integers(self) -> Dict[int, int]:
         """
         Assigns unique integers to each node id in the graph,
         Ignores inputs and outputs
@@ -987,10 +1018,7 @@ class open_digraph:  # for open directed graph
         @verbose adds both the label and the id
         @url if false try openning a temp svg
         """
-        import tempfile
-        import subprocess
-        import webbrowser
-        import urllib.parse
+        import tempfile, subprocess, webbrowser, urllib.parse
         # saving as .dot
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
@@ -1022,28 +1050,28 @@ class open_digraph:  # for open directed graph
             g.add_node(label=f"n{i}")
         for i in range(n):
             for j in range(n):
-                for vertex in range(matrix[i][j]):
-                    g.add_edge(i, j)
+                g += i, range(j)
         return g
 
     def is_cyclic(self):
         """tests if the graph is cyclic"""
         # a graph with no nodes is considered acyclic
-        if self.get_nodes() is None:
+        if len(self.get_nodes()) == 0:
             return False
+        g = self.copy()
         while True:
             sink_found = False
-            for node_id in self.get_nodes():
-                if self.get_node(node_id).get_children() is None:
+            for node in g.get_nodes():
+                if len(node.get_children()) == 0:
                     # Remove the sink node and break
-                    self.remove_node(node_id)
+                    g.remove_node_by_id(node)
                     sink_found = True
                     break
             # If no sink node is found, the graph is cyclic
             if not sink_found:
                 return True
             # If all nodes are removed, the graph is acyclic
-            if self.get_nodes() is None:
+            if len(g.get_nodes()) == 0:
                 return False
 
     def min_id(self):
@@ -1054,7 +1082,8 @@ class open_digraph:  # for open directed graph
 
     def shift_indices(self, n):
         for node in self.get_nodes():
-            node.set_id(node.get_id()+n)
+            num = node.get_id()
+            node.set_id(num+n)
 
 
 class bool_circ(open_digraph):
@@ -1067,11 +1096,9 @@ class bool_circ(open_digraph):
     XOR = '^'
 
     def __init__(self, g: open_digraph):
-        inputs = g.get_input_ids()
-        outputs = g.get_output_ids()
-        nodes = g.get_nodes()
+        inputs, outputs, nodes = g.get_info()
         super().__init__(inputs, outputs, nodes)
-        if not (self.is_well_formed()):
+        if not self.is_well_formed():
             print("The graph does not match the conditions to be a bool_circ !")
 
     def is_well_formed(self):
@@ -1079,9 +1106,6 @@ class bool_circ(open_digraph):
             if node.is_copy() and node.indegree != 1:
                 return False
         return not (self.is_cyclic())
-
-
-
 
 
 if __name__ == '__main__':

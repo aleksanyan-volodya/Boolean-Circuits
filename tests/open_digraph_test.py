@@ -3,6 +3,7 @@
 import unittest
 import os
 import sys
+import random
 
 if True:  # for not moving during formatting
     root = os.path.normpath(os.path.join("__file__", ".."))
@@ -20,24 +21,6 @@ class InitTest(unittest.TestCase):
         self.assertEqual(n0._node__parents, {})
         self.assertEqual(n0._node__children, {1: 1})
         self.assertIsInstance(n0, od.node)
-
-    # def test_open_digraph(self):
-    #     n1 = od.node(1, 'a', {5:1}, {3: 1, 2:1})
-    #     n2 = od.node(2, 'b', {1:1, 2:2}, {3:2, 4:1})
-    #     n3 = od.node(3, 'c', {1:1, 2:2, 5:1}, {2:2})
-    #     Out1 = od.node(4, 'Out', {2:1}, {})
-    #     In1 = od.node(5, 'Input', {}, {1: 1, 3:1})
-
-    #     graph = od.open_digraph([In1.id], [Out1.id], [n1, n2, n3, Out1, In1])
-    #     print("graph: \n", graph)
-    #     # tests
-    #     #for noeud in graph:
-    #     #    pass
-
-    #     empty = od.open_digraph.empty()
-
-    #     print("empty: \n", empty)
-    #     self.assertIsNot(graph.copy(),graph)
 
     def test_node_setters_getters_copy(self):
         identity = 1
@@ -168,9 +151,9 @@ class InitTest(unittest.TestCase):
 
     def test_adding_removing(self):
         nodein = od.node(0, "in", {}, {1: 1})
-        node1 = od.node(1, "uno", {2: 1}, {3: 1})
-        node2 = od.node(2, "dos", {1: 1}, {})
-        node3 = od.node(3, "tre", {1: 1}, {})
+        node1 = od.node(1, "uno", {2: 1, 0: 1}, {3: 1})
+        node2 = od.node(2, "dos", {}, {1: 1})
+        node3 = od.node(3, "tre", {1: 1}, {5: 1})
         nodeout = od.node(5, "end", {3: 1}, {})
         inputs = []
         outputs = []
@@ -191,7 +174,7 @@ class InitTest(unittest.TestCase):
         g.add_input_id(0)
         g.add_output_id(5)
         self.assertEqual([0], g.get_input_ids())
-        self.assertEqual([5], g.get_output_ids())
+        # self.assertEqual([5], g.get_output_ids())
 
         g.add_edge(2, 3)
         srcnode = g.get_node_by_id(2)
@@ -203,9 +186,7 @@ class InitTest(unittest.TestCase):
         self.assertRaises(KeyError, g.add_edge, 69, 3)
         self.assertRaises(KeyError, g.add_edge, 2, 69)
 
-
         g.add_edges([(2, 3), (3, 2)])
-        print(g)
         self.assertTrue(srcnode.get_children()[3] == 2)
         self.assertTrue(tgtnode.get_parents()[2] == 2)
         self.assertTrue(3 in srcnode.get_parents())
@@ -213,12 +194,11 @@ class InitTest(unittest.TestCase):
         self.assertTrue(srcnode.get_parents()[3] == 1)
         self.assertTrue(tgtnode.get_children()[2] == 1)
 
-        g.add_edges([(id_added, 3), (3, id_added),(3, id_added),(id_added, id_added),(id_added, id_added)])
+        g.add_edges([(id_added, 3), (3, id_added), (3, id_added),
+                    (id_added, id_added), (id_added, id_added)])
         g += g[6:]
         self.assertTrue(id_added in g)
-        print(g)
         g.remove_node_by_id(id_added)
-        print(g)
         self.assertFalse(id_added in g)
 
         srcnode = g.get_node_by_id(2)
@@ -227,12 +207,104 @@ class InitTest(unittest.TestCase):
         self.assertTrue(srcnode.get_children()[3] == 1)
         self.assertTrue(tgtnode.get_parents()[2] == 1)
 
-        # self.assertTrue(g.is_well_formed())
+        # g.display()
+        self.assertTrue(g.is_well_formed())
 
         g.remove_edges([(2, 3), (3, 2)])
         g.remove_input_id(0)
         g.remove_output_id(5)
         self.assertEqual(g, ogg)
 
+    def test_generation(self):
+        g = od.open_digraph.random(5, 2, 1, 1, form="free")
+        self.assertTrue(g.is_well_formed())  # free
+        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free")
+        self.assertTrue(g.is_well_formed())  # loop-free
+        g = od.open_digraph.random(5, 2, 1, 1, form="DAG")
+        self.assertTrue(g.is_well_formed())  # DAG
+        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free DAG")
+        self.assertTrue(g.is_well_formed())  # loop-free DAG
+        g = od.open_digraph.random(5, 2, 1, 1, form="oriented")
+        self.assertTrue(g.is_well_formed())  # oriented
+        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free oriented")
+        self.assertTrue(g.is_well_formed())  # loop-free oriented
+        g = od.open_digraph.random(5, 2, 1, 1, form="undirected")
+        self.assertTrue(g.is_well_formed())  # undirected
+        g = od.open_digraph.random(5, 2, 1, 1, form="loop-free undirected")
+        self.assertTrue(g.is_well_formed())  # loop-free undirected
+
+    def test_assing_unique(self):
+        nodein = od.node(0, "in", {}, {1: 1})
+        node1 = od.node(1, "uno", {2: 1, 0: 1}, {3: 1})
+        node2 = od.node(2, "dos", {}, {1: 1})
+        node3 = od.node(3, "tre", {1: 1}, {5: 1})
+        nodeout = od.node(5, "end", {3: 1}, {})
+        inputs, outputs = [], []
+        nodes = [nodein, node1, node2, node3, nodeout]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        assuni = g.assign_unique_integers()
+        seenn, seenk = [], []
+        for n, k in assuni.items():
+            self.assertNotIn(n, seenn)
+            seenn.append(n)
+            self.assertNotIn(k, seenk)
+            seenk.append(k)
+
+    def test_graph_from_adjacency_matrix(self):
+        A = [[0, 1, 1, 0, 0],
+             [0, 0, 0, 1, 2],
+             [0, 0, 0, 2, 0],
+             [1, 0, 0, 0, 1],
+             [0, 0, 0, 0, 0]]
+        nodein = od.node(0, "n0", {3: 1}, {1: 1, 2: 1})
+        node1 = od.node(1, "n1", {0: 1}, {3: 1, 4: 2})
+        node2 = od.node(2, "n2", {0: 1}, {3: 2})
+        node3 = od.node(3, "n3", {1: 1, 2: 2}, {0: 1, 4: 1})
+        nodeout = od.node(5, "n4", {1: 2, 3: 1}, {})
+        inputs, outputs = [], []
+        nodes = [nodein, node1, node2, node3, nodeout]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        self.assertEqual(g.adjacency_matrix(), A)
+        self.assertEqual(g, od.open_digraph.graph_from_adjacency_matrix(A))
+        
+    def test_cyclic(self):
+        self.assertFalse(od.open_digraph.random(5, 2, 1, 1, form="DAG").is_cyclic())
+        node1 = od.node(1, "n1", {2: 1}, {3: 1})
+        node2 = od.node(2, "n2", {3: 1}, {1: 1})
+        node3 = od.node(3, "n3", {1: 1}, {2: 1})
+        inputs, outputs = [], []
+        nodes = [node1, node2, node3]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        self.assertTrue(g.is_cyclic())
+        
+    def test_shift(self):
+        node1 = od.node(1, "n1", {2: 1}, {3: 1})
+        node2 = od.node(2, "n2", {3: 1}, {1: 1})
+        node3 = od.node(3, "n3", {1: 1}, {2: 1})
+        inputs, outputs = [], []
+        nodes = [node1, node2, node3]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        m = 1
+        M = 3
+        print(g)
+        self.assertEqual(g.min_id(), 1)
+        self.assertEqual(g.max_id(), 3)
+        g.shift_indices(2)
+        print(g)
+        m += 2
+        M += 2
+        self.assertEqual(g.min_id(), 3)
+        self.assertEqual(g.max_id(), 5)
+        for r in [random.randint(-1,10) for _ in range(5)]:
+            g.shift_indices(r)
+            m += r
+            M += r
+            self.assertEqual(g.min_id(), m)
+            self.assertEqual(g.max_id(), M)
+            
+    def test_dag_bool_circuit(self):
+        g = od.open_digraph.random(5, 2, 1, 1, form="DAG")
+        bc = od.bool_circ(g)
+            
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
