@@ -18,10 +18,8 @@ try:
 except:
     from .matrix import random_inputs_outputs, random_matrix
 
-
-
 warnings.filterwarnings("always", module=__name__)
-log.basicConfig(level=log.DEBUG)
+log.basicConfig(format='%(levelname)s:%(message)s', level=log.DEBUG)
 
 SUP = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶",
