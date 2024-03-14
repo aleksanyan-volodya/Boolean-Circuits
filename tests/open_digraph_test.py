@@ -14,8 +14,6 @@ if True:  # for not moving during formatting
 class InitTest(unittest.TestCase):
     def test_init_node(self):
         n0 = od.node(0, 'i', {}, {1: 1})
-        # n0_attrs = vars(n0)
-        # print(n0_attrs)
         self.assertEqual(n0._node__id, 0)
         self.assertEqual(n0._node__label, 'i')
         self.assertEqual(n0._node__parents, {})
@@ -206,10 +204,7 @@ class InitTest(unittest.TestCase):
         g.remove_edge(2, 3)
         self.assertTrue(srcnode.get_children()[3] == 1)
         self.assertTrue(tgtnode.get_parents()[2] == 1)
-
-        # g.display()
         self.assertTrue(g.is_well_formed())
-
         g.remove_edges([(2, 3), (3, 2)])
         g.remove_input_id(0)
         g.remove_output_id(5)

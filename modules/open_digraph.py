@@ -1,22 +1,24 @@
 #!../.venv/bin/python3
 
-from typing import List, Dict, Generator, Callable
-import random
-try:
-    from matrix import random_matrix, random_inputs_outputs
-except:
-    from .matrix import random_matrix, random_inputs_outputs
-
 import logging as log
-import warnings
-import tempfile
-import subprocess
-import webbrowser
-import urllib.parse
-from collections.abc import Iterable
+import random
 # from random import randint, sample, choices
 # regex
 import re
+import subprocess
+import tempfile
+import urllib.parse
+import warnings
+import webbrowser
+from collections.abc import Iterable
+from typing import Callable, Dict, Generator, List
+
+try:
+    from matrix import random_inputs_outputs, random_matrix
+except:
+    from .matrix import random_inputs_outputs, random_matrix
+
+
 
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(level=log.DEBUG)
@@ -878,7 +880,6 @@ class open_digraph:  # for open directed graph
     #                        max_weight: int = 3):
     #     """not required, this function has been written before adjency matrix part"""
 
-
     #     nodes = {i: node(i, f"{i}", {}, {}) for i in range(0, n)}
     #     g = open_digraph.empty().set_nodes(nodes)
     #     nids = g.get_node_ids()
@@ -1126,9 +1127,9 @@ class open_digraph:  # for open directed graph
     def max_id(self):
         return max(self.get_node_ids())
 
-    def shift_indices(self, n : int):
+    def shift_indices(self, n: int):
         # old_id -> new_id
-        old_new = {old : old + n for old in self.get_node_ids()}
+        old_new = {old: old + n for old in self.get_node_ids()}
         new_map = dict()
         for node in self.get_nodes():
             old = node.get_id()
@@ -1140,13 +1141,13 @@ class open_digraph:  # for open directed graph
             for kc, mul in old_child.items():
                 new_child[old_new[kc]] = mul
             node.set_children(new_child)
-            
+
             old_parent = node.get_parents()
             new_parent = {}
             for kc, mul in old_parent.items():
                 new_parent[old_new[kc]] = mul
             node.set_parents(new_parent)
-            
+
         inputs, outputs, _ = self.get_info()
         new_inputs = [None]*len(inputs)
         for i, inp in enumerate(inputs):
@@ -1157,6 +1158,7 @@ class open_digraph:  # for open directed graph
             new_outputs[i] = old_new[out]
         self.set_outputs(new_outputs)
         self.set_nodes(new_map)
+
 
 class bool_circ(open_digraph):
     AND = '&'
