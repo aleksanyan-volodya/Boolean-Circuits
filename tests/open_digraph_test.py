@@ -257,15 +257,20 @@ class InitTest(unittest.TestCase):
              [1, 0, 0, 0, 1],
              [0, 0, 0, 0, 0]]
         nodein = od.node(0, "n0", {3: 1}, {1: 1, 2: 1})
-        node1 = od.node(1, "n1", {0: 1}, {3: 1, 4: 2})
+        node1 = od.node(1, "n1", {0: 1}, {3: 1, 5: 2})
         node2 = od.node(2, "n2", {0: 1}, {3: 2})
-        node3 = od.node(3, "n3", {1: 1, 2: 2}, {0: 1, 4: 1})
+        node3 = od.node(3, "n3", {1: 1, 2: 2}, {0: 1, 5: 1})
         nodeout = od.node(5, "n4", {1: 2, 3: 1}, {})
         inputs, outputs = [], []
         nodes = [nodein, node1, node2, node3, nodeout]
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
-        self.assertEqual(g.adjacency_matrix(), A)
-        self.assertEqual(g, od.open_digraph.graph_from_adjacency_matrix(A))
+        M = g.adjacency_matrix()
+        self.assertEqual(M, A)
+        adj = od.open_digraph.graph_from_adjacency_matrix(A)
+        g.display()
+        adj.display()
+        self.assertEqual(g, adj)
+        self.assertTrue(adj.is_well_formed())
         
     def test_cyclic(self):
         self.assertFalse(od.open_digraph.random(5, 2, 1, 1, form="DAG").is_cyclic())

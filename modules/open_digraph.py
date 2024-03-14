@@ -853,12 +853,12 @@ class open_digraph:  # for open directed graph
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        # random_inputs_outputs(matrix, bound, inputs,
-                            #   outputs, number_generator=numgen)
+        random_inputs_outputs(matrix, bound, inputs,
+                            outputs, number_generator=numgen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
-        # g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
-                            #  outputs_ids=range(n+inputs, n+inputs+outputs))
+        g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
+                              outputs_ids=range(n+inputs, n+inputs+outputs))
         return g
 
     # NOT USED, but I let it here in comment
@@ -893,7 +893,8 @@ class open_digraph:  # for open directed graph
         Returns:
         Dict[int, int]: {node id : unique integer i, 0<=i<n}.
         """
-        return {node_id: i for i, node_id in enumerate(list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids())))}
+        nodes = list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids()))
+        return {node_id: i for i, node_id in enumerate(nodes)}
 
     def adjacency_matrix(self) -> List[List[int]] :
         """
@@ -1086,7 +1087,8 @@ class open_digraph:  # for open directed graph
             g.add_node(label=f"n{i}")
         for i in range(n):
             for j in range(n):
-                g += i, range(j)
+                for _ in range(matrix[i][j]):
+                    g.add_edge(i,j)
         return g
 
     def is_cyclic(self):
