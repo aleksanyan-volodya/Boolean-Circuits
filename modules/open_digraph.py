@@ -882,8 +882,6 @@ class open_digraph:  # for open directed graph
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, b, inputs,
-                              outputs, number_generator=gen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
         g.add_inputs_outputs(inputs=inputs,
@@ -1208,6 +1206,52 @@ class open_digraph:  # for open directed graph
         """
         return g1.copy().iparallel(g2)
 
+    def icompose(self,f1):
+        """
+        TODO Docu
+        TODO Tests
+        """
+        # TODO Empty case
+        f = f1.copy()
+
+        # TODO Empty
+        # if g == open_digraph.empty():
+        #    return self
+        
+        M1: int = self.max_id()
+        M2: int = f.max_id()
+
+        if M1 > M2:
+            Max: int = M1
+            Min: int = f.min_id()
+        else:
+            Max: int = M2
+            Min: int = self.min_id()
+        
+        # Shift all ids of self so there is no conflict 
+        self.shift_indices(Max-Min+1)
+
+        inputs = self.get_input_ids().copy()
+        outputs = f.get_output_ids().copy()
+        assert len(inputs) == len(outputs), "The graph must have the same amount of inputs as the other's outputs"
+
+        self.get_id_node_map().update(f.get_id_node_map())
+
+        # parent to child directly
+        for inp, outp in zip(inputs, outputs):
+            parents = list(self.get_node_by_id(outp).get_parents().keys())
+            # children = list(self.get_node_by_id(inp).get_children().keys())
+
+            # self.remove_node_by_id(inp)
+            self.remove_input_id(inp)
+            self.remove_node_by_id(outp)
+            # self.add_edge(parents[0], children[0])
+            self.add_edge(parents[0], inp)
+
+        self.set_inputs(f.get_input_ids())
+
+        return self
+
 
 class bool_circ(open_digraph):
     AND = '&'
@@ -1232,11 +1276,19 @@ class bool_circ(open_digraph):
 
 
 if __name__ == '__main__':
-    g = open_digraph.random(5, 9, inputs=5, outputs=3,  number_generator=(
+    g = open_digraph.random(2, 9, inputs=2, outputs=1,  number_generator=(
         lambda: random.betavariate(1, 5)))
-    print(g)
-    m = g.adjacency_matrix()
-    print(m)
-    g1 = open_digraph.graph_from_adjacency_matrix(m)
-    print(g1)
-    print(g1 == g)
+
+    g1 = open_digraph.random(3, 9, inputs=1, outputs=2,  number_generator=(
+        lambda: random.betavariate(1, 5)))
+    g.display(url=True)
+    g1.display(url=True)
+
+    # m = g.adjacency_matrix()
+    # print(m)
+    # g1 = open_digraph.graph_from_adjacency_matrix(m)
+
+    # print(g1 == g)
+    g.icompose(g1)
+
+    g.display(url=True)
