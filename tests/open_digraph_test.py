@@ -267,8 +267,7 @@ class InitTest(unittest.TestCase):
         self.assertTrue(adj.is_well_formed())
 
     def test_cyclic(self):
-        self.assertFalse(od.open_digraph.random(
-            5, 2, 1, 1, form="DAG").is_cyclic())
+        
         node1 = od.node(1, "n1", {2: 1}, {3: 1})
         node2 = od.node(2, "n2", {3: 1}, {1: 1})
         node3 = od.node(3, "n3", {1: 1}, {2: 1})
@@ -276,6 +275,12 @@ class InitTest(unittest.TestCase):
         nodes = [node1, node2, node3]
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         self.assertTrue(g.is_cyclic())
+        for i in range(60):
+            grand = od.open_digraph.random(i, bound=1, inputs=random.randint(0,int(i/2)), outputs=random.randint(0,int(i/2)), form="DAG loop-free")
+            self.assertFalse(grand.is_cyclic())
+        grand = od.open_digraph.random(50, bound=1, inputs=1, outputs=1, form="DAG loop-free")
+        grand.display(url=False)
+        self.assertFalse(grand.is_cyclic())
 
     def test_shift(self):
         node0 = od.node(0, "in", {}, {3: 1})

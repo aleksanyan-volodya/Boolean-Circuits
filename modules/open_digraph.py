@@ -660,6 +660,8 @@ class open_digraph:  # for open directed graph
 
         @raise KeyError if not found
         """
+        if isinstance(node_id, node):
+            node_id = node_id.get_id()
         N = self[node_id]
 
         # each child appear his mutiplicity times
@@ -793,14 +795,14 @@ class open_digraph:  # for open directed graph
             child_id = random.sample(nodes, 1)[0]
             inp_id = self.add_node(children={child_id:1})
             self.add_input_id(inp_id)
-            self.get_node_by_id(inp_id).set_label(f"i{inp_id}")
+            self.get_node_by_id(inp_id).set_label(f"i{inp_id}ʰ")
 
         # Adding outputs ids
         for outp in range(outputs):
             parent_id = random.sample(nodes, 1)[0]
             outp_id = self.add_node(parents={parent_id:1})
             self.add_output_id(outp_id)
-            self.get_node_by_id(outp_id).set_label(f"i{outp_id}")
+            self.get_node_by_id(outp_id).set_label(f"o{outp_id}")
 
         return
 
@@ -1133,11 +1135,8 @@ class open_digraph:  # for open directed graph
             if len(g.get_nodes()) == 0:
                 return False
 
-    def min_id(self):
-        return min(self.get_node_ids())
-
-    def max_id(self):
-        return max(self.get_node_ids())
+    def min_id(self): return min(self.get_node_ids())
+    def max_id(self): return max(self.get_node_ids())
 
     def shift_indices(self, n: int):
         # old_id -> new_id
