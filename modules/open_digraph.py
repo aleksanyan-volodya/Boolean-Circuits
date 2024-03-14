@@ -9,6 +9,15 @@ except:
 
 import logging as log
 import warnings
+import tempfile
+import subprocess
+import webbrowser
+import urllib.parse
+from collections.abc import Iterable
+# from random import randint, sample, choices
+# regex
+import re
+
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(level=log.DEBUG)
 
@@ -400,7 +409,6 @@ class open_digraph:  # for open directed graph
         # shorter arg name
         fsrc = fsrc_modifier
         ftgt = fdst_modifier
-        from collections.abc import Iterable
         if (not isinstance(other, tuple)) or len(other) != 2:
             raise TypeError(
                 "Can not deduce what to do, use only 2 arguments please")
@@ -711,7 +719,7 @@ class open_digraph:  # for open directed graph
             if out not in self:
                 log.debug(f"output id:{inp} not in the graph")
                 return False
-            
+
         # input node single child and no parent
         for inp in self.get_input_ids():
             node_imp = self[inp]
@@ -726,7 +734,7 @@ class open_digraph:  # for open directed graph
             if sum(node_imp.get_children().values()) != 1:
                 log.debug(f"input {rep} child'mul must be 1")
                 return False
-        
+
         # output node single parent and no children
         for out in self.get_output_ids():
             node_out = self[out]
@@ -740,28 +748,28 @@ class open_digraph:  # for open directed graph
             if sum(node_out.get_parents().values()) != 1:
                 log.debug(f"output {rep} parent'mul must be 1")
                 return False
-        
+
         # each key in nodes corresponds to a node which has the key as id
         for k, n in self.get_id_node_map().items():
-            if k != n.get_id() :
+            if k != n.get_id():
                 log.debug(f"{k}does not correspond to {repr(n)}")
                 return False
-            
+
         # same multiplicity each side of an edge
         for n in self.get_nodes():
             num = n.get_id()
             for c, mul in n.get_children().items():
-                p =  self[c].get_parents() 
+                p = self[c].get_parents()
                 if (num not in p or p[num] != mul):
                     log.debug(f"Two nodes are linked but multiplicity does not correlate "
                               f"{repr(n)} parent of {repr(self[c])}")
                     return False
             for p, mul in n.get_parents().items():
-                c =  self[p].get_children() 
+                c = self[p].get_children()
                 if (num not in c or c[num] != mul):
                     log.debug(f"Two nodes are linked but multiplicity does not correlate "
                               f"{repr(n)} child of {repr(self[p])}")
-                    return False 
+                    return False
         return True
 
     # Creating graph with ...
@@ -779,8 +787,8 @@ class open_digraph:  # for open directed graph
         return
 
     @classmethod
-    def random(cls, n : int, bound : int, inputs : int = 0, outputs : int = 0, 
-            form : str = "free", number_generator: Callable[[], float] = random.random) -> object:
+    def random(cls, n: int, bound: int, inputs: int = 0, outputs: int = 0,
+               form: str = "free", number_generator: Callable[[], float] = random.random) -> object:
         """
         Generates a random graph based on specified parameters.
 
@@ -823,42 +831,43 @@ class open_digraph:  # for open directed graph
 
         form = form.strip().lower()
         # shorter the name
-        numgen = number_generator
+        gen = number_generator
+        b = bound
         rand_matrix = lambda **k: random_matrix(n,
-                                                bound, number_generator=numgen, **k)
+                                                b, number_generator=gen, **k)
         if form == "free":
-            matrix = random_matrix(n, bound, number_generator=numgen)
+            matrix = random_matrix(n, b, number_generator=gen)
         elif form == "loop-free":
             matrix = rand_matrix(null_diag=True)
-            # random_matrix(n, bound, number_generator=numgen, null_diag=True)
+            # random_matrix(n, b, number_generator=gen, null_diag=True)
         elif form == "dag":
             matrix = rand_matrix(dag=True)
-            # random_matrix(n, bound, number_generator=numgen, dag=True)
+            # random_matrix(n, b, number_generator=gen, dag=True)
         elif "loop-free" in form and "dag" in form:
             matrix = rand_matrix(null_diag=True, dag=True)
-            # random_matrix(n, bound, number_generator=numgen, null_diag=True, dag=True)
+            # random_matrix(n, b, number_generator=gen, null_diag=True, dag=True)
         elif form == "oriented":
             matrix = rand_matrix(oriented=True)
-            # random_matrix(n, bound, number_generator=numgen, oriented=True)
+            # random_matrix(n, b, number_generator=gen, oriented=True)
         elif "loop-free" in form and "oriented" in form:
             matrix = rand_matrix(null_diag=True, oriented=True)
-            # random_matrix(n, bound, number_generator=numgen, null_diag=True, oriented=True)
+            # random_matrix(n, b, number_generator=gen, null_diag=True, oriented=True)
         elif form == "undirected":
             matrix = rand_matrix(undirected=True)
-            # random_matrix(n, bound, number_generator=numgen, undirected=True)
+            # random_matrix(n, b, number_generator=gen, undirected=True)
         elif "loop-free" in form and "undirected" in form:
             matrix = rand_matrix(null_diag=True, undirected=True)
-            # random_matrix(n, bound, number_generator=numgen,null_diag=True, undirected=True)
+            # random_matrix(n, b, number_generator=gen,null_diag=True, undirected=True)
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
         # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, bound, inputs,
-                            outputs, number_generator=numgen)
+        random_inputs_outputs(matrix, b, inputs,
+                              outputs, number_generator=gen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
         g.add_inputs_outputs(inputs_ids=range(n, n+inputs),
-                              outputs_ids=range(n+inputs, n+inputs+outputs))
+                             outputs_ids=range(n+inputs, n+inputs+outputs))
         return g
 
     # NOT USED, but I let it here in comment
@@ -868,7 +877,7 @@ class open_digraph:  # for open directed graph
     #                        max_connected: int = 3,
     #                        max_weight: int = 3):
     #     """not required, this function has been written before adjency matrix part"""
-    #     from random import randint, sample, choices
+
 
     #     nodes = {i: node(i, f"{i}", {}, {}) for i in range(0, n)}
     #     g = open_digraph.empty().set_nodes(nodes)
@@ -893,10 +902,11 @@ class open_digraph:  # for open directed graph
         Returns:
         Dict[int, int]: {node id : unique integer i, 0<=i<n}.
         """
-        nodes = list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids()))
+        nodes = list(set(self.get_node_ids()) -
+                     set(self.get_input_ids())-set(self.get_output_ids()))
         return {node_id: i for i, node_id in enumerate(nodes)}
 
-    def adjacency_matrix(self) -> List[List[int]] :
+    def adjacency_matrix(self) -> List[List[int]]:
         """
         Generates an adjacency matrix of the graph, 
         Ignores inputs and outputs
@@ -906,19 +916,20 @@ class open_digraph:  # for open directed graph
 
         """
         # Get nodes ids whitout inputs and outputs, assigned to unique integer
-        node_index_map : Dict[int, int] = self.assign_unique_integers()
+        node_index_map: Dict[int, int] = self.assign_unique_integers()
 
         # Initialize the adjacency matrix with zeros
-        n : int = len(node_index_map)
-        matrix : List[List[int]] = [[0] * n for _ in range(n)]
+        n: int = len(node_index_map)
+        matrix: List[List[int]] = [[0] * n for _ in range(n)]
 
         # Iterate over each node and its children
         for node_id, node_index in node_index_map.items():
-            children : Dict[int, int] = self.get_node_by_id(node_id).get_children()
+            children: Dict[int, int] = self.get_node_by_id(
+                node_id).get_children()
 
             for child_id in children:
                 if child_id in node_index_map:  # Ignore connections to input and output nodes
-                    child_index : int = node_index_map[child_id]
+                    child_index: int = node_index_map[child_id]
                     matrix[node_index][child_index] = children[child_id]
 
         return matrix
@@ -971,8 +982,6 @@ class open_digraph:  # for open directed graph
         which reads a .dot file and creates an open_digraph from it
         """
         assert (dotfilename.endswith('.dot'))
-        # regex
-        import re
         # not eof
         def is_empty_line(l): return l.strip() == "" and l.endswith("\n")
         def is_comment(l): return l.strip().startswith('//')
@@ -1055,7 +1064,6 @@ class open_digraph:  # for open directed graph
         @verbose adds both the label and the id
         @url if false try openning a temp svg
         """
-        import tempfile, subprocess, webbrowser, urllib.parse
         # saving as .dot
         with tempfile.NamedTemporaryFile(suffix=".dot", delete=False) as dot_file:
             dot_filename = dot_file.name
@@ -1088,7 +1096,7 @@ class open_digraph:  # for open directed graph
         for i in range(n):
             for j in range(n):
                 for _ in range(matrix[i][j]):
-                    g.add_edge(i,j)
+                    g.add_edge(i, j)
         return g
 
     def is_cyclic(self):
