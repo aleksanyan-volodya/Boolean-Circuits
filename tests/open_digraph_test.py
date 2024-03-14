@@ -14,8 +14,6 @@ if True:  # for not moving during formatting
 class InitTest(unittest.TestCase):
     def test_init_node(self):
         n0 = od.node(0, 'i', {}, {1: 1})
-        # n0_attrs = vars(n0)
-        # print(n0_attrs)
         self.assertEqual(n0._node__id, 0)
         self.assertEqual(n0._node__label, 'i')
         self.assertEqual(n0._node__parents, {})
@@ -206,10 +204,7 @@ class InitTest(unittest.TestCase):
         g.remove_edge(2, 3)
         self.assertTrue(srcnode.get_children()[3] == 1)
         self.assertTrue(tgtnode.get_parents()[2] == 1)
-
-        # g.display()
         self.assertTrue(g.is_well_formed())
-
         g.remove_edges([(2, 3), (3, 2)])
         g.remove_input_id(0)
         g.remove_output_id(5)
@@ -251,29 +246,29 @@ class InitTest(unittest.TestCase):
             seenk.append(k)
 
     def test_graph_from_adjacency_matrix(self):
+        # Also tested with id-hole, like [1,2,3,5]
         A = [[0, 1, 1, 0, 0],
              [0, 0, 0, 1, 2],
              [0, 0, 0, 2, 0],
              [1, 0, 0, 0, 1],
              [0, 0, 0, 0, 0]]
         nodein = od.node(0, "n0", {3: 1}, {1: 1, 2: 1})
-        node1 = od.node(1, "n1", {0: 1}, {3: 1, 5: 2})
+        node1 = od.node(1, "n1", {0: 1}, {3: 1, 4: 2})
         node2 = od.node(2, "n2", {0: 1}, {3: 2})
-        node3 = od.node(3, "n3", {1: 1, 2: 2}, {0: 1, 5: 1})
-        nodeout = od.node(5, "n4", {1: 2, 3: 1}, {})
+        node3 = od.node(3, "n3", {1: 1, 2: 2}, {0: 1, 4: 1})
+        nodeout = od.node(4, "n4", {1: 2, 3: 1}, {})
         inputs, outputs = [], []
         nodes = [nodein, node1, node2, node3, nodeout]
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         M = g.adjacency_matrix()
         self.assertEqual(M, A)
         adj = od.open_digraph.graph_from_adjacency_matrix(A)
-        g.display()
-        adj.display()
         self.assertEqual(g, adj)
         self.assertTrue(adj.is_well_formed())
-        
+
     def test_cyclic(self):
-        self.assertFalse(od.open_digraph.random(5, 2, 1, 1, form="DAG").is_cyclic())
+        self.assertFalse(od.open_digraph.random(
+            5, 2, 1, 1, form="DAG").is_cyclic())
         node1 = od.node(1, "n1", {2: 1}, {3: 1})
         node2 = od.node(2, "n2", {3: 1}, {1: 1})
         node3 = od.node(3, "n3", {1: 1}, {2: 1})
@@ -281,35 +276,30 @@ class InitTest(unittest.TestCase):
         nodes = [node1, node2, node3]
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         self.assertTrue(g.is_cyclic())
-        
+
     def test_shift(self):
+        node0 = od.node(0, "in", {}, {3: 1})
         node1 = od.node(1, "n1", {2: 1}, {3: 1})
         node2 = od.node(2, "n2", {3: 1}, {1: 1})
         node3 = od.node(3, "n3", {1: 1}, {2: 1})
-        inputs, outputs = [], []
-        nodes = [node1, node2, node3]
+        node4 = od.node(4, "out", {1: 1}, {})
+        inputs, outputs = [0], [4]
+        nodes = [node0, node1, node2, node3, node4]
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
-        m = 1
-        M = 3
-        print(g)
-        self.assertEqual(g.min_id(), 1)
-        self.assertEqual(g.max_id(), 3)
-        g.shift_indices(2)
-        print(g)
-        m += 2
-        M += 2
-        self.assertEqual(g.min_id(), 3)
-        self.assertEqual(g.max_id(), 5)
-        for r in [random.randint(-1,10) for _ in range(5)]:
+        m, M = 0, 4
+        self.assertEqual(g.min_id(), m)
+        self.assertEqual(g.max_id(), M)
+        for r in [random.randint(-1, 10) for _ in range(5)]:
             g.shift_indices(r)
             m += r
             M += r
             self.assertEqual(g.min_id(), m)
             self.assertEqual(g.max_id(), M)
-            
+
     def test_dag_bool_circuit(self):
         g = od.open_digraph.random(5, 2, 1, 1, form="DAG")
         bc = od.bool_circ(g)
-            
+
+
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
