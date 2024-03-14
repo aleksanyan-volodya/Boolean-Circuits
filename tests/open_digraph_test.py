@@ -306,7 +306,53 @@ class InitTest(unittest.TestCase):
             else :
                 self.assertIsInstance(od.bool_circ(g), od.bool_circ)
             self.assertTrue(g.is_well_formed())
-    
+            
+    def test_parallel(self):
+        nodein = od.node(0, "in", {}, {1: 1})
+        node1 = od.node(1, "uno", {2: 1, 0: 1}, {3: 1})
+        node2 = od.node(2, "dos", {}, {1: 1})
+        node3 = od.node(3, "tre", {1: 1}, {5: 1})
+        nodeout = od.node(5, "end", {3: 1}, {})
+        inputs = [0]
+        outputs = [5]
+        nodes = [nodein, node1, node2, node3, nodeout]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        ogg = g.copy()
+        mpty = od.open_digraph.empty()
+        mpty.iparallel(g)
+        self.assertEqual(ogg, mpty)
+        self.assertIsNot(g, mpty)
+        
+        nodein = od.node(0, "in", {}, {1: 1})
+        nodeout = od.node(1, "end", {0: 1}, {})
+        inputs = [0]
+        outputs = [1]
+        nodes = [nodein, nodeout]
+        g1 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        nodein = od.node(0, "in", {}, {1: 1})
+        nodeout = od.node(1, "end", {0: 1}, {})
+        inputs = [0]
+        outputs = [1]
+        nodes = [nodein, nodeout]
+        g2 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        nodein1 = od.node(0, "in", {}, {1: 1})
+        nodeout1 = od.node(1, "end", {0: 1}, {})
+        nodein2 = od.node(2, "in", {}, {3: 1})
+        nodeout2 = od.node(3, "end", {2: 1}, {})
+        inputs = [0,2]
+        outputs = [1,3]
+        nodes = [nodein, nodeout]
+        gres = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        g1.iparallel(g2)
+        self.assertEquals(g1, gres)
+        oldg2 = g2.copy()
+        g2.iparallel(od.open_digraph.empty())
+        self.assertEquals(g2, oldg2)
+        
+        gmpty = od.open_digraph.empty()
+        gmpty.iparallel(od.open_digraph.empty())
+        self.assertEquals(gmpty, od.open_digraph.empty())
+        
 
 
 if __name__ == '__main__':  # the following code is called only when
