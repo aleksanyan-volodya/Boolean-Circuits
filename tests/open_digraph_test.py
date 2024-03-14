@@ -437,8 +437,10 @@ class InitTest(unittest.TestCase):
          ('e','a'), ('c', 'e'), ('e', 'j')]
         
         g.add_edges(list(map(lambda c : (ids[c[0]], ids[c[1]]), this)))
-        res = g.connected_components()
-        
+        n, res = g.connected_components()
+        extended = {10: 0, 5: 0, 4: 0, 9: 0, 2: 0, 7: 1, 0: 1, 8: 2, 1: 2, 6: 2, 3: 3}
+        self.assertEqual(n, 4)
+        self.assertEqual(res, extended)
         
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)

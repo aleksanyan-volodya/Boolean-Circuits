@@ -538,6 +538,15 @@ class open_digraph:  # for open directed graph
         # Do we consider the case when we want to add an id wich as no node in the graph ?
         # + can add it twice
         self.get_input_ids().append(int(input_id))
+        return
+        
+    def add_input_node(self, child_id: int) -> None:
+        """
+        TODO Docu
+        """
+        n = self.add_node()
+        self += self[n:child_id]
+        self.add_input_id(n)
 
     def add_output_id(self, output_id: int):
         """
@@ -545,6 +554,14 @@ class open_digraph:  # for open directed graph
         """
         # ? TODO safing
         self.get_output_ids().append(int(output_id))
+        
+    def add_output_node(self, parent_id: int) -> None:
+        """
+        TODO Docu
+        """
+        n = self.add_node()
+        self += self[parent_id:n]
+        self.add_output_id(n)
 
     def add_node(self, label="", parents=None, children=None):
         """
@@ -1241,25 +1258,20 @@ class open_digraph:  # for open directed graph
     def connected_components(self):
         l = []
         visited = set()
-
         def Dfs1(start: node):
             visited.add(start.get_id())
             for c in start.get_children().keys():
                 if c not in visited:
                     Dfs1(self[c])
             l.append(start.get_id())
-
-        Dfs1(self[6])
         for n in self.get_nodes():
             if n.get_id() not in visited:
                 Dfs1(n)
-        print(list(map(lambda n: self[n].get_label(), l)))
         l = l[::-1]
         visited = set()
         final = []
         for n in l:
             res = []
-
             def Dfs2(start: node):
                 visited.add(start.get_id())
                 for p in start.get_parents().keys():
@@ -1269,10 +1281,11 @@ class open_digraph:  # for open directed graph
             if n not in visited:
                 Dfs2(self[n])
                 final.append(res)
-        print(final)
-        print(
-            list(map(lambda n: list(map(lambda m: self[m].get_label(), n)), final)))
-        return final
+        res = dict()
+        for i, com in enumerate(final):
+            for elem in com:
+                res[elem] = i
+        return (len(final), res)
         
     def icompose(self,f1):
         """
@@ -1328,6 +1341,18 @@ class open_digraph:  # for open directed graph
         TODO Docu
         """
         return f1.copy().icompose(f2)
+    
+    def open_digraphs(self):
+        """
+        Returns:
+        List[open_digraph]
+        """
+        connected = self.connected_components() #type Tuple[int, Dict[int, int]]
+        digraphs : List[open_digraph] = [open_digraph.empty()]
+        for co in range(connected[0]):
+            ...
+        return digraphs
+        
 
 class bool_circ(open_digraph):
     AND = '&'
