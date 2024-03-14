@@ -788,21 +788,21 @@ class open_digraph:  # for open directed graph
         """
         TODO Docu
         """
-        assert inputs>=0, "you must have positive number of inputs"
-        assert outputs>=0, "you must have positive number of outputs"
+        assert inputs >= 0, "you must have positive number of inputs"
+        assert outputs >= 0, "you must have positive number of outputs"
 
         nodes = self.get_node_ids_nor_input_nor_output()
 
         for inp in range(inputs):
             child_id = random.sample(nodes, 1)[0]
-            inp_id = self.add_node(children={child_id:1})
+            inp_id = self.add_node(children={child_id: 1})
             self.add_input_id(inp_id)
             self.get_node_by_id(inp_id).set_label(f"i{inp_id}ʰ")
 
         # Adding outputs ids
         for outp in range(outputs):
             parent_id = random.sample(nodes, 1)[0]
-            outp_id = self.add_node(parents={parent_id:1})
+            outp_id = self.add_node(parents={parent_id: 1})
             self.add_output_id(outp_id)
             self.get_node_by_id(outp_id).set_label(f"o{outp_id}")
 
@@ -881,13 +881,10 @@ class open_digraph:  # for open directed graph
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
-        # changing the matrix so it includes inputs and outputs
-        random_inputs_outputs(matrix, b, inputs,
-                              outputs, number_generator=gen)
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
         g.add_inputs_outputs(inputs=inputs,
-                              outputs=outputs)
+                             outputs=outputs)
         return g
 
     # NOT USED, but I let it here in comment
@@ -1179,7 +1176,7 @@ class open_digraph:  # for open directed graph
         """
         if g == open_digraph.empty():
             return self
-        
+
         M1: int = self.max_id()
         M2: int = g.max_id()
 
@@ -1189,8 +1186,8 @@ class open_digraph:  # for open directed graph
         else:
             Max: int = M2
             Min: int = self.min_id()
-        
-        # Shift all ids of self so there is no conflict 
+
+        # Shift all ids of self so there is no conflict
         self.shift_indices(Max-Min+1)
 
         # self will not share the nodes of g
@@ -1201,12 +1198,80 @@ class open_digraph:  # for open directed graph
         return self
 
     @classmethod
-    def parallel(cls, g1 , g2) -> object:
+    def parallel(cls, g1, g2) -> object:
         """
         TODO Docu
         TODO Tests
         """
         return g1.copy().iparallel(g2)
+
+    # One to one
+    @classmethod
+    def identity(cls, n):
+        g = cls.empty()
+        inputs = []
+        outputs = []
+        for i in range(n):
+            in_id = g.add_node(label=f"i{i}")
+            inputs.append(in_id)
+            out_id = g.add_node(label=f"o{i}", parents={in_id: 1})
+            g[in_id].add_parent_id(out_id)
+            outputs.append(out_id)
+        g.set_inputs(inputs)
+        g.set_outputs(outputs)
+        return g
+
+    # everybody to everybody
+    @classmethod
+    def identity(cls, n):
+        g = cls.empty()
+        inputs, outputs = [], []
+        for i in range(n):
+            in_id = g.add_node(label=f"i{i}")
+            inputs.append(in_id)
+            out_id = g.add_node(label=f"o{i}")
+            outputs.append(out_id)
+        g.add_node("the only one", parents={
+                   i: 1 for i in inputs}, children={o: 1 for o in outputs})
+        g.set_inputs(inputs)
+        g.set_outputs(outputs)
+        return g
+
+    def connected_components(self):
+        l = []
+        visited = set()
+
+        def Dfs1(start: node):
+            visited.add(start.get_id())
+            for c in start.get_children().keys():
+                if c not in visited:
+                    Dfs1(self[c])
+            l.append(start.get_id())
+
+        Dfs1(self[6])
+        for n in self.get_nodes():
+            if n.get_id() not in visited:
+                Dfs1(n)
+        print(list(map(lambda n: self[n].get_label(), l)))
+        l = l[::-1]
+        visited = set()
+        final = []
+        for n in l:
+            res = []
+
+            def Dfs2(start: node):
+                visited.add(start.get_id())
+                for p in start.get_parents().keys():
+                    if p not in visited:
+                        Dfs2(self[p])
+                res.append(start.get_id())
+            if n not in visited:
+                Dfs2(self[n])
+                final.append(res)
+        print(final)
+        print(
+            list(map(lambda n: list(map(lambda m: self[m].get_label(), n)), final)))
+        return final
 
 
 class bool_circ(open_digraph):

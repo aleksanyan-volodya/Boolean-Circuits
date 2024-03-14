@@ -276,7 +276,8 @@ class InitTest(unittest.TestCase):
         g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         self.assertTrue(g.is_cyclic())
         for i in range(60):
-            grand = od.open_digraph.random(i, bound=1, inputs=random.randint(0,int(i/2)), outputs=random.randint(0,int(i/2)), form="DAG loop-free")
+            grand = od.open_digraph.random(i, bound=1, inputs=random.randint(
+                0, int(i/2)), outputs=random.randint(0, int(i/2)), form="DAG loop-free")
             self.assertFalse(grand.is_cyclic())
 
     def test_shift(self):
@@ -303,18 +304,17 @@ class InitTest(unittest.TestCase):
             g = od.open_digraph.random(i, 2, 1, 1, form="free")
             if (g.is_cyclic()):
                 self.assertRaises(AssertionError, od.bool_circ, g)
-            else :
+            else:
                 self.assertIsInstance(od.bool_circ(g), od.bool_circ)
             self.assertTrue(g.is_well_formed())
-            
+
     def test_parallel(self):
         # empty.(empty)
         a = od.open_digraph.empty()
-        b = od.open_digraph.parallel(od.open_digraph.empty(), od.open_digraph.empty())
-        print(a)
-        print(b)
-        self.assertEqual(a,b)
-        
+        b = od.open_digraph.parallel(
+            od.open_digraph.empty(), od.open_digraph.empty())
+        self.assertEqual(a, b)
+
         nodein = od.node(0, "in", {}, {1: 1})
         node1 = od.node(1, "uno", {2: 1, 0: 1}, {3: 1})
         node2 = od.node(2, "dos", {}, {1: 1})
@@ -330,7 +330,7 @@ class InitTest(unittest.TestCase):
         # g.(empty)
         self.assertEqual(ogg, mpty)
         self.assertIsNot(g, mpty)
-        
+
         nodein = od.node(0, "in", {}, {1: 1})
         nodeout = od.node(1, "end", {0: 1}, {})
         inputs = [0]
@@ -347,21 +347,85 @@ class InitTest(unittest.TestCase):
         nodeout1 = od.node(1, "end", {0: 1}, {})
         nodein2 = od.node(2, "in", {}, {3: 1})
         nodeout2 = od.node(3, "end", {2: 1}, {})
-        inputs = [0,2]
-        outputs = [1,3]
+        inputs = [0, 2]
+        outputs = [1, 3]
         nodes = [nodein1, nodein2, nodeout1, nodeout2]
         gres = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         g1.iparallel(g2)
         # g1.(g2)
-        print("got : \n" + str(g1))
-        print("expected : \n" + str(gres))
         self.assertEqual(g1, gres)
         # g + empty
         e = g2.copy()
         f = g2.iparallel(od.open_digraph.empty())
         self.assertEqual(e, f)
+
+    def test_compose(self):
+        # Id = identity
+        # Id.(Id)
+        a = od.open_digraph.identity()
+        b = od.open_digraph.compose(
+            od.open_digraph.sequance(), od.open_digraph.sequance())
+        self.assertEqual(a, b)
+
+        nodein = od.node(0, "in", {}, {1: 1})
+        node1 = od.node(1, "uno", {2: 1, 0: 1}, {3: 1})
+        node2 = od.node(2, "dos", {}, {1: 1})
+        node3 = od.node(3, "tre", {1: 1}, {5: 1})
+        nodeout = od.node(5, "end", {3: 1}, {})
+        inputs = [0]
+        outputs = [5]
+        nodes = [nodein, node1, node2, node3, nodeout]
+        g = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        ogg = g.copy()
+        mpty = od.open_digraph.identity()
+        mpty.icompose(g)
+        # g.(Id)
+        self.assertEqual(ogg, mpty)
+        self.assertIsNot(g, mpty)
+
+        nodein = od.node(0, "in", {}, {1: 1})
+        nodeout = od.node(1, "end", {0: 1}, {})
+        inputs = [0]
+        outputs = [1]
+        nodes = [nodein, nodeout]
+        g1 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        nodein = od.node(0, "in", {}, {1: 1})
+        nodeout = od.node(1, "end", {0: 1}, {})
+        inputs = [0]
+        outputs = [1]
+        nodes = [nodein, nodeout]
+        g2 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        nodein1 = od.node(0, "in", {}, {1: 1})
+        nodeout1 = od.node(1, "end", {0: 1}, {})
+        nodein2 = od.node(2, "in", {}, {3: 1})
+        nodeout2 = od.node(3, "end", {2: 1}, {})
+        inputs = [0, 2]
+        outputs = [1, 3]
+        nodes = [nodein1, nodein2, nodeout1, nodeout2]
+        gres = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
+        g1.icompose(g2)
+        # g1.(g2)
+        self.assertEqual(g1, gres)  # gres is not right its the parallel
+        # g + Id
+        e = g2.copy()
+        f = g2.icompose(od.open_digraph.identity())
+        self.assertEqual(e, f)
+
+    def test_connected_components(self):
+        ls = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k']
+        ids = {}
+        g = od.open_digraph.empty()
+        for l in ls:
+            ids[l] = g.add_node(label=l)
+        this = [('a', 'h'), ('h','a'), ('h','g'), ('g','i'),
+         ('i','b'), ('b','g'), ('i','d'), ('b','d'),
+         ('j', 'b'), ('k','d'), ('k','c'), ('c','k'),
+         ('c','f'), ('f','j'), ('j','c'),
+         ('e','a'), ('c', 'e'), ('e', 'j')]
         
-
-
+        g.add_edges(list(map(lambda c : (ids[c[0]], ids[c[1]]), this)))
+        res = g.connected_components()
+        
+        
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
