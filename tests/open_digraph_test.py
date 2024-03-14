@@ -308,6 +308,13 @@ class InitTest(unittest.TestCase):
             self.assertTrue(g.is_well_formed())
             
     def test_parallel(self):
+        # empty.(empty)
+        a = od.open_digraph.empty()
+        b = od.open_digraph.parallel(od.open_digraph.empty(), od.open_digraph.empty())
+        print(a)
+        print(b)
+        self.assertEqual(a,b)
+        
         nodein = od.node(0, "in", {}, {1: 1})
         node1 = od.node(1, "uno", {2: 1, 0: 1}, {3: 1})
         node2 = od.node(2, "dos", {}, {1: 1})
@@ -320,6 +327,7 @@ class InitTest(unittest.TestCase):
         ogg = g.copy()
         mpty = od.open_digraph.empty()
         mpty.iparallel(g)
+        # g.(empty)
         self.assertEqual(ogg, mpty)
         self.assertIsNot(g, mpty)
         
@@ -341,17 +349,17 @@ class InitTest(unittest.TestCase):
         nodeout2 = od.node(3, "end", {2: 1}, {})
         inputs = [0,2]
         outputs = [1,3]
-        nodes = [nodein, nodeout]
+        nodes = [nodein1, nodein2, nodeout1, nodeout2]
         gres = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         g1.iparallel(g2)
-        self.assertEquals(g1, gres)
-        oldg2 = g2.copy()
-        g2.iparallel(od.open_digraph.empty())
-        self.assertEquals(g2, oldg2)
-        
-        gmpty = od.open_digraph.empty()
-        gmpty.iparallel(od.open_digraph.empty())
-        self.assertEquals(gmpty, od.open_digraph.empty())
+        # g1.(g2)
+        print("got : \n" + str(g1))
+        print("expected : \n" + str(gres))
+        self.assertEqual(g1, gres)
+        # g + empty
+        e = g2.copy()
+        f = g2.iparallel(od.open_digraph.empty())
+        self.assertEqual(e, f)
         
 
 

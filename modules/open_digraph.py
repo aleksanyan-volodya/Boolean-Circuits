@@ -330,8 +330,10 @@ class open_digraph:  # for open directed graph
         if not isinstance(other, open_digraph):
             return False
         return (
-            self.__inputs == other.__inputs and
-            self.__outputs == other.__outputs and
+            set(self.__inputs) == set(other.__inputs) and
+            len(set(self.__inputs)) == len(self.__inputs) and
+            set(self.__outputs) == set(other.__outputs) and
+            len(set(self.__outputs)) == len(self.__outputs) and
             self.__nodes == other.__nodes
         )
 
@@ -459,7 +461,7 @@ class open_digraph:  # for open directed graph
         """returns a reference to the list"""
         return self.__outputs
 
-    def get_id_node_map(self):
+    def get_id_node_map(self) -> Dict[int, node]:
         return self.__nodes
 
     def get_nodes(self):
@@ -1135,8 +1137,8 @@ class open_digraph:  # for open directed graph
             if len(g.get_nodes()) == 0:
                 return False
 
-    def min_id(self): return min(self.get_node_ids())
-    def max_id(self): return max(self.get_node_ids())
+    def min_id(self): return min(self.get_node_ids(), default=0)
+    def max_id(self): return max(self.get_node_ids(), default=0)
 
     def shift_indices(self, n: int):
         # old_id -> new_id
@@ -1170,11 +1172,14 @@ class open_digraph:  # for open directed graph
         self.set_outputs(new_outputs)
         self.set_nodes(new_map)
 
-    def iparallel(self, g : open_digraph) -> self:
+    def iparallel(self, g):
         """
         TODO Docu
         TODO Tests
         """
+        if g == open_digraph.empty():
+            return self
+        
         M1: int = self.max_id()
         M2: int = g.max_id()
 
@@ -1193,15 +1198,15 @@ class open_digraph:  # for open directed graph
         self.get_input_ids().extend(g.get_input_ids().copy())
         self.get_output_ids().extend(g.get_output_ids().copy())
 
-    return self
+        return self
 
     @classmethod
-    def parallel(cls, g1: open_digraph, g2: open_digraph) -> object:
+    def parallel(cls, g1 , g2) -> object:
         """
         TODO Docu
         TODO Tests
         """
-        return g1.copy().iparallel(g)
+        return g1.copy().iparallel(g2)
 
 
 class bool_circ(open_digraph):
