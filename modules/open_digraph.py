@@ -1259,7 +1259,7 @@ class open_digraph:  # for open directed graph
         g.set_outputs(outputs)
         return g
 
-    def connected_components(self) -> Tuple[int, Dict]:
+    def strongly_connected_components(self) -> Tuple[int, Dict]:
         """
         Returns the number of strongly connected components and a dictionary mapping nodes to their component index.
 
@@ -1309,6 +1309,12 @@ class open_digraph:  # for open directed graph
                 final_result.update(res)
                 count_componant += 1
         return (count_componant, final_result)
+    
+    def connected_components(self) :
+        
+        
+        
+        ...
 
     def icompose(self, f1):
         """
@@ -1409,7 +1415,7 @@ class open_digraph:  # for open directed graph
 
     #     return digraphs
 
-    def open_digraphs(self):
+    def strongly_connected_sub_digraphs(self):
         """
         Decomposes a directed graph into open digraphs with inputs and outputs.
 
@@ -1428,7 +1434,7 @@ class open_digraph:  # for open directed graph
         """
         # Number of connected components and the dictionary of all the nodes ids with the id of the component
         # connected : Dict[int, int]
-        _, connected = self.connected_components()
+        _, connected = self.strongly_connected_components()
 
         # Dictionnary of graph's id with its nodes
         digraphs_nodes: Dict[int, List[List[int], List[int], List[node]]] = {}

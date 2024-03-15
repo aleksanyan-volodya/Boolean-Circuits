@@ -424,7 +424,7 @@ class InitTest(unittest.TestCase):
         f = g2.icompose(od.open_digraph.identity(1))
         self.assertEqual(e, f)
 
-    def test_connected_components(self):
+    def test_strongly_connected_components(self):
         ls = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k']
         ids = {}
         g = od.open_digraph.empty()
@@ -437,7 +437,7 @@ class InitTest(unittest.TestCase):
          ('e','a'), ('c', 'e'), ('e', 'j')]
         
         g.add_edges(list(map(lambda c : (ids[c[0]], ids[c[1]]), this)))
-        n, res = g.connected_components()
+        n, res = g.strongly_connected_components()
         extended = {10: 0, 5: 0, 4: 0, 9: 0, 2: 0, 7: 1, 0: 1, 8: 2, 1: 2, 6: 2, 3: 3}
         self.assertEqual(n, 4)
         self.assertEqual(res, extended)

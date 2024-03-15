@@ -6,30 +6,32 @@
 ### Exercise 1 :
 
 random_int_list()
-[source code](./modules/matrix.py#random_int_list)
-[source code](./modules/matrix.py#7)
+<!--[source code](./modules/matrix.py#random_int_list)-->
+[source code](./modules/matrix.py#L7)
 
 
 ### Exercise 2 and 3 :
 
 random_int_matrix()
 
-[source code](./modules/matrix.py#random_int_matrix)
-[source code](./modules/matrix.py#40)
+<!-- [source code](./modules/matrix.py#random_int_matrix) -->
+[source code](./modules/matrix.py#L40)
 
 
 ### Exercise 4 :
 
 random_symetric_int_matrix
 
-[source code](./modules/matrix.py#random_symetric_int_matrix)
+<!-- [source code](./modules/matrix.py#random_symetric_int_matrix) -->
+[source code](./modules/matrix.py#L60)
 
 
 ### Exercise 5 :
 
 random_oriented_int_matrix
 
-[source code](./modules/matrix.py#random_oriented_int_matrix)
+<!-- [source code](./modules/matrix.py#random_oriented_int_matrix) -->
+[source code](./modules/matrix.py#L95)
 
 ### Exercise 6 :
 
