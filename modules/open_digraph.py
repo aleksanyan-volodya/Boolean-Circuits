@@ -163,7 +163,7 @@ class node:
 
     def add_parent_id(self, parent_id: int) -> None:
         """
-        Adds/increase the parent_id in nodes' parents 
+        Adds/increase the parent_id in nodes' parents
         @parent_id : int
         raise @KeyError if the key does not exists
         """
@@ -174,7 +174,7 @@ class node:
 
     def add_child_id(self, child_id: int) -> None:
         """
-        Adds/increase the child_id in nodes' childs 
+        Adds/increase the child_id in nodes' childs
         @child_id : int
         raises @KeyError if the key does not exists
         """
@@ -188,7 +188,7 @@ class node:
         """
         Auxiliary function
         Decrease/delete the key of a dict given a getter function
-        @fget : fun () -> Dict[int,int] 
+        @fget : fun () -> Dict[int,int]
         raises @KeyError if the key does not exists
         """
         id = int(key)
@@ -199,7 +199,7 @@ class node:
 
     def remove_parent_once(self, parent_id):
         """
-        Decrease/delete the parent_id in nodes' parents 
+        Decrease/delete the parent_id in nodes' parents
         @parent_id : int
         raises KeyError if the key does not exists
         """
@@ -618,7 +618,7 @@ class open_digraph:  # for open directed graph
         """
         Adds a new input id in the graph
         (the node is not removed from the graph)
-        
+
         raises ValueError if not found
         """
         try:
@@ -729,7 +729,7 @@ class open_digraph:  # for open directed graph
     def is_well_formed(self):
         """
         Checks if the Graph respects the all the criterias
-        
+
         1) input and output node must be in the graph
         2) input node single child and no parent
         3) output node single parent and no children
@@ -800,7 +800,21 @@ class open_digraph:  # for open directed graph
 
     def add_inputs_outputs(self, inputs=0, outputs=0):
         """
-        TODO Docu
+        Adds inputs and outputs to the directed graph.
+
+        This function adds a specified number of input and output nodes to the directed graph.
+        Inputs and outputs are randomly connected to existing nodes in the graph.
+
+        :inputs: number of input nodes to add. Defaults to 0.
+        :outputs: number of output nodes to add. Defaults to 0.
+
+        :raises: AssertionError If inputs or outputs are negative.
+
+        Notes:
+            - The function randomly selects existing nodes in the graph to connect to the new inputs and outputs.
+            - Input nodes are labeled as 'i' followed by their ID.
+            - Output nodes are labeled as 'o' followed by their ID.
+            - If there are no existing nodes in the graph, no inputs or outputs are added.
         """
         assert inputs >= 0, "you must have positive number of inputs"
         assert outputs >= 0, "you must have positive number of outputs"
@@ -808,14 +822,14 @@ class open_digraph:  # for open directed graph
         if len(nodes) == 0:
             return
 
-        for inp in range(inputs):
+        for _ in range(inputs):
             child_id = random.sample(nodes, 1)[0]
             inp_id = self.add_node(children={child_id: 1})
             self.add_input_id(inp_id)
-            self.get_node_by_id(inp_id).set_label(f"i{inp_id}ʰ")
+            self.get_node_by_id(inp_id).set_label(f"i{inp_id}")
 
         # Adding outputs ids
-        for outp in range(outputs):
+        for _ in range(outputs):
             parent_id = random.sample(nodes, 1)[0]
             outp_id = self.add_node(parents={parent_id: 1})
             self.add_output_id(outp_id)
@@ -874,32 +888,24 @@ class open_digraph:  # for open directed graph
             matrix = random_matrix(n, b, number_generator=gen)
         elif form == "loop-free":
             matrix = rand_matrix(null_diag=True)
-            # random_matrix(n, b, number_generator=gen, null_diag=True)
         elif form == "dag":
             matrix = rand_matrix(dag=True)
-            # random_matrix(n, b, number_generator=gen, dag=True)
         elif "loop-free" in form and "dag" in form:
             matrix = rand_matrix(null_diag=True, dag=True)
-            # random_matrix(n, b, number_generator=gen, null_diag=True, dag=True)
         elif form == "oriented":
             matrix = rand_matrix(oriented=True)
-            # random_matrix(n, b, number_generator=gen, oriented=True)
         elif "loop-free" in form and "oriented" in form:
             matrix = rand_matrix(null_diag=True, oriented=True)
-            # random_matrix(n, b, number_generator=gen, null_diag=True, oriented=True)
         elif form == "undirected":
             matrix = rand_matrix(undirected=True)
-            # random_matrix(n, b, number_generator=gen, undirected=True)
         elif "loop-free" in form and "undirected" in form:
             matrix = rand_matrix(null_diag=True, undirected=True)
-            # random_matrix(n, b, number_generator=gen,null_diag=True, undirected=True)
         else:
             raise ValueError("Invalid form. Please choose a valid form.")
 
         g = open_digraph.graph_from_adjacency_matrix(matrix)
         # Adding inputs ids
-        g.add_inputs_outputs(inputs=inputs,
-                             outputs=outputs)
+        g.add_inputs_outputs(inputs=inputs, outputs=outputs)
         return g
 
     # NOT USED, but I let it here in comment
@@ -937,7 +943,7 @@ class open_digraph:  # for open directed graph
 
     def adjacency_matrix(self) -> List[List[int]]:
         """
-        Generates an adjacency matrix of the graph, 
+        Generates an adjacency matrix of the graph,
         Ignores inputs and outputs
 
         Returns:
@@ -1186,8 +1192,12 @@ class open_digraph:  # for open directed graph
 
     def iparallel(self, g):
         """
-        TODO Docu
-        TODO Tests
+        Creates a parallel composition of two directed graphs.
+        The resulting graph contains all the nodes and edges of both input graphs.
+
+        :g: The graph to compose in parallel with the current graph.
+
+        The composed graph, which is stored in the current instance.
         """
         if g == open_digraph.empty():
             return self
@@ -1215,17 +1225,30 @@ class open_digraph:  # for open directed graph
     @classmethod
     def parallel(cls, g1, g2) -> object:
         """
-        TODO Docu
-        TODO Tests
+        Creates a parallel composition of two directed graphs.
+        g1: The first graph to compose in parallel.
+        g2: The second graph to compose in parallel.
+
+        returns the composed graph resulting from the parallel composition of g1 and g2.
         """
         return g1.copy().iparallel(g2)
 
     # One to one
     @classmethod
     def identity(cls, n):
+        """
+        Creates an identity directed graph with n nodes.
+
+        This class method creates an identity directed graph with n nodes, where each node has a single input
+        and a single output. The inputs and outputs are labeled sequentially as 'i0', 'i1', ..., 'in-1' and
+        'o0', 'o1', ..., 'on-1', respectively.
+
+        :n: the number of nodes in the identity graph.
+
+        returns an identity directed graph with n nodes, each node having a single input and a single output.
+        """
         g = cls.empty()
-        inputs = []
-        outputs = []
+        inputs, outputs = [], []
         for i in range(n):
             in_id = g.add_node(label=f"i{i}")
             inputs.append(in_id)
@@ -1236,64 +1259,78 @@ class open_digraph:  # for open directed graph
         g.set_outputs(outputs)
         return g
 
-    # everybody to everybody
-    # @classmethod
-    # def identity(cls, n):
-    #     g = cls.empty()
-    #     inputs, outputs = [], []
-    #     for i in range(n):
-    #         in_id = g.add_node(label=f"i{i}")
-    #         inputs.append(in_id)
-    #         out_id = g.add_node(label=f"o{i}")
-    #         outputs.append(out_id)
-    #     g.add_node("the only one", parents={
-    #                i: 1 for i in inputs}, children={o: 1 for o in outputs})
-    #     g.set_inputs(inputs)
-    #     g.set_outputs(outputs)
-    #     return g
+    def connected_components(self) -> Tuple[int, Dict]:
+        """
+        Returns the number of strongly connected components and a dictionary mapping nodes to their component index.
 
-    def connected_components(self):
-        l = []
+        Returns a Tuple[int, Dict]: A tuple containing two elements:
+            - The number of strongly connected components in the graph.
+            - A dictionary mapping each node to its corresponding component index.
+
+        Example :
+            Consider a directed graph with nodes A, B, C, and edges (A -> B), (B -> C), (C -> A).
+            The function `connected_components()` will return (1, {'A': 0, 'B': 0, 'C': 0}),
+            indicating that all nodes are in the same strongly connected component.
+        """
+        # performs dfs for the first time in the direction of the children
+        ordered_visted_DFS1 = []
         visited = set()
 
-        def Dfs1(start: node):
-            visited.add(start.get_id())
-            for c in start.get_children().keys():
-                if c not in visited:
-                    Dfs1(self[c])
-            l.append(start.get_id())
+        def Dfs1(current_node: node):
+            visited.add(current_node.get_id())
+            for current_child_id in current_node.get_children().keys():
+                if current_child_id not in visited:
+                    Dfs1(self[current_child_id])
+            ordered_visted_DFS1.append(current_node.get_id())
         for n in self.get_nodes():
             if n.get_id() not in visited:
                 Dfs1(n)
-        l = l[::-1]
+
+        # the strongly connected elements are then side by side in ordered_visted_DFS1
+        # it remains to make dfs in the direction of the parents to separate the related parts
+
+        # dfs2 call list
+        call_list = ordered_visted_DFS1[::-1]
         visited = set()
-        final = []
-        for n in l:
-            res = []
+        final_result = {}
+        count_componant = 0
+        for n in call_list:
+            res = {}
 
             def Dfs2(start: node):
                 visited.add(start.get_id())
                 for p in start.get_parents().keys():
                     if p not in visited:
                         Dfs2(self[p])
-                res.append(start.get_id())
+                res[start.get_id()] = count_componant
+
             if n not in visited:
                 Dfs2(self[n])
-                final.append(res)
-        res = dict()
-        for i, com in enumerate(final):
-            for elem in com:
-                res[elem] = i
-        return (len(final), res)
+                final_result.update(res)
+                count_componant += 1
+        return (count_componant, final_result)
 
     def icompose(self, f1):
         """
-        TODO Docu
-        TODO Tests
+        Composes the current directed graph with another graph.
+
+        The resulting graph is stored in the current instance.
+
+        :f1: The graph to compose with the current graph.
+
+        The composed graph, which is stored in the current instance.
+
+        Notes:
+           - The composition is performed by connecting the outputs of the current graph to the inputs
+             of the other graph, preserving the connections between the nodes.
+           - The IDs of the nodes in the composed graph are shifted to avoid conflicts between the
+             IDs of the two graphs.
         """
+        # so f1is not modified
         f = f1.copy()
 
         if self == open_digraph.identity(len(f.get_output_ids())):
+            # cannot do self = ...
             self.set_inputs(f.get_input_ids())
             self.set_outputs(f.get_output_ids())
             self.set_nodes(f.get_id_node_map())
@@ -1331,18 +1368,21 @@ class open_digraph:  # for open directed graph
             self.remove_node_by_id(outp)
             self.add_edge(parents[0], children[0])
             # self.add_edge(parents[0], inp)
-
         self.set_inputs(f.get_input_ids())
-
         return self
 
     @classmethod
     def compose(cls, f1, f2):
         """
-        TODO Docu
+        Composes two directed graphs.
+
+        f1: The first graph to compose.
+        f2: The second graph to compose.
+
+        returns: The composed graph resulting from the composition of f1 and f2.
         """
         return f1.copy().icompose(f2)
-    
+
     # def open_digraphs(self):
     #     """
     #     No input output
@@ -1352,7 +1392,7 @@ class open_digraph:  # for open directed graph
     #     # Number of connected components and the dictionary of all the nodes ids with the id of the component
     #     connected: Tuple[int, Dict[int, int]] = self.connected_components()
 
-    #     # Dictionnary of graph's id with its nodes 
+    #     # Dictionnary of graph's id with its nodes
     #     digraphs_nodes: Dict[int, node] = {}
 
     #     for node_id, connexion_id in connected[1].items():
@@ -1366,24 +1406,35 @@ class open_digraph:  # for open directed graph
     #     digraphs: List[open_digraph] = []
     #     for connexion_nodes in digraphs_nodes.values():
     #         digraphs.append(open_digraph(inputs=[], outputs=[], nodes=connexion_nodes))
-        
-    #     return digraphs        
+
+    #     return digraphs
 
     def open_digraphs(self):
         """
-        with input output
-        Returns:
-        List[open_digraph]
+        Decomposes a directed graph into open digraphs with inputs and outputs.
+
+        This function decomposes a directed graph into a list of open digraphs, each containing
+        inputs and outputs. It first identifies strongly connected components in the graph and then
+        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
+        based on the connections between nodes.
+
+        Returns: List[open_digraph] each representing a distinct connected component of the input graph.
+
+        Notes:
+            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
+            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
+            - The resulting list contains open digraphs, which can be used independently or together for further computations.
+
         """
         # Number of connected components and the dictionary of all the nodes ids with the id of the component
-        connected: Tuple[int, Dict[int, int]] = self.connected_components()
+        # connected : Dict[int, int]
+        _, connected = self.connected_components()
 
-        # Dictionnary of graph's id with its nodes 
+        # Dictionnary of graph's id with its nodes
         digraphs_nodes: Dict[int, List[List[int], List[int], List[node]]] = {}
 
-        for node_id, connexion_id in connected[1].items():
-            new_node: node = self.get_node_by_id(node_id)
-
+        for node_id, connexion_id in connected.items():
+            new_node: node = self.get_node_by_id(node_id).copy()
             if connexion_id in digraphs_nodes:
                 digraphs_nodes[connexion_id][2].append(new_node)
             else:
@@ -1391,40 +1442,41 @@ class open_digraph:  # for open directed graph
 
             # Try to add inputs
             for parent_id in new_node.get_parents():
-                if connected[1][parent_id] != connexion_id: 
+                if connected[parent_id] != connexion_id:
                     parent = self.get_node_by_id(parent_id).copy()
                     parent.set_parents({})
-                    parent.set_children({node_id:1})
+                    parent.set_children({node_id: 1})
 
                     digraphs_nodes[connexion_id][0].append(parent_id)
                     digraphs_nodes[connexion_id][2].append(parent)
-            
+
             # Try to add outputs
             for child_id in new_node.get_children():
-                if connected[1][child_id] != connexion_id: 
+                if connected[child_id] != connexion_id:
                     child = self.get_node_by_id(child_id).copy()
                     child.set_children({})
-                    child.set_parents({node_id:1})
+                    child.set_parents({node_id: 1})
 
                     digraphs_nodes[connexion_id][1].append(child_id)
                     digraphs_nodes[connexion_id][2].append(child)
 
         # Starting output and input added
         for inp in self.get_input_ids():
-            digraphs_nodes[connected[1][inp]][0].append(inp)
+            digraphs_nodes[connected[inp]][0].append(inp)
         # Starting output and input added
         for outp in self.get_output_ids():
-            digraphs_nodes[connected[1][outp]][1].append(outp)
+            digraphs_nodes[connected[outp]][1].append(outp)
 
         # Final result
         digraphs: List[open_digraph] = []
         for connexion_nodes in digraphs_nodes.values():
             digraphs.append(
-                open_digraph(connexion_nodes[0], 
-                            connexion_nodes[1], 
-                            connexion_nodes[2]))
-        
-        return digraphs    
+                open_digraph(connexion_nodes[0],
+                             connexion_nodes[1],
+                             connexion_nodes[2]))
+
+        return digraphs
+
 
 class bool_circ(open_digraph):
     AND = '&'
@@ -1437,7 +1489,6 @@ class bool_circ(open_digraph):
 
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
-        # "A boolean circuit should not be cyclic"
         inputs, outputs, nodes = g.get_info()
         super().__init__(inputs, outputs, list(nodes.values()))
 
@@ -1454,8 +1505,8 @@ if __name__ == '__main__':
 
     g1 = open_digraph.random(3, 9, inputs=1, outputs=2,  number_generator=(
         lambda: random.betavariate(1, 5)))
-    #g.display(url=True)
-    #g1.display(url=True)
+    # g.display(url=True)
+    # g1.display(url=True)
 
     # m = g.adjacency_matrix()
     # print(m)
@@ -1467,4 +1518,4 @@ if __name__ == '__main__':
     print(g)
     for f in inp:
         print(f)
-    #g.display(url=True)
+    # g.display(url=True)
