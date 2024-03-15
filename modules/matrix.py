@@ -274,20 +274,4 @@ def random_inputs_outputs(matrix: List[List[int]], bound: int,
     return
 
 if __name__ == '__main__':
-    n = 5
-    bound = 10
-    matrix = random_int_matrix(n, bound, False, number_generator=(lambda :random.betavariate(1,5)))
-    def pp(matrix, title):
-        print(title)
-        for row in matrix:
-            for ch in row:
-                print(ch, end='  ')
-            print()
-
-    pp(matrix, f"matrice {n}x{n}")
-    inputs = 0
-    outputs =0
-    random_inputs_outputs(matrix, bound, inputs, outputs, 
-        number_generator=(lambda :random.betavariate(1,5)))
-
-    pp(matrix, f"matrice avec {inputs} input et {outputs} output")
+    ...

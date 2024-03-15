@@ -383,32 +383,32 @@ class InitTest(unittest.TestCase):
         # Id.(g)
         self.assertEqual(g, idd)
         self.assertIsNot(g, idd)
-        
-        #g.(Id)
+
+        # g.(Id)
         g.icompose(od.open_digraph.identity(1))
         self.assertEqual(g, ogg)
 
         nodein = od.node(0, "in", {}, {1: 1})
-        nodemid1 = od.node(1, "mid1", {0: 1, 2: 1}, {2:1, 3: 1})
-        nodemid2 = od.node(2, "mid2", {1:2}, {1:1})
+        nodemid1 = od.node(1, "mid1", {0: 1, 2: 1}, {2: 1, 3: 1})
+        nodemid2 = od.node(2, "mid2", {1: 2}, {1: 1})
         nodeout = od.node(3, "end", {1: 1}, {})
         inputs = [0]
         outputs = [3]
         nodes = [nodein, nodemid1, nodemid2, nodeout]
         g1 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         nodein = od.node(0, "in", {}, {1: 1})
-        nodemid = od.node(1, "mid", {0:1}, {2:1})
-        nodeout = od.node(2, "end", {1:1}, {})
+        nodemid = od.node(1, "mid", {0: 1}, {2: 1})
+        nodeout = od.node(2, "end", {1: 1}, {})
         inputs = [0]
         outputs = [2]
         nodes = [nodein, nodemid, nodeout]
         g2 = od.open_digraph(inputs.copy(), outputs.copy(), nodes)
         nodein = od.node(0, "in", {}, {1: 1})
-        nodemid = od.node(1, "mid", {0:1}, {5:1})
+        nodemid = od.node(1, "mid", {0: 1}, {5: 1})
         # nodenewmid = od.node(2, "end", {1:1}, {})
 
-        nodemid1 = od.node(5, "mid1", {1: 1, 6: 1}, {6:1, 7: 1})
-        nodemid2 = od.node(6, "mid2", {5:2}, {5:1})
+        nodemid1 = od.node(5, "mid1", {1: 1, 6: 1}, {6: 1, 7: 1})
+        nodemid2 = od.node(6, "mid2", {5: 2}, {5: 1})
         nodeout = od.node(7, "end", {5: 1}, {})
         inputs = [0]
         outputs = [7]
@@ -424,23 +424,113 @@ class InitTest(unittest.TestCase):
         f = g2.icompose(od.open_digraph.identity(1))
         self.assertEqual(e, f)
 
+    def test_strongly_connected_components(self):
+        ls = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k']
+        ids = {}
+        g = od.open_digraph.empty()
+        for l in ls:
+            ids[l] = g.add_node(label=l)
+        this = [('a', 'h'), ('h', 'a'), ('h', 'g'), ('g', 'i'),
+                ('i', 'b'), ('b', 'g'), ('i', 'd'), ('b', 'd'),
+                ('j', 'b'), ('k', 'd'), ('k', 'c'), ('c', 'k'),
+                ('c', 'f'), ('f', 'j'), ('j', 'c'),
+                ('e', 'a'), ('c', 'e'), ('e', 'j')]
+
+        g.add_edges(list(map(lambda c: (ids[c[0]], ids[c[1]]), this)))
+        n, res = g.strongly_connected_components()
+        extended = {10: 0, 5: 0, 4: 0, 9: 0, 2: 0,
+                    7: 1, 0: 1, 8: 2, 1: 2, 6: 2, 3: 3}
+        self.assertEqual(n, 4)
+        self.assertEqual(res, extended)
+        # g.display(url=False)
+        # l = g.strongly_connected_sub_digraphs()
+        # for sub in l:
+        #     sub.display(url = False)
+
     def test_connected_components(self):
         ls = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k']
         ids = {}
         g = od.open_digraph.empty()
         for l in ls:
             ids[l] = g.add_node(label=l)
-        this = [('a', 'h'), ('h','a'), ('h','g'), ('g','i'),
-         ('i','b'), ('b','g'), ('i','d'), ('b','d'),
-         ('j', 'b'), ('k','d'), ('k','c'), ('c','k'),
-         ('c','f'), ('f','j'), ('j','c'),
-         ('e','a'), ('c', 'e'), ('e', 'j')]
-        
-        g.add_edges(list(map(lambda c : (ids[c[0]], ids[c[1]]), this)))
+        this = [('a', 'h'), ('h', 'a'), ('h', 'g'), ('g', 'i'),
+                ('i', 'b'), ('b', 'g'), ('i', 'd'), ('b',
+                                                     'd'), ('k', 'c'), ('c', 'k'),
+                ('c', 'f'), ('f', 'j'), ('j', 'c'), ('c', 'e'), ('e', 'j')]
+
+        g.add_edges(list(map(lambda c: (ids[c[0]], ids[c[1]]), this)))
+        # g.display(url=False)
         n, res = g.connected_components()
-        extended = {10: 0, 5: 0, 4: 0, 9: 0, 2: 0, 7: 1, 0: 1, 8: 2, 1: 2, 6: 2, 3: 3}
-        self.assertEqual(n, 4)
+        extended = {0: 0, 1: 0, 2: 1, 3: 0, 4: 1,
+                    5: 1, 6: 0, 7: 0, 8: 0, 9: 1, 10: 1}
+        self.assertEqual(n, 2)
         self.assertEqual(res, extended)
+        # g.display(url=False)
+        l = g.open_digraphs()
+        g1nodes = {0: od.node(0, "a", {7: 1}, {7: 1}),
+                   1: od.node(1, "b", {8: 1}, {6: 1, 3: 1}),
+                   3: od.node(3, "d", {8: 1, 1: 1}, {}),
+                   6: od.node(6, "g", {7: 1, 1: 1}, {8: 1}),
+                   7: od.node(7, "h", {0: 1}, {0: 1, 6: 1}),
+                   8: od.node(8, "i", {6: 1}, {1: 1, 3: 1}),
+                   }
+        g2nodes = {2: od.node(2, "c", {10: 1, 9: 1}, {10: 1, 5: 1, 4: 1}),
+                   4: od.node(4, "e", {2: 1}, {9: 1}),
+                   5: od.node(5, "f", {2: 1}, {9: 1}),
+                   9: od.node(9, "j", {5: 1, 4: 1}, {2: 1}),
+                   10: od.node(10, "k", {2: 1}, {2: 1}),
+                   }
+        g1expected = g.empty().set_nodes(g1nodes)
+        g2expected = g.empty().set_nodes(g2nodes)
+        if 0 in l[0].get_node_ids():
+            self.assertEqual(l[0], g1expected)
+            self.assertEqual(l[1], g2expected)
+        else:
+            self.assertEqual(l[1], g1expected)
+            self.assertEqual(l[0], g2expected)
+        ls = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k']
+        ids = {}
+        g = od.open_digraph.empty()
+        for l in ls:
+            ids[l] = g.add_node(label=l)
+        this = [('a', 'h'), ('h', 'a'), ('h', 'g'),
+                ('i', 'b'), ('i', 'd'), ('b', 'd'), ('k', 'c'), ('c', 'k'),
+                ('c', 'f'), ('f', 'j'), ('j', 'c'), ('c', 'e'), ('e', 'j')]
+
+        g.add_edges(list(map(lambda c: (ids[c[0]], ids[c[1]]), this)))
+        n, res = g.connected_components()
+        extended = {0: 0, 1: 1, 2: 2, 3: 1, 4: 2,
+                    5: 2, 6: 0, 7: 0, 8: 1, 9: 2, 10: 2}
+        self.assertEqual(n, 3)
+        self.assertEqual(res, extended)
+
+    def test_open_digraph(self):
+        ls = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k']
+        ids = {}
+        g = od.open_digraph.empty()
+        for l in ls:
+            ids[l] = g.add_node(label=l)
+        this = [('a', 'h'), ('h', 'a'), ('h', 'g'), ('g', 'i'),
+                ('i', 'b'), ('b', 'g'), ('i', 'd'), ('b', 'd'),
+                ('k', 'c'), ('c', 'k'), ('c', 'f'), ('f', 'j'),
+                ('j', 'c'), ('c', 'e'), ('e', 'j')]
+
+        g.add_edges(list(map(lambda c: (ids[c[0]], ids[c[1]]), this)))
         
+        g1 = od.open_digraph.empty()
+        for l in ls:
+            ids[l] = g.add_node(label=l)
+        this = [('a', 'h'), ('h', 'a'), ('h', 'g'), ('g', 'i'),
+                ('i', 'b'), ('b', 'g'), ('i', 'd'), ('b', 'd'),
+                ('k', 'c'), ('c', 'k'), ('c', 'f'), ('f', 'j'),
+                ('j', 'c'), ('c', 'e'), ('e', 'j')]
+
+        # g.add_edges(list(map(lambda c: (ids[c[0]], ids[c[1]]), this)))
+        # g.display(url=False)
+        # l = g.open_digraphs()
+        # for sub in l:
+        #     sub.display(url=False)
+
+
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
