@@ -1500,22 +1500,4 @@ class bool_circ(open_digraph):
 
 
 if __name__ == '__main__':
-    g = open_digraph.random(2, 9, inputs=2, outputs=1,  number_generator=(
-        lambda: random.betavariate(1, 5)))
-
-    g1 = open_digraph.random(3, 9, inputs=1, outputs=2,  number_generator=(
-        lambda: random.betavariate(1, 5)))
-    # g.display(url=True)
-    # g1.display(url=True)
-
-    # m = g.adjacency_matrix()
-    # print(m)
-    # g1 = open_digraph.graph_from_adjacency_matrix(m)
-
-    # print(g1 == g)
-    g.icompose(g1)
-    inp = g.open_digraphs()
-    print(g)
-    for f in inp:
-        print(f)
-    # g.display(url=True)
+    ...
