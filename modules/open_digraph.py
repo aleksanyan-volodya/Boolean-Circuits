@@ -11,12 +11,12 @@ import urllib.parse
 import warnings
 import webbrowser
 from collections.abc import Iterable
-from typing import Callable, Dict, Generator, List
+from typing import Callable, Dict, Generator, List, Tuple
 
 try:
-    from matrix import random_inputs_outputs, random_matrix
+    from matrix import random_matrix
 except:
-    from .matrix import random_inputs_outputs, random_matrix
+    from .matrix import random_matrix
 
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.DEBUG)
@@ -1342,17 +1342,88 @@ class open_digraph:  # for open directed graph
         """
         return f1.copy().icompose(f2)
     
+    # def open_digraphs(self):
+    #     """
+    #     No input output
+    #     Returns:
+    #     List[open_digraph]
+    #     """
+    #     # Number of connected components and the dictionary of all the nodes ids with the id of the component
+    #     connected: Tuple[int, Dict[int, int]] = self.connected_components()
+
+    #     # Dictionnary of graph's id with its nodes 
+    #     digraphs_nodes: Dict[int, node] = {}
+
+    #     for node_id, connexion_id in connected[1].items():
+    #         if connexion_id in digraphs_nodes:
+    #             digraphs_nodes[connexion_id].append(self.get_node_by_id(node_id))
+    #         else:
+    #             digraphs_nodes[connexion_id] = [self.get_node_by_id(node_id)]
+    #         # No input output
+
+    #     # Final result
+    #     digraphs: List[open_digraph] = []
+    #     for connexion_nodes in digraphs_nodes.values():
+    #         digraphs.append(open_digraph(inputs=[], outputs=[], nodes=connexion_nodes))
+        
+    #     return digraphs        
+
     def open_digraphs(self):
         """
+        with input output
         Returns:
         List[open_digraph]
         """
-        connected = self.connected_components() #type Tuple[int, Dict[int, int]]
-        digraphs : List[open_digraph] = [open_digraph.empty()]
-        for co in range(connected[0]):
-            ...
-        return digraphs
+        # Number of connected components and the dictionary of all the nodes ids with the id of the component
+        connected: Tuple[int, Dict[int, int]] = self.connected_components()
+
+        # Dictionnary of graph's id with its nodes 
+        digraphs_nodes: Dict[int, List[List[int], List[int], List[node]]] = {}
+
+        for node_id, connexion_id in connected[1].items():
+            new_node: node = self.get_node_by_id(node_id)
+
+            if connexion_id in digraphs_nodes:
+                digraphs_nodes[connexion_id][2].append(new_node)
+            else:
+                digraphs_nodes[connexion_id] = [[], [], [new_node]]
+
+            # Try to add inputs
+            for parent_id in new_node.get_parents():
+                if connected[1][parent_id] != connexion_id: 
+                    parent = self.get_node_by_id(parent_id).copy()
+                    parent.set_parents({})
+                    parent.set_children({node_id:1})
+
+                    digraphs_nodes[connexion_id][0].append(parent_id)
+                    digraphs_nodes[connexion_id][2].append(parent)
+            
+            # Try to add outputs
+            for child_id in new_node.get_children():
+                if connected[1][child_id] != connexion_id: 
+                    child = self.get_node_by_id(child_id).copy()
+                    child.set_children({})
+                    child.set_parents({node_id:1})
+
+                    digraphs_nodes[connexion_id][1].append(child_id)
+                    digraphs_nodes[connexion_id][2].append(child)
+
+        # Starting output and input added
+        for inp in self.get_input_ids():
+            digraphs_nodes[connected[1][inp]][0].append(inp)
+        # Starting output and input added
+        for outp in self.get_output_ids():
+            digraphs_nodes[connected[1][outp]][1].append(outp)
+
+        # Final result
+        digraphs: List[open_digraph] = []
+        for connexion_nodes in digraphs_nodes.values():
+            digraphs.append(
+                open_digraph(connexion_nodes[0], 
+                            connexion_nodes[1], 
+                            connexion_nodes[2]))
         
+        return digraphs    
 
 class bool_circ(open_digraph):
     AND = '&'
@@ -1382,8 +1453,8 @@ if __name__ == '__main__':
 
     g1 = open_digraph.random(3, 9, inputs=1, outputs=2,  number_generator=(
         lambda: random.betavariate(1, 5)))
-    g.display(url=True)
-    g1.display(url=True)
+    #g.display(url=True)
+    #g1.display(url=True)
 
     # m = g.adjacency_matrix()
     # print(m)
@@ -1391,5 +1462,8 @@ if __name__ == '__main__':
 
     # print(g1 == g)
     g.icompose(g1)
-
-    g.display(url=True)
+    inp = g.open_digraphs()
+    print(g)
+    for f in inp:
+        print(f)
+    #g.display(url=True)
