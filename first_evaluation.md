@@ -1,4 +1,7 @@
-
+Members :
+    Arthur SAILLANT, 
+    Clement COURNIL-RABEUX,
+    Volodya ALEKSANYAN
 
 
 ## Session 3 :
