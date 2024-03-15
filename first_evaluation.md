@@ -226,7 +226,7 @@ graph_from_adjacency_matrix
         n = len(matrix)
         g = cls.empty()
         for i in range(n):
-            g.add_node(label=f"n{i}")
+            g.add_node(label="n{}".format(i))
         for i in range(n):
             for j in range(n):
                 for _ in range(matrix[i][j]):
@@ -563,14 +563,138 @@ class open_digraph:
 
 ### Exercise 4 :
 
+At fist, we did not understand the instructions, we looked for the strongly connected part.
+We discovered a the last moment that we simply had to find the disjointed parts. 
+
+The algorithm may therefore not be optimal because we didnot have time to discuss.
+
 connected_components
-[source code](./modules/open_digraph.py#connected_components)
+```py
+class open_digraph:
+    ...
+    def connected_components(self) -> Tuple[int, Dict]:
+        """
+            Determines the connected components of the directed graph.
+            
+        Returnsa a Tuple[int, Dict]: A tuple containing two elements:
+            - The number of connected components in the graph.
+            - A dictionary mapping each node ID to its corresponding component ID.
+        """
+        # Initialize component IDs for each node
+        componant_id = {n: i for i, n in enumerate(self.get_node_ids())}
 
-[Test source code](./tests/open_digraph_test.py#test_connected_components)
+        # Determine connected components
+        changed = True
+        while changed:
+            changed = False
+            for nodeid in componant_id:
+                # Check children for component ID updates
+                for c_id in self[nodeid].get_children():
+                    if componant_id[c_id] < componant_id[nodeid]:
+                        changed = True
+                        componant_id[nodeid] = componant_id[c_id]
 
+                # Check parents for component ID updates
+                for p_id in self[nodeid].get_parents():
+                    if componant_id[p_id] < componant_id[nodeid]:
+                        changed = True
+                        componant_id[nodeid] = componant_id[p_id]
+
+        # Reassign component IDs to ensure consecutive integers starting from 0
+        id_usesed_for_componant_id = {}
+        count = 0
+        for k in componant_id.values():
+            if k not in id_usesed_for_componant_id:
+                id_usesed_for_componant_id[k] = count
+                count += 1
+        componant_id = {k: id_usesed_for_componant_id[v] for k, v in componant_id.items()}
+
+        return (count, componant_id)
+```
+
+[source code](./modules/open_digraph.py#1487)
+
+[Test source code](./tests/open_digraph_test.py#450)
+
+[source code of stronglyconnected componant](./modules/open_digraph.py#1262)
 
 ### Exercise 5 :
 
 open_digraph
-[source code](./modules/open_digraph.py#open_digraph)
 
+```py
+class open_digraph:
+    ...
+    def open_digraphs(self):
+        """
+        Decomposes a directed graph into open digraphs with inputs and outputs.
+        
+        See extract_sub_graph
+        
+        This function decomposes a directed graph into a list of open digraphs, each containing
+        inputs and outputs. It first identifies strongly connected components in the graph and then
+        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
+        based on the connections between nodes.
+
+        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
+
+        Notes:
+            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
+            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
+            - The resulting list contains open digraphs, which can be used independently or together for further computations.
+
+        """
+        # Number of connected components and the dictionary of all the nodes ids with the id of the component
+        # connected : Dict[int, int]
+        _, connected = self.connected_components()
+        # Dictionnary of graph's id with its nodes
+        digraphs_nodes: Dict[int, List[List[int], List[int], List[node]]] = {}
+
+        for node_id, connexion_id in connected.items():
+            new_node: node = self.get_node_by_id(node_id).copy()
+            if connexion_id in digraphs_nodes:
+                digraphs_nodes[connexion_id][2].append(new_node)
+            else:
+                digraphs_nodes[connexion_id] = [[], [], [new_node]]
+
+            # Try to add inputs
+            for parent_id in new_node.get_parents():
+                if connected[parent_id] != connexion_id:
+                    parent = self.get_node_by_id(parent_id).copy()
+                    parent.set_parents({})
+                    parent.set_children({node_id: 1})
+
+                    digraphs_nodes[connexion_id][0].append(parent_id)
+                    digraphs_nodes[connexion_id][2].append(parent)
+
+            # Try to add outputs
+            for child_id in new_node.get_children():
+                if connected[child_id] != connexion_id:
+                    child = self.get_node_by_id(child_id).copy()
+                    child.set_children({})
+                    child.set_parents({node_id: 1})
+
+                    digraphs_nodes[connexion_id][1].append(child_id)
+                    digraphs_nodes[connexion_id][2].append(child)
+
+        # Starting output and input added
+        for inp in self.get_input_ids():
+            digraphs_nodes[connected[inp]][0].append(inp)
+        # Starting output and input added
+        for outp in self.get_output_ids():
+            digraphs_nodes[connected[outp]][1].append(outp)
+
+        # Final result
+        digraphs: List[open_digraph] = []
+        for connexion_nodes in digraphs_nodes.values():
+            digraphs.append(
+                open_digraph(connexion_nodes[0],
+                             connexion_nodes[1],
+                             connexion_nodes[2]))
+
+        return digraphs
+```
+
+[source code](./modules/open_digraph.py#)
+
+[Test source code](./tests/open_digraph_test.py#507) and [Test extract](./tests/open_digraph_test.py#450)
