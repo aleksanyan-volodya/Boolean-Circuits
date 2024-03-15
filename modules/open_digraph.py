@@ -1309,12 +1309,6 @@ class open_digraph:  # for open directed graph
                 final_result.update(res)
                 count_componant += 1
         return (count_componant, final_result)
-    
-    def connected_components(self) :
-        
-        
-        
-        ...
 
     def icompose(self, f1):
         """
