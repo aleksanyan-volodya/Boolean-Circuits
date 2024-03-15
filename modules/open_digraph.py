@@ -19,7 +19,7 @@ except:
     from .matrix import random_matrix
 
 warnings.filterwarnings("always", module=__name__)
-log.basicConfig(format='%(levelname)s:%(message)s', level=log.DEBUG)
+log.basicConfig(format='%(levelname)s:%(message)s', level=log.CRITICAL)
 
 SUP = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶",
@@ -92,43 +92,38 @@ class node:
         del self.__parents
 
     # Getters
-    def get_id(self):
-        return self.__id
+    def get_id(self): return self.__id
 
-    def get_label(self):
-        return self.__label
+    def get_label(self): return self.__label
 
     def get_parents(self):
-        """
-        return a referance to __parents
-        """
+        """returns a reference to __parents"""
         return self.__parents
 
     def get_children(self):
-        """
-        return a referance to __children
-        """
+        """returns a reference to __children"""
         return self.__children
 
     def get_info(self):
         """
-        get (__id, __label, __parents, __clidren)
+        returns the information of the node
+
+        usage :
+        node_id, label, parents, childs = node.get_info()
         """
         return self.get_id(), self.get_label(), self.get_parents(), self.get_children()
 
-    # Copy the node
-
     def copy(self):
-        """
-        returns a copy of the node
-        """
+        """returns a copy of the node"""
         i, l, p, c = self.get_info()
+        # no need to .copy dict because did in node__init__
+        # (even we should imo)
         copyClass = node(i, l, p, c)
         return copyClass
 
     # Setters
 
-    # return self juste to compose setters
+    # return self to compose setters
     # ex: n.set_id(1).set_label("one")
 
     def set_id(self, id):
@@ -147,40 +142,54 @@ class node:
         self.__children = children
         return self
 
-    # Adding nodes
+    def __log_and_raise_key_error(self, other_id, k, rel):
+        """rel = \"parent\" or \"child\""""
+        node_id, label, _, _ = self.get_info()
+        s = f"The node {label} (id: {node_id}) doesn't have a {rel} with id {other_id}"
+        log.debug(f"The {rel} id {other_id} is not find in " + repr(self))
+        raise KeyError(s) from k
 
-    def __add_parent_or_child_id_aux(self, key, fget):
+    # strategy pattern
+    def __add_parent_or_child_id_aux(self, key: int, fget: Callable[[], Dict]):
         """
-        given a getter function, it will increase the the value of the @key
-        raise @KeyError if the key does not exists
+        Auxiliary function. Increase/set to one the key of a dict given a getter function
+        :fget: fun () -> Dict[int,int]
+        :raises KeyError: if the key does not exists
         """
         if key in fget().keys():
             fget()[key] += 1
         else:
             fget()[key] = 1
 
-    def add_parent_id(self, parent_id):
+    def add_parent_id(self, parent_id: int) -> None:
         """
-        Adds the id @parent_id to __parents
+        Adds/increase the parent_id in nodes' parents 
         @parent_id : int
         raise @KeyError if the key does not exists
         """
-        self.__add_parent_or_child_id_aux(parent_id, self.get_parents)
+        try:
+            self.__add_parent_or_child_id_aux(parent_id, self.get_parents)
+        except KeyError as k:
+            self.__log_and_raise_key_error(parent_id, k, "parent")
 
-    def add_child_id(self, child_id):
+    def add_child_id(self, child_id: int) -> None:
         """
-        Adds the id @child_id to __children
+        Adds/increase the child_id in nodes' childs 
         @child_id : int
-        raise @KeyError if the key does not exists
+        raises @KeyError if the key does not exists
         """
-        self.__add_parent_or_child_id_aux(child_id, self.get_children)
+        try:
+            self.__add_parent_or_child_id_aux(child_id, self.get_children)
+        except KeyError as k:
+            self.__log_and_raise_key_error(child_id, k, "child")
 
-    # Removing nodes
-
-    def __remove_parent_or_child_once_aux(self, key, fget):
+    # strategy pattern
+    def __remove_parent_or_child_once_aux(self, key, fget: Callable[[], Dict]):
         """
-        given a getter function, it will decrease or delete the the value of the @key
-        raise @KeyError if the key does not exists
+        Auxiliary function
+        Decrease/delete the key of a dict given a getter function
+        @fget : fun () -> Dict[int,int] 
+        raises @KeyError if the key does not exists
         """
         id = int(key)
         if fget()[id] <= 1:
@@ -190,17 +199,14 @@ class node:
 
     def remove_parent_once(self, parent_id):
         """
-        Remove a multipilicity of @parent_id node
-        @parent_id : the id of the parent
-
-        @raise KeyError - if the id doesnt exist
+        Decrease/delete the parent_id in nodes' parents 
+        @parent_id : int
+        raises KeyError if the key does not exists
         """
         try:
             self.__remove_parent_or_child_once_aux(parent_id, self.get_parents)
         except KeyError as k:
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{str(self)}"
-            # log.exception(s)
-            raise KeyError(s) from k
+            self.__log_and_raise_key_error(parent_id, k, "parent")
 
     def remove_child_once(self, child_id):
         """
@@ -212,63 +218,51 @@ class node:
         try:
             self.__remove_parent_or_child_once_aux(child_id, self.get_children)
         except KeyError as k:
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a child with id {id}\n{str(self)}"
-            # log.exception(s)
-            raise KeyError(s) from k
+            self.__log_and_raise_key_error(child_id, k, "child")
 
     def remove_parent_id(self, parent_id):
         """
-        Remove the @parent_id node
-        @parent_id : the id of the parent
-
-        @raise KeyError - if the id doesnt exist
+        Completely remove the @parent_id node
+        parent_id : the id of the parent
+        raises KeyError - if the id doesnt exist
         """
-        id = int(parent_id)
-        if (not id in self.get_parents()):
-            s = f"The node {self.get_label()} (id: {self.get_id()}) doesn't have a parent with id {id}\n{self.__str__()}"
-            # log.exception(s)
-            raise KeyError(s)
-        del self.get_parents()[id]
+        p_id = int(parent_id)  # duck typing
+        try:
+            del self.get_parents()[p_id]
+        except KeyError as k:
+            self.__log_and_raise_key_error(parent_id, k, "parent")
 
     def remove_child_id(self, child_id):
         """
-        Remove the @child_id node
-        @child_id : the id of the child
-
-        @raise KeyError - if the id doesnt exist
+        Completely remove the @child_id node
+        child_id : the id of the child
+        raises KeyError - if the id doesnt exist
         """
         c_id = int(child_id)
-        if (c_id not in self.get_children()):
-            s = f"The node {self.get_label()} (c_id: {self.get_id()}) doesn't have a child with id {c_id}\n{str(self)}"
-            # log.exception(s)
-            raise KeyError(s)
-        del self.get_children()[c_id]
+        try:
+            del self.get_children()[c_id]
+        except KeyError as k:
+            self.__log_and_raise_key_error(child_id, k, "child")
 
-    def indegree(self):
-        """
-        Calculate the incoming degree of the node.
-        """
+    def indegree(self) -> int:
+        """Number of incoming edge"""
         return sum(self.get_parents().values())
 
-    def outdegree(self):
-        """
-        Calculate the outgoing degree of the node.
-        """
+    def outdegree(self) -> int:
+        """Number of outcoming edge"""
         return sum(self.get_children().values())
 
-    def degree(self):
-        """
-        Calculate the total degree of the node (incoming + outgoing).
-        """
+    def degree(self) -> int:
+        """Number of in and outcoming edge"""
         return self.indegree() + self.outdegree()
 
-    def is_and(self): return self.get_label() == bool_circ.AND
-    def is_or(self): return self.get_label() == bool_circ.OR
-    def is_not(self): return self.get_label() == bool_circ.NOT
-    def is_copy(self): return self.get_label() == bool_circ.COPY
-    def is_zero(self): return self.get_label() == bool_circ.ZERO
-    def is_one(self): return self.get_label() == bool_circ.ONE
-    def is_xor(self): return self.get_label() == bool_circ.XOR
+    def is_and(self) -> bool: return self.get_label() == bool_circ.AND
+    def is_or(self) -> bool: return self.get_label() == bool_circ.OR
+    def is_not(self) -> bool: return self.get_label() == bool_circ.NOT
+    def is_copy(self) -> bool: return self.get_label() == bool_circ.COPY
+    def is_zero(self) -> bool: return self.get_label() == bool_circ.ZERO
+    def is_one(self) -> bool: return self.get_label() == bool_circ.ONE
+    def is_xor(self) -> bool: return self.get_label() == bool_circ.XOR
 
 
 class open_digraph:  # for open directed graph
@@ -295,13 +289,9 @@ class open_digraph:  # for open directed graph
         self.__nodes = {node.get_id(): node.copy() for node in nodes}
 
     @classmethod
-    def empty(cls):
-        """
-        Create an empty graph
-        """
-        return cls([], [], [])
+    def empty(cls): return cls([], [], [])
 
-    def __str__(self):
+    def __str__(self) -> str:
         i, o, n = self.get_info()
         t = " "*4
         input_str = f"Inputs: {i}"
@@ -309,14 +299,15 @@ class open_digraph:  # for open directed graph
         nodes_str = f"\n{t}".join([str(node) for node in n.values()])
         return f"{input_str}\n{output_str}\nNodes:\n{t}{nodes_str}"
 
+    # for debugging
     def __repr__(self) -> str:
         t = " "*4
         i, o, n = self.get_info()
         nstr = f"\n{t}".join(map(repr, n.values()))
-        return f"open_digraph {{{t}__inputs : {i}; {t}__outputs : {o};{t}__nodes : {t};" + nstr + "}"
+        return f"open_digraph {{__inputs : {i}; __outputs : {o};__nodes : " + nstr + "}"
 
     # TODO match case ?
-    def __contains__(self, other):
+    def __contains__(self, other) -> bool:
         # case of an id
         if isinstance(other, int):
             return other in self.get_node_ids()
@@ -326,7 +317,8 @@ class open_digraph:  # for open directed graph
         else:
             False
 
-    def __eq__(self, other):
+    # strict equality
+    def __eq__(self, other) -> bool:
         if not isinstance(other, open_digraph):
             return False
         return (
@@ -355,12 +347,10 @@ class open_digraph:  # for open directed graph
         if isinstance(args, slice):
             # begin, end, step
             b, e, s = args.start, args.stop, args.step
-            assert (s is None)
-            #  "the statement graph[a:b:X], is not supported, please use graph[a:b]"
+            assert s is None, "the statement graph[a:b:X], is not supported, please use graph[a:b]"
             parent: node | list[node] = self.get_nodes() if b is None else b
             child: node | list[node] = self.get_nodes() if e is None else e
             return parent, child
-
         # graph[key]
         elif isinstance(args, int):  # only one
             key = int(args)
@@ -373,10 +363,11 @@ class open_digraph:  # for open directed graph
         elif isinstance(args, tuple):  # and and len(args) > 0
             # same as list(self.__getitem__(a) for a in args)
             return list(self[a] for a in args)
-
         else:
             raise TypeError("Expected int, empty tuple,"
-                            "tuple or slice (without step)")
+                            "tuple or slice (without step) "
+                            f"got : {type(args)}"
+                            )
 
     def __setitem__(self, key: int, value: node):
         """
@@ -393,15 +384,19 @@ class open_digraph:  # for open directed graph
 
     def __edge_modifier_helper(self, other, fsrc_modifier, fdst_modifier):
         """
-        modifies the graph
+        Auxiliary function.
+        modifies an edge of the graph given modifiers
+        sees __iadd__ and __isub__
+
         Exemples :
+        ```
         g += a, b # adds en edge from a to b
         g += a, [b,c] # adds en edge from, a to b, a to c
         g += [a, b], c # adds en edge from, a to c, b to c
         g += [a, b], [c, d] # cartesian product
 
         g += g[a:b] # adds en edge from a to b
-
+        ```
         args :
             self += other
             where other = a, b
@@ -461,57 +456,59 @@ class open_digraph:  # for open directed graph
         """returns a reference to the list"""
         return self.__outputs
 
-    def get_id_node_map(self) -> Dict[int, node]:
-        return self.__nodes
+    def get_id_node_map(self) -> Dict[int, node]: return self.__nodes
 
-    def get_nodes(self):
+    def get_nodes(self) -> List[node]:
         return list(self.get_id_node_map().values())
 
-    def get_node_ids(self):
+    def get_node_ids(self) -> List[int]:
         return list(self.get_id_node_map().keys())
 
-    def get_node_by_id(self, key: int):
+    def get_node_by_id(self, key: int) -> node:
         """
-        could use graph[key]
-        @raise KeyError si pas trouvé
+        Returns a reference to the node with the id :key:
+        :raises: if the id is not found
         """
-        if key not in self.get_node_ids():
-            s = f"The node with id: {key} was not found in graph :\n{repr(self)}"
-            # log.exception(s)
-            raise KeyError(s)
-        return self.get_id_node_map()[key]
+        try:
+            return self.get_id_node_map()[key]
+        except KeyError as k:
+            s = f"The node with id: {key} was not found in graph : {repr(self)}"
+            log.debug(
+                f"The node with id {key} was not found in \n{repr(self)}")
+            raise KeyError(s) from k
 
     def get_nodes_by_ids(self, *id_list):
         """
-        @raise KeyError if one of them is not found
+        Returns references to nodes with the ids :id_list:
+        :raises: KeyError if an id is not found
         """
         return self[tuple(*id_list)]
 
     def get_node_ids_nor_input_nor_output(self) -> List[int]:
-        """
-        Returns:
-        List[int] : list of node ids that are nor input nor output
-        """
-        return list(set(self.get_node_ids())-set(self.get_input_ids())-set(self.get_output_ids()))
+        """Returns nodes ids that are not input or output"""
+        nodes_ids = self.get_node_ids()
+        inputs_ids = self.get_input_ids()
+        outputs_ids = self.get_output_ids()
+        return list(set(nodes_ids)-set(inputs_ids)-set(outputs_ids))
 
     def get_info(self):
         """
-        returns tuple(inputs, outputs, nodes)
-        i, o, n = self.get_info()
+        returns the information of the grap
+
+        usage :
+        inputs, outputs, nodes = graph.get_info()
         """
         return self.get_input_ids(), self.get_output_ids(), self.get_id_node_map()
 
     def copy(self):
-        """
-        Returns a copy of the graph
-        """
+        """Returns a copy of the graph"""
         i, o, n = self.get_info()
         copyClass = open_digraph(i.copy(), o.copy(), list(n.values()).copy())
         return copyClass
 
     def new_id(self):
         """
-        Returns a new ID that doesn't occure in the graph's nodes
+        Returns an ID that isnt in the graph
         """
         return max(self.get_node_ids(), default=-1)+1
 
@@ -531,40 +528,36 @@ class open_digraph:  # for open directed graph
 
     # Adding elements in the graph
     def add_input_id(self, input_id: int):
-        """
-        Adds a new input id in the graph
-        """
+        """Set the node @input_id as an input"""
         # ? TODO safing
         # Do we consider the case when we want to add an id wich as no node in the graph ?
         # + can add it twice
         self.get_input_ids().append(int(input_id))
         return
-        
+
     def add_input_node(self, child_id: int) -> None:
-        """
-        TODO Docu
-        """
-        n = self.add_node()
-        self += self[n:child_id]
-        self.add_input_id(n)
+        """Adds a new node which is an input pointing to the node with id :child_id:"""
+        if isinstance(child_id, node):
+            child_id = child_id.get_id()
+        new_id = self.add_node()
+        self += self[new_id:child_id]
+        self.add_input_id(new_id)
 
     def add_output_id(self, output_id: int):
-        """
-        Adds a new output id in the graph
-        """
+        """Set the node @output_id as an output"""
         # ? TODO safing
         self.get_output_ids().append(int(output_id))
-        
+
     def add_output_node(self, parent_id: int) -> None:
-        """
-        TODO Docu
-        """
+        """Adds a new node which is an output pointed by the node with id :parent_id:"""
         n = self.add_node()
         self += self[parent_id:n]
         self.add_output_id(n)
 
     def add_node(self, label="", parents=None, children=None):
         """
+        Adds a new node in the graph
+
         label : label of the new node
         parents : maps a parent of the new node to its multiplicity
         children: maps a child of the new node to its multiplicity
@@ -581,7 +574,7 @@ class open_digraph:  # for open directed graph
         new_id = self.new_id()
         N = node(new_id, label, parents={}, children={})
         self[new_id] = N
-
+        # linking edges
         try:
             for par, mul in parents.items():
                 for _ in range(mul):
@@ -589,33 +582,34 @@ class open_digraph:  # for open directed graph
             for chi, mul in children.items():
                 for _ in range(mul):
                     self += self[new_id:chi]
-
         except KeyError as k:
             s = f"error while adding the node {repr(N)}"
             raise KeyError(s) from k
-
         return new_id
 
     def add_edge(self, src: int, tgt: int):
         """
+        Adds an edge between :src: and :tgt:
         @src : parent ID
         @tgt : child ID
 
-        @raise KeyError - if one of the two IDs doesnt exist in the graph
+        raises KeyError - if one of the two IDs doesnt exist in the graph
         """
         src, tgt = int(src), int(tgt)
         self += self[src:tgt]
 
     def add_edges(self, edges):
         """
-        @edges : parent_node*child_node list
+        Adds a list of edge
 
-        @raise KeyError - if an ID isn't in the graph
+        :edges: list of oais (source -> target)
+        :raises: KeyError - if an ID isn't in the graph
         """
         try:
             for src, tgt in edges:
                 self += self[src: tgt]
         except KeyError as e:
+            # better for debugging
             raise KeyError from e
 
     # Remove elements from the graph
@@ -624,7 +618,8 @@ class open_digraph:  # for open directed graph
         """
         Adds a new input id in the graph
         (the node is not removed from the graph)
-        @Raise ValueError if not found
+        
+        raises ValueError if not found
         """
         try:
             self.get_input_ids().remove(input_id)
@@ -733,12 +728,15 @@ class open_digraph:  # for open directed graph
 
     def is_well_formed(self):
         """
-        Returns True if the Graph respects the all the criterias
+        Checks if the Graph respects the all the criterias
+        
+        1) input and output node must be in the graph
+        2) input node single child and no parent
+        3) output node single parent and no children
+        4) each key in nodes corresponds to a node which has the key as id
+        5) same multiplicity each side of an edge
         """
-        # TODO make if cleaner
-        # Test case 1 : inputs
-
-        # input  and  output  node  must  be  in  the  graph
+        # input and output node must be in the graph
         for inp in self.get_input_ids():
             if inp not in self:
                 log.debug(f"input id:{inp} not in the graph")
@@ -800,7 +798,6 @@ class open_digraph:  # for open directed graph
                     return False
         return True
 
-    # Creating graph with ...
     def add_inputs_outputs(self, inputs=0, outputs=0):
         """
         TODO Docu
@@ -990,7 +987,7 @@ class open_digraph:  # for open directed graph
             name = "{}".format(n.get_id())
             sup = f"({name})" if verbose else ""
             lab = "[label=\"{}\"]".format(n.get_label() + sup)
-            fichier.write("\t" + name + lab  + ";\n")
+            fichier.write("\t" + name + lab + ";\n")
 
         fichier.write("\n\t// Inputs and outputs\n")
         for inp in inputs:
@@ -1258,6 +1255,7 @@ class open_digraph:  # for open directed graph
     def connected_components(self):
         l = []
         visited = set()
+
         def Dfs1(start: node):
             visited.add(start.get_id())
             for c in start.get_children().keys():
@@ -1272,6 +1270,7 @@ class open_digraph:  # for open directed graph
         final = []
         for n in l:
             res = []
+
             def Dfs2(start: node):
                 visited.add(start.get_id())
                 for p in start.get_parents().keys():
@@ -1286,8 +1285,8 @@ class open_digraph:  # for open directed graph
             for elem in com:
                 res[elem] = i
         return (len(final), res)
-        
-    def icompose(self,f1):
+
+    def icompose(self, f1):
         """
         TODO Docu
         TODO Tests
@@ -1311,13 +1310,14 @@ class open_digraph:  # for open directed graph
         else:
             Max: int = M2
             Min: int = self.min_id()
-        
-        # Shift all ids of self so there is no conflict 
+
+        # Shift all ids of self so there is no conflict
         self.shift_indices(Max-Min+1)
 
         inputs = self.get_input_ids().copy()
         outputs = f.get_output_ids().copy()
-        assert len(inputs) == len(outputs), "The graph must have the same amount of inputs as the other's outputs"
+        assert len(inputs) == len(
+            outputs), "The graph must have the same amount of inputs as the other's outputs"
 
         self.get_id_node_map().update(f.get_id_node_map())
 
@@ -1335,6 +1335,7 @@ class open_digraph:  # for open directed graph
         self.set_inputs(f.get_input_ids())
 
         return self
+
     @classmethod
     def compose(cls, f1, f2):
         """
