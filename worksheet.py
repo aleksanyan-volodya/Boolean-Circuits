@@ -9,7 +9,7 @@ if True:  # for not moving during formatting
 
 import inspect
 
-nodein = od.node(0, "", {}, {1: 1})
+nodein = od.node(0, "in", {}, {1: 1})
 node1 = od.node(1, "uno", {4: 4}, {2: 2})
 node2 = od.node(2, "dos", {1: 1}, {3: 3})
 node3 = od.node(3, "tre", {2: 2}, {4: 4, 5: 1})
