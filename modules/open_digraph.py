@@ -19,7 +19,7 @@ except:
     from .matrix import random_matrix
 
 warnings.filterwarnings("always", module=__name__)
-log.basicConfig(format='%(levelname)s:%(message)s', level=log.CRITICAL)
+log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 
 SUP = {
     "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶",
@@ -287,6 +287,8 @@ class open_digraph:  # for open directed graph
         self.__outputs = outputs.copy()
         # self.nodes: <int,node> dict
         self.__nodes = {node.get_id(): node.copy() for node in nodes}
+        if not self.is_well_formed():
+            log.warning("The created graph isnt well formed")
 
     @classmethod
     def empty(cls): return cls([], [], [])
@@ -981,25 +983,26 @@ class open_digraph:  # for open directed graph
         print("Saving in " + filename + "...", end="")
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
-        inputs, outputs, _ = self.get_info()
+        inputs, outputs, nodes = self.get_info()
         fichier.write("\t// Inputs and outputs declaration :\n")
         # transparent nodes for inputs and outputs
-        st_str = "\tstart[label=\"\", shape=plaintext];\n"
-        end_str = "\tend[label=\"\", shape=plaintext];\n"
+        st_str = "\tstart[label=\"\", shape=plaintext, color=blue];\n"
+        end_str = "\tend[label=\"\", shape=plaintext, color=red];\n"
         fichier.write(st_str if inputs else "")
         fichier.write(end_str if outputs else "")
         fichier.write("\n\t// Nodes declaration :\n")
-        for n in self.get_nodes():
+        for nid, n in nodes.items():
             name = "{}".format(n.get_id())
             sup = f"({name})" if verbose else ""
-            lab = "[label=\"{}\"]".format(n.get_label() + sup)
+            color = ", color=blue" if nid in inputs else ", color=red" if nid in outputs else ""
+            lab = "[label=\"{}\"{}]".format(n.get_label() + sup, color)
             fichier.write("\t" + name + lab + ";\n")
 
         fichier.write("\n\t// Inputs and outputs\n")
         for inp in inputs:
-            fichier.write(f"\tstart -> {inp};\n")
+            fichier.write(f"\tstart -> {inp}[color=blue];\n")
         for out in outputs:
-            fichier.write(f"\t{out} -> end;\n")
+            fichier.write(f"\t{out} -> end[color=red];\n")
         fichier.write("\n\t// Nodes :\n")
         for src_id, _ in self.get_id_node_map().items():
             # each child appears its multiplicity of times
@@ -1012,7 +1015,8 @@ class open_digraph:  # for open directed graph
         fichier.close()
         print("\033[92mSuccesfully saved\033[0m")
 
-    def from_dot_file(self, dotfilename: str):
+    @classmethod
+    def from_dot_file(cls, dotfilename: str):
         """
         which reads a .dot file and creates an open_digraph from it
         """
@@ -1566,6 +1570,45 @@ class bool_circ(open_digraph):
             if node.is_copy() and node.indegree != 1:
                 return False
         return not (self.is_cyclic())
+    
+    @classmethod
+    def empty(cls):
+        return bool_circ(open_digraph.empty())
+    
+    def save_as_dot_file(self, filename:str, verbose=False):
+        if not filename.endswith(".dot"):
+            filename = filename + ".dot"
+        print("Saving in " + filename + "...", end="")
+        fichier = open(filename, "w")
+        fichier.write("digraph {\n")
+        inputs, outputs, nodes = self.get_info()
+        def do_it(collect, color="", plaintext=True):
+            for n in collect:
+                nid, lab, _, _ = self[n].get_info()
+                st_str = "\t{}[label=\"{}\"".format(nid,lab)
+                if plaintext: st_str += ", shape=plaintext"
+                elif color : st_str += f", color={color}"
+                if color : st_str += f", fontcolor={color}"
+                st_str += "];\n"
+                fichier.write(st_str)
+        do_it(inputs, color='blue', plaintext=True)
+        do_it(outputs, color='red', plaintext=False)
+        for node in nodes.values():
+            if node.get_id() in inputs or node.get_id() in outputs : 
+                continue
+            s = "{}[label=\"{}\", shape=circle"
+            if node.is_copy() : 
+                s += ", width=0.2" 
+            s += "];\n"
+            fichier.write(s.format(node.get_id(), node.get_label()))
+        for node in nodes.values():
+            for c in node.get_children():
+                fichier.write("{} -> {};\n".format(node.get_id(), c))
+        
+        fichier.write("}\n")
+        fichier.close()
+        print("\033[92mSuccesfully saved\033[0m")
+
 
 
 if __name__ == '__main__':
