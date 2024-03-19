@@ -10,10 +10,8 @@ class bool_circ(open_digraph):
         super().__init__(inputs, outputs, list(nodes.values()))
 
     def is_well_formed(self):
-        for node in self.get_nodes():
-            if node.is_copy() and node.indegree != 1:
-                return False
-        return not (self.is_cyclic())
+        from .graph_checker import Checker
+        return Checker(self).perform() and not (self.is_cyclic())
     
     @classmethod
     def empty(cls):

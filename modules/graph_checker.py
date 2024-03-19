@@ -1,0 +1,142 @@
+
+import logging as log
+from .open_digraph import open_digraph
+from .boolean_circuit import bool_circ
+from .node_class import node
+
+class Checker:
+    __graph : open_digraph | bool_circ = None
+    
+    def perform(self):
+        if isinstance(self.__graph, open_digraph):
+            return self.__is_well_formed_open_digraph()
+        elif isinstance(self.__graph, bool_circ):
+            return self.__is_well_formed_bool_circ()
+        else:
+            t = type(self.__graph)
+            raise RuntimeError("Doesnt how to check is a {} is well formed".format(t))
+    
+    def __init__(self, graph: open_digraph | bool_circ):
+        self.__graph = graph
+        return
+            
+    def __input_and_output_in(self) -> bool:
+        for inp in self.__graph.get_input_ids():
+            if inp not in self.__graph:
+                log.debug(f"input id:{inp} not in the graph")
+                return False
+        for out in self.__graph.get_output_ids():
+            if out not in self.__graph:
+                log.debug(f"output id:{inp} not in the graph")
+                return False
+        return True
+    
+    def __inputs_single_child(self) -> None:
+        for inp in self.__graph.get_input_ids():
+            node_imp = self.__graph[inp]
+            rep = repr(node_imp)
+            if len(node_imp.get_parents()) != 0:
+                print(node_imp.get_parents())
+                log.debug(f"input {rep} should not have a parent")
+                return False
+            if len(node_imp.get_children()) != 1:
+                log.debug(f"input {rep} should have only one child")
+                return False
+            if sum(node_imp.get_children().values()) != 1:
+                log.debug(f"input {rep} child'mul must be 1")
+                return False
+        return True
+    
+    def __outputs_single_parents(self) -> None:
+        for out in self.__graph.get_output_ids():
+            node_out = self.__graph[out]
+            rep = repr(node_out)
+            if len(node_out.get_children()) != 0:
+                log.debug(f"output {rep} should not have a children")
+                return False
+            if len(node_out.get_parents()) != 1:
+                log.debug(f"output {rep} should have only one parent")
+                return False
+            if sum(node_out.get_parents().values()) != 1:
+                log.debug(f"output {rep} parent'mul must be 1")
+                return False
+        return True
+    
+    def __consistent_id_node_mapping(self):
+        for k, n in self.__graph.get_id_node_map().items():
+            if k != n.get_id():
+                log.debug(f"{k}does not correspond to {repr(n)}")
+                return False
+        return True
+    
+    def __consistent_edges(self):
+        for n in self.__graph.get_nodes():
+            num = n.get_id()
+            for c, mul in n.get_children().items():
+                p = self.__graph[c].get_parents()
+                if (num not in p or p[num] != mul):
+                    log.debug(f"Two nodes are linked but multiplicity does not correlate "
+                              f"{repr(n)} parent of {repr(self.__graph[c])}")
+                    return False
+            for p, mul in n.get_parents().items():
+                c = self.__graph[p].get_children()
+                if (num not in c or c[num] != mul):
+                    log.debug(f"Two nodes are linked but multiplicity does not correlate "
+                              f"{repr(n)} child of {repr(self.__graph[p])}")
+                    return False
+        return True
+    
+    def __is_well_formed_open_digraph(self):
+        assert self.__graph is not None
+        what_to_check = [
+            # input and output node must be in the graph
+            self.__input_and_output_in,
+            # input node single child and no parent
+            self.__inputs_single_child,
+            # output node single parent and no children
+            self.__outputs_single_parents,
+            # each key in nodes corresponds to a node which has the key as id
+            self.__consistent_id_node_mapping,
+            # same multiplicity each side of an edge
+            self.__consistent_edges,
+        ]
+        return self.check(what_to_check)
+        
+    def __has_boolean_nodes(self):
+        type_node_cheker = [ 
+            node.is_and,
+            node.is_or,
+            node.is_not,
+            node.is_copy,
+            node.is_zero,
+            node.is_one,
+            node.is_xor,
+        ]
+        for xnode in self.__graph.get_nodes():
+            if len([check(xnode) for check in type_node_cheker]) == 0:
+                log.debug("A node should be a boolean node, got {}".format(xnode.get_label()))
+                return False
+        return True
+            
+    def check(self, what_to_check):
+        for check in what_to_check :
+            if not check() :
+                return False
+        return True
+    
+    def __copy_node_degree(self):
+        for node in self.__graph.get_nodes():
+            if node.is_copy() and node.indegree != 1:
+                return False
+    
+    def __is_well_formed_bool_circ(self):
+        
+        what_to_check = [
+            self.__is_well_formed_open_digraph,
+            self.__has_boolean_nodes,
+            self.__copy_node_degree,
+        ]
+
+        return self.check(what_to_check)
+        
+        
