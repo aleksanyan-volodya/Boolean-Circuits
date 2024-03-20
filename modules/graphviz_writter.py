@@ -1,6 +1,15 @@
-from .open_digraph import open_digraph
-from .node_class import node
-from .boolean_circuit import bool_circ
+try:
+    from open_digraph import open_digraph
+except:
+    from .open_digraph import open_digraph
+try:
+    from node_class import node
+except:
+    from .node_class import node
+try:
+    from boolean_circuit import bool_circ
+except:
+    from .boolean_circuit import bool_circ
 from io import TextIOWrapper
 from typing import Callable, Dict
 

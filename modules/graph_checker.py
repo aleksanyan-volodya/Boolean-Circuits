@@ -1,8 +1,17 @@
 
 import logging as log
-from .open_digraph import open_digraph
-from .boolean_circuit import bool_circ
-from .node_class import node
+try:
+    from open_digraph import open_digraph
+except:
+    from .open_digraph import open_digraph
+try:
+    from node_class import node
+except:
+    from .node_class import node
+try:
+    from boolean_circuit import bool_circ
+except:
+    from .boolean_circuit import bool_circ
 
 
 class Checker:

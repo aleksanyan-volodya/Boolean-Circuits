@@ -23,8 +23,10 @@ log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 
 # TODO Surcharge d'operateur ?
 
-from .node_class import node
-
+try:
+    from node_class import node
+except:
+    from .node_class import node
 
 class open_digraph:  # for open directed graph
     # TODO Sets ?
