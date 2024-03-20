@@ -18,14 +18,11 @@ class GraphSaver:
     node_format: Dict[str | Callable, Dict[str, str]]
     """
     lambda node : condition or label equality ->
-    Graphviz atribute : value 
+    Graphviz atribute : value
     """
 
-    def get_graph(self):
-        return self.__graph
-
-    def __init__(self, graph: open_digraph | bool_circ, filename:str, verbose:bool=True,
-                 node_format: Dict[str | Callable, Dict[str, str]]=None,
+    def __init__(self, graph: open_digraph | bool_circ, filename: str, verbose: bool = True,
+                 node_format: Dict[str | Callable, Dict[str, str]] = None,
                  input_color='blue', output_color='red'):
         """
         Saves a graph into a dotfile
@@ -45,28 +42,26 @@ class GraphSaver:
         self.node_format = node_format
         self.__save()
 
-    def __is_file_open(self):
-        return not self.file == None
+    def __save(self):
+        """
+        saves the graph in .dot format, at the location specified by filename
+        @verbose adds both the label and the id
+        """
+        # srinking the name of the variable
+        f = self.target_file
+        if not f.endswith(".dot"):
+            f = f + ".dot"
+        print("Saving in " + f + "...", end="")
+        fichier = open(f, "w")
+        self.file = fichier
+        fichier.write("digraph {\n")
 
-    def __get_format_attribute(self, xnode):
-        assert isinstance(xnode, node)
-        attrs_res = dict()
-        if self.node_format is None:
-            return attrs_res
+        self.__write_node_declaration()
+        self.__write_edges()
 
-        for c, attrs in self.node_format.items():
-            if isinstance(c, Callable):
-                if c(xnode):
-                    attrs_res.update(attrs)
-            elif isinstance(c, str) and c == xnode.get_label():
-                attrs_res.update(attrs)
-        return attrs_res
-
-    def __attr_to_string(self, attrs):
-        fmt = "{}={}"
-        l = [fmt.format(attrname, "\""+str(value)+"\"")
-             for attrname, value in attrs.items() if value is not None]
-        return ", ".join(l)
+        self.file.close()
+        self.file = None
+        print("\033[92mSuccesfully saved\033[0m")
 
     def __write_node_declaration(self):
         assert self.__is_file_open()
@@ -120,26 +115,31 @@ class GraphSaver:
             self.file.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         self.file.write("}\n")
 
-    def __save(self):
-        """
-        saves the graph in .dot format, at the location specified by filename
-        @verbose adds both the label and the id
-        """
-        # srinking the name of the variable
-        f = self.target_file
-        if not f.endswith(".dot"):
-            f = f + ".dot"
-        print("Saving in " + f + "...", end="")
-        fichier = open(f, "w")
-        self.file = fichier
-        fichier.write("digraph {\n")
+    def get_graph(self):
+        return self.__graph
 
-        self.__write_node_declaration()
-        self.__write_edges()
+    def __is_file_open(self):
+        return not self.file == None
 
-        self.file.close()
-        self.file = None
-        print("\033[92mSuccesfully saved\033[0m")
+    def __get_format_attribute(self, xnode):
+        assert isinstance(xnode, node)
+        attrs_res = dict()
+        if self.node_format is None:
+            return attrs_res
+
+        for c, attrs in self.node_format.items():
+            if isinstance(c, Callable):
+                if c(xnode):
+                    attrs_res.update(attrs)
+            elif isinstance(c, str) and c == xnode.get_label():
+                attrs_res.update(attrs)
+        return attrs_res
+
+    def __attr_to_string(self, attrs):
+        fmt = "{}={}"
+        l = [fmt.format(attrname, "\""+str(value)+"\"")
+             for attrname, value in attrs.items() if value is not None]
+        return ", ".join(l)
 
     # def save_with_format(self):
         #

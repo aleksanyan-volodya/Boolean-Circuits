@@ -4,9 +4,14 @@ from .open_digraph import open_digraph
 from .boolean_circuit import bool_circ
 from .node_class import node
 
+
 class Checker:
-    __graph : open_digraph | bool_circ = None
-    
+    __graph: open_digraph | bool_circ = None
+
+    def __init__(self, graph: open_digraph | bool_circ):
+        self.__graph = graph
+        return
+
     def perform(self):
         if isinstance(self.__graph, open_digraph):
             return self.__is_well_formed_open_digraph()
@@ -14,12 +19,35 @@ class Checker:
             return self.__is_well_formed_bool_circ()
         else:
             t = type(self.__graph)
-            raise RuntimeError("Doesnt how to check is a {} is well formed".format(t))
-    
-    def __init__(self, graph: open_digraph | bool_circ):
-        self.__graph = graph
-        return
-            
+            raise RuntimeError(
+                "Doesnt how to check is a {} is well formed".format(t))
+
+    def __is_well_formed_bool_circ(self):
+
+        what_to_check = [
+            self.__is_well_formed_open_digraph,
+            self.__has_boolean_nodes,
+            self.__copy_node_degree,
+        ]
+
+        return self.check(what_to_check)
+
+    def __is_well_formed_open_digraph(self):
+        assert self.__graph is not None
+        what_to_check = [
+            # input and output node must be in the graph
+            self.__input_and_output_in,
+            # input node single child and no parent
+            self.__inputs_single_child,
+            # output node single parent and no children
+            self.__outputs_single_parents,
+            # each key in nodes corresponds to a node which has the key as id
+            self.__consistent_id_node_mapping,
+            # same multiplicity each side of an edge
+            self.__consistent_edges,
+        ]
+        return self.check(what_to_check)
+
     def __input_and_output_in(self) -> bool:
         for inp in self.__graph.get_input_ids():
             if inp not in self.__graph:
@@ -30,7 +58,7 @@ class Checker:
                 log.debug(f"output id:{inp} not in the graph")
                 return False
         return True
-    
+
     def __inputs_single_child(self) -> None:
         for inp in self.__graph.get_input_ids():
             node_imp = self.__graph[inp]
@@ -46,7 +74,7 @@ class Checker:
                 log.debug(f"input {rep} child'mul must be 1")
                 return False
         return True
-    
+
     def __outputs_single_parents(self) -> None:
         for out in self.__graph.get_output_ids():
             node_out = self.__graph[out]
@@ -61,14 +89,14 @@ class Checker:
                 log.debug(f"output {rep} parent'mul must be 1")
                 return False
         return True
-    
+
     def __consistent_id_node_mapping(self):
         for k, n in self.__graph.get_id_node_map().items():
             if k != n.get_id():
                 log.debug(f"{k}does not correspond to {repr(n)}")
                 return False
         return True
-    
+
     def __consistent_edges(self):
         for n in self.__graph.get_nodes():
             num = n.get_id()
@@ -85,25 +113,9 @@ class Checker:
                               f"{repr(n)} child of {repr(self.__graph[p])}")
                     return False
         return True
-    
-    def __is_well_formed_open_digraph(self):
-        assert self.__graph is not None
-        what_to_check = [
-            # input and output node must be in the graph
-            self.__input_and_output_in,
-            # input node single child and no parent
-            self.__inputs_single_child,
-            # output node single parent and no children
-            self.__outputs_single_parents,
-            # each key in nodes corresponds to a node which has the key as id
-            self.__consistent_id_node_mapping,
-            # same multiplicity each side of an edge
-            self.__consistent_edges,
-        ]
-        return self.check(what_to_check)
-        
+
     def __has_boolean_nodes(self):
-        type_node_cheker = [ 
+        type_node_cheker = [
             node.is_and,
             node.is_or,
             node.is_not,
@@ -114,29 +126,18 @@ class Checker:
         ]
         for xnode in self.__graph.get_nodes():
             if len([check(xnode) for check in type_node_cheker]) == 0:
-                log.debug("A node should be a boolean node, got {}".format(xnode.get_label()))
+                log.debug("A node should be a boolean node, got {}".format(
+                    xnode.get_label()))
                 return False
         return True
-            
+
     def check(self, what_to_check):
-        for check in what_to_check :
-            if not check() :
+        for check in what_to_check:
+            if not check():
                 return False
         return True
-    
+
     def __copy_node_degree(self):
         for node in self.__graph.get_nodes():
             if node.is_copy() and node.indegree != 1:
                 return False
-    
-    def __is_well_formed_bool_circ(self):
-        
-        what_to_check = [
-            self.__is_well_formed_open_digraph,
-            self.__has_boolean_nodes,
-            self.__copy_node_degree,
-        ]
-
-        return self.check(what_to_check)
-        
-        
