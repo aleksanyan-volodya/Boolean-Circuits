@@ -1,11 +1,5 @@
-try:
-    from open_digraph import open_digraph
-except:
-    from .open_digraph import open_digraph
-try:
-    from node_class import node
-except:
-    from .node_class import node
+from .open_digraph import open_digraph
+from .node_class import node
 
 
 

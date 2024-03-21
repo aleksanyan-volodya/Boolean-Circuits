@@ -1,17 +1,11 @@
 
 import logging as log
-try:
-    from open_digraph import open_digraph
-except:
-    from .open_digraph import open_digraph
-try:
-    from node_class import node
-except:
-    from .node_class import node
-try:
-    from boolean_circuit import bool_circ
-except:
-    from .boolean_circuit import bool_circ
+# from open_digraph import open_digraph
+from .open_digraph import open_digraph
+from .boolean_circuit import bool_circ
+# from boolean_circuit import bool_circ
+from .node_class import node
+# from node_class import node
 
 
 class Checker:
@@ -150,3 +144,7 @@ class Checker:
         for node in self.__graph.get_nodes():
             if node.is_copy() and node.indegree != 1:
                 return False
+
+
+if __name__ == "__main__":
+    print("yo")

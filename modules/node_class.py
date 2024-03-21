@@ -1,10 +1,7 @@
 import logging as log
 from typing import Callable, Dict
 
-try:
-    from utils import print_id_mul
-except:
-    from .utils import print_id_mul
+from .utils import print_id_mul
 
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 

@@ -13,20 +13,14 @@ import webbrowser
 from collections.abc import Iterable
 from typing import Callable, Dict, Generator, List, Tuple
 
-try:
-    from matrix import random_matrix
-except:
-    from .matrix import random_matrix
+
+from .matrix import random_matrix
 
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 
 # TODO Surcharge d'operateur ?
-
-try:
-    from node_class import node
-except:
-    from .node_class import node
+from .node_class import node
 
 class open_digraph:  # for open directed graph
     # TODO Sets ?
@@ -249,12 +243,26 @@ class open_digraph:  # for open directed graph
         """
         return self[tuple(*id_list)]
 
-    def get_node_ids_nor_input_nor_output(self) -> List[int]:
+    def is_input(self, nnode : int|node):
+        if isinstance(nnode, node): nnode = nnode.get_id()
+        assert isinstance(nnode, int)
+        return nnode in self.get_input_ids()
+    
+    def is_output(self, nnode : int|node):
+        if isinstance(nnode, node): nnode = nnode.get_id()
+        assert isinstance(nnode, int)
+        return nnode in self.get_input_ids()
+    
+    def is_terminal(self, nnode:int|node):
+        return self.is_input(nnode) or self.is_output(nnode)
+    
+    def is_interior(self, nnode:int|node):
+        return not self.is_terminal(nnode)
+
+    def get_interior_node_ids(self) -> List[int]:
         """Returns nodes ids that are not input or output"""
         nodes_ids = self.get_node_ids()
-        inputs_ids = self.get_input_ids()
-        outputs_ids = self.get_output_ids()
-        return list(set(nodes_ids)-set(inputs_ids)-set(outputs_ids))
+        return list(filter(self.is_interior, nodes_ids))
 
     def get_info(self):
         """
@@ -524,7 +532,7 @@ class open_digraph:  # for open directed graph
         """
         assert inputs >= 0, "you must have positive number of inputs"
         assert outputs >= 0, "you must have positive number of outputs"
-        nodes = self.get_node_ids_nor_input_nor_output()
+        nodes = self.get_interior_node_ids()
         if len(nodes) == 0:
             return
 
@@ -645,7 +653,7 @@ class open_digraph:  # for open directed graph
         Returns:
         Dict[int, int]: {node id : unique integer i, 0<=i<n}.
         """
-        return {node_id: i for i, node_id in enumerate(self.get_node_ids_nor_input_nor_output())}
+        return {node_id: i for i, node_id in enumerate(self.get_interior_node_ids())}
 
     def adjacency_matrix(self) -> List[List[int]]:
         """
@@ -659,7 +667,7 @@ class open_digraph:  # for open directed graph
         # Get nodes ids whitout inputs and outputs, assigned to unique integer
         node_index_map: Dict[int, int] = self.assign_unique_integers()
 
-        # Initialize the adjacency matrix with zeros
+        # Pre-allocation
         n: int = len(node_index_map)
         matrix: List[List[int]] = [[0] * n for _ in range(n)]
 
@@ -685,86 +693,9 @@ class open_digraph:  # for open directed graph
         from .graphviz_writter import GraphSaver
         GraphSaver(self, filename, verbose=verbose, node_format=None)
         
-    @classmethod
-    def from_dot_file(cls, dotfilename: str):
-        """
-        which reads a .dot file and creates an open_digraph from it
-        """
-        assert (dotfilename.endswith('.dot'))
-        # not eof
-        def is_empty_line(l): return l.strip() == "" and l.endswith("\n")
-        def is_comment(l): return l.strip().startswith('//')
-        # End Of File
-        def is_eof(l): return not is_empty_line(l) and not l
-
-        def next_line(f):
-            l: str = f.readline()
-            while is_comment(l) or is_empty_line(l) or l.strip() == "}":
-                l: str = f.readline()
-            return None if is_eof(l) else l.strip()
-
-        regex_edge = r'(\w+)\s*->\s*((?:\w+\s*,\s*)*\w+)'
-        regex_node_declaration = r'\b(\w+)\b(?:.*label="([^"]*)")?'
-
-        # stores as "token"/string litteral as it is in the file (with label)
-        node_of_graph = []
-        edges_of_graph = []
-        # TODO Linked list ?
-
-        file = open(dotfilename, 'r')
-        first_line = next_line(file)
-        assert ("digraph" in first_line)
-        # extract information
-        for line in iter(lambda: next_line(file), None):
-            if '->' in line:  # expect edge ex: A -> B
-                couple = re.findall(regex_edge, line)[0]
-                source, targets = couple[0], couple[1].split(', ')
-                for tgt in targets:
-                    edges_of_graph.append((source, tgt))
-            else:  # expect node declaration ex: A[label="A"]
-                label_match = re.search(regex_node_declaration, line)
-                if not label_match:
-                    warnings.warn("could not read line: {}".format(line))
-                    continue
-                node, label = label_match.groups()
-                node_details = (node, label if label else "")
-                node_of_graph.append(node_details)
-        file.close()
-        # useless but we love it
-        node_of_graph = sorted(node_of_graph, key=lambda x: x[0])
-
-        # building the graph
-        g = open_digraph.empty()
-        litid_id = dict()
-        for (litteral_id, label) in node_of_graph:
-            if litteral_id == 'start' or litteral_id == 'end':
-                continue
-            new_id = g.add_node(label=label)
-            litid_id[litteral_id] = new_id
-
-        # convert lit ids into graph's ids of edges
-        n = len(edges_of_graph)
-        # cannot modify tuple in place
-        edges_graph_id = [None] * n
-        while edges_of_graph:
-            e = edges_of_graph.pop()
-            n -= 1
-            s, t = e
-            if s != 'start':
-                s = litid_id[s]
-            if t != 'end':
-                t = litid_id[t]
-            edges_graph_id[n] = (s, t)
-
-        for c in edges_graph_id:
-            if c[0] == 'start':
-                g.add_input_id(c[1])
-            elif c[1] == 'end':
-                g.add_output_id(c[0])
-            else:
-                g.add_edge(c[0], c[1])
-        return g
-
+        
+    from .graphviz_parser import from_dot_file
+    
     def display(self, verbose=False, url=True):
         """
         displays the graph directly
@@ -864,49 +795,18 @@ class open_digraph:  # for open directed graph
         self.set_outputs(new_outputs)
         self.set_nodes(new_map)
 
-    def iparallel(self, g):
-        """
-        Creates a parallel composition of two directed graphs.
-        The resulting graph contains all the nodes and edges of both input graphs.
-
-        :g: The graph to compose in parallel with the current graph.
-
-        The composed graph, which is stored in the current instance.
-        """
-        if g == open_digraph.empty():
-            return self
-
-        M1: int = self.max_id()
-        M2: int = g.max_id()
-
-        if M1 > M2:
-            Max: int = M1
-            Min: int = g.min_id()
-        else:
-            Max: int = M2
-            Min: int = self.min_id()
-
-        # Shift all ids of self so there is no conflict
-        self.shift_indices(Max-Min+1)
-
-        # self will not share the nodes of g
-        self.get_id_node_map().update(g.get_id_node_map().copy())
-        self.get_input_ids().extend(g.get_input_ids().copy())
-        self.get_output_ids().extend(g.get_output_ids().copy())
-
-        return self
-
-    @classmethod
-    def parallel(cls, g1, g2) -> object:
-        """
-        Creates a parallel composition of two directed graphs.
-        g1: The first graph to compose in parallel.
-        g2: The second graph to compose in parallel.
-
-        returns the composed graph resulting from the parallel composition of g1 and g2.
-        """
-        return g1.copy().iparallel(g2)
-
+    from .operations import iparallel, parallel, icompose, compose
+    
+    def is_empty(self) -> bool:
+        cdt1 = not self.get_input_ids()
+        cdt2 = not self.get_output_ids()
+        cdt3 = not self.get_id_node_map()
+        return cdt1 and cdt2 and cdt3
+    
+    def is_identity(self) -> bool:
+        # TODO check if inputs and output are consise ?
+        return all(map(self.is_terminal, self.get_nodes()))
+    
     # One to one
     @classmethod
     def identity(cls, n):
@@ -927,7 +827,7 @@ class open_digraph:  # for open directed graph
             in_id = g.add_node(label=f"i{i}")
             inputs.append(in_id)
             out_id = g.add_node(label=f"o{i}", parents={in_id: 1})
-            g[in_id].add_parent_id(out_id)
+            # g[in_id].add_parent_id(out_id)
             outputs.append(out_id)
         g.set_inputs(inputs)
         g.set_outputs(outputs)
@@ -984,79 +884,7 @@ class open_digraph:  # for open directed graph
                 count_componant += 1
         return (count_componant, final_result)
 
-    def icompose(self, f1):
-        """
-        Composes the current directed graph with another graph.
-
-        The resulting graph is stored in the current instance.
-
-        :f1: The graph to compose with the current graph.
-
-        The composed graph, which is stored in the current instance.
-
-        Notes:
-           - The composition is performed by connecting the outputs of the current graph to the inputs
-             of the other graph, preserving the connections between the nodes.
-           - The IDs of the nodes in the composed graph are shifted to avoid conflicts between the
-             IDs of the two graphs.
-        """
-        # so f1is not modified
-        f = f1.copy()
-
-        if self == open_digraph.identity(len(f.get_output_ids())):
-            # cannot do self = ...
-            self.set_inputs(f.get_input_ids())
-            self.set_outputs(f.get_output_ids())
-            self.set_nodes(f.get_id_node_map())
-            return self
-        if f == open_digraph.identity(len(self.get_input_ids())):
-            return self
-
-        M1: int = self.max_id()
-        M2: int = f.max_id()
-
-        if M1 > M2:
-            Max: int = M1
-            Min: int = f.min_id()
-        else:
-            Max: int = M2
-            Min: int = self.min_id()
-
-        # Shift all ids of self so there is no conflict
-        self.shift_indices(Max-Min+1)
-
-        inputs = self.get_input_ids().copy()
-        outputs = f.get_output_ids().copy()
-        assert len(inputs) == len(
-            outputs), "The graph must have the same amount of inputs as the other's outputs"
-
-        self.get_id_node_map().update(f.get_id_node_map())
-
-        # parent to child directly
-        for inp, outp in zip(inputs, outputs):
-            parents = list(self.get_node_by_id(outp).get_parents().keys())
-            children = list(self.get_node_by_id(inp).get_children().keys())
-
-            self.remove_node_by_id(inp)
-            # self.remove_input_id(inp)
-            self.remove_node_by_id(outp)
-            self.add_edge(parents[0], children[0])
-            # self.add_edge(parents[0], inp)
-        self.set_inputs(f.get_input_ids())
-        return self
-
-    @classmethod
-    def compose(cls, f1, f2):
-        """
-        Composes two directed graphs.
-
-        f1: The first graph to compose.
-        f2: The second graph to compose.
-
-        returns: The composed graph resulting from the composition of f1 and f2.
-        """
-        return f1.copy().icompose(f2)
-
+    
     # def open_digraphs(self):
     #     """
     #     No input output
@@ -1083,54 +911,8 @@ class open_digraph:  # for open directed graph
 
     #     return digraphs
 
-    def extract_sub_graph(self, connected):
-        # Dictionnary of graph's id with its nodes
-        digraphs_nodes: Dict[int, List[List[int], List[int], List[node]]] = {}
+    from .subgraph_extraction import extract_sub_graph
 
-        for node_id, connexion_id in connected.items():
-            new_node: node = self.get_node_by_id(node_id).copy()
-            if connexion_id in digraphs_nodes:
-                digraphs_nodes[connexion_id][2].append(new_node)
-            else:
-                digraphs_nodes[connexion_id] = [[], [], [new_node]]
-
-            # Try to add inputs
-            for parent_id in new_node.get_parents():
-                if connected[parent_id] != connexion_id:
-                    parent = self.get_node_by_id(parent_id).copy()
-                    parent.set_parents({})
-                    parent.set_children({node_id: 1})
-
-                    digraphs_nodes[connexion_id][0].append(parent_id)
-                    digraphs_nodes[connexion_id][2].append(parent)
-
-            # Try to add outputs
-            for child_id in new_node.get_children():
-                if connected[child_id] != connexion_id:
-                    child = self.get_node_by_id(child_id).copy()
-                    child.set_children({})
-                    child.set_parents({node_id: 1})
-
-                    digraphs_nodes[connexion_id][1].append(child_id)
-                    digraphs_nodes[connexion_id][2].append(child)
-
-        # Starting output and input added
-        for inp in self.get_input_ids():
-            digraphs_nodes[connected[inp]][0].append(inp)
-        # Starting output and input added
-        for outp in self.get_output_ids():
-            digraphs_nodes[connected[outp]][1].append(outp)
-
-        # Final result
-        digraphs: List[open_digraph] = []
-        for connexion_nodes in digraphs_nodes.values():
-            digraphs.append(
-                open_digraph(connexion_nodes[0],
-                             connexion_nodes[1],
-                             connexion_nodes[2]))
-
-        return digraphs
-    
     def strongly_connected_sub_digraphs(self):
         """
         Decomposes a directed graph into open digraphs with inputs and outputs.
@@ -1152,10 +934,6 @@ class open_digraph:  # for open directed graph
         # connected : Dict[int, int]
         _, connected = self.strongly_connected_components()
         return self.extract_sub_graph(connected)
-
-        
-
-        
 
 
     def connected_components(self) -> Tuple[int, Dict]:
@@ -1220,6 +998,31 @@ class open_digraph:  # for open directed graph
         # connected : Dict[int, int]
         _, connected = self.connected_components()
         return self.extract_sub_graph(connected)
+    
+    def normalize_ids(self):
+        """
+        passed by reference /!\ side effect
+        """
+        current_id = 0
+        association = dict()
+        for nid in self.get_node_ids():
+            if nid not in association:
+                association[nid] = current_id
+                current_id += 1
+        
+        new_nodes = dict()
+        for nid, nnode in self.get_id_node_map().items():
+            new_id = association[nid]
+            nnode.set_id(new_id)
+            nnode.set_children({association[c] : mul for c, mul in nnode.get_children().items()})
+            nnode.set_parents({association[c] : mul for c, mul in nnode.get_parents().items()})
+            new_nodes[new_id] = nnode
+            
+        self.set_nodes(new_nodes)
+        conv = lambda x : association[x]
+        self.set_inputs(list(map(conv, self.get_input_ids())))
+        self.set_outputs(list(map(conv, self.get_output_ids())))
+
 
 if __name__ == '__main__':
     ...
