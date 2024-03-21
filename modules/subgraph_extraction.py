@@ -45,6 +45,9 @@ def extract_sub_graph(self: open_digraph, connected):
         for outp in self.get_output_ids():
             digraphs_nodes[connected[outp]][1].append(outp)
 
+
+        from .open_digraph import open_digraph #dangerous lol
+
         # Final result
         digraphs: List[open_digraph] = []
         for connexion_nodes in digraphs_nodes.values():
