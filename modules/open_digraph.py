@@ -1598,6 +1598,14 @@ class open_digraph:  # for open directed graph
             Q[prev[tgt]] = tgt
         return Q
 
+    def commun_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
+        """
+        TODO Docu
+        """
+        acestors_src: Dict[int, int] = self.Dijkstra(src, direction = 1)
+        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction = 1)
+        return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
+
 class bool_circ(open_digraph):
     AND = '&'
     OR = '|'
