@@ -1611,7 +1611,19 @@ class open_digraph:  # for open directed graph
 
     def shortest_path(self, src: int, tgt: int, direction: int|None = None) -> Dict[int, int]:
         """
-        TODO Docu
+        Searches the shortest path from src node id to tgt node id
+
+        Parameters:
+        <src> (int): The source node id
+        <tgt> (int): The target node id
+        [direction] (int|None): The direction on which the algorithm will work
+            if direction is set to 1, then only looks for parents
+            if direction is set to -1, then only looks for children
+            if direction is set to None, then looks both ways
+            Default is None
+
+        Returns:
+        Dict[int, int]: Dictionary associating for each node id in the path its next node id 
         """
         dist, prev = self.Dijkstra(src, tgt, direction)
         Q: Dict[int, int] = {prev[tgt]:tgt}
