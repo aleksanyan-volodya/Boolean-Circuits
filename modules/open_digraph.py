@@ -1547,6 +1547,57 @@ class open_digraph:  # for open directed graph
         _, connected = self.connected_components()
         return self.extract_sub_graph(connected)
 
+        # TP7
+    def Dijkstra(self, src: int, tgt: int = None, direction: int|None = None) -> Tuple[Dict[int, int], Dict[int, int]]:
+        """
+        TODO Docu
+        """
+        assert (direction == None or direction == 1 or direction == -1), "The only accepted valeus for direction are None/1/-1"
+        assert (src in self), "The sourc node has to be in the graph"
+        if tgt != None:
+            assert (tgt in self), "The target has to be in the graph"
+
+        Q: List[int] = [src]
+        dist: Dict[int, int] = {src: 0}
+        prev: Dict[int, int] = {}
+        neighbours: Set[int]
+        current_node: int = src
+
+        while Q != []:
+            current_node = min(Q, key = lambda q: dist[q])
+            Q.remove(current_node)
+
+            if direction == 1:
+                neighbours = set(self.get_node_by_id(current_node).get_children().keys())
+            elif direction == -1:
+                neighbours = set(self.get_node_by_id(current_node).get_parents().keys())
+            elif direction == None:
+                neighbours = set(self.get_node_by_id(current_node).get_parents().keys())
+                neighbours |= set(self.get_node_by_id(current_node).get_children().keys())
+
+            for neighbour in neighbours:
+                if neighbour not in dist:
+                    Q.append(neighbour)
+                if (neighbour not in dist) or (dist[neighbour] > dist[current_node]):
+                    dist[neighbour] = dist[current_node] + 1
+                    prev[neighbour] = current_node
+                if neighbour == tgt:
+                    return dist, prev
+        return dist, prev
+
+    def shortest_path(self, src: int, tgt: int, direction: int|None = None) -> Dict[int, int]:
+        """
+        TODO Docu
+        """
+        dist, prev = self.Dijkstra(src, tgt, direction)
+        Q: Dict[int, int] = {prev[tgt]:tgt}
+
+        while dist[tgt] > 1:
+            tgt = prev[tgt]
+            dist, prev = self.Dijkstra(src, tgt, direction)
+            Q[prev[tgt]] = tgt
+        return Q
+
 class bool_circ(open_digraph):
     AND = '&'
     OR = '|'
