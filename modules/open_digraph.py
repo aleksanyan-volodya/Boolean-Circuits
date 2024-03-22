@@ -1636,7 +1636,16 @@ class open_digraph:  # for open directed graph
 
     def commun_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
         """
-        TODO Docu
+        Searches all the commun ancestors of src and tgt nodes
+        For every commun ancestor node, it searches the distance from src and target 
+
+        Parameters:
+        <src> (int): The source node id
+        <tgt> (int): The target node id
+
+        Returns:
+        Dict[int, distances]: Dictionary associating to each commun ancestor the distances 
+            - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
         """
         acestors_src: Dict[int, int] = self.Dijkstra(src, direction = 1)
         acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction = 1)
