@@ -1,5 +1,3 @@
-#!../.venv/bin/python3
-
 from .operations import Compose, Parallelize
 from .subgraph_extraction import ExtractSubGraph
 from .graphviz_parser import FromDot
@@ -9,26 +7,17 @@ from .graph_checker import FormCheck
 
 import logging as log
 import random
-# from random import randint, sample, choices
-# regex
-import re
 import subprocess
 import tempfile
 import urllib.parse
 import warnings
 import webbrowser
 from collections.abc import Iterable
-from typing import Callable, Dict, Generator, List, Tuple
-
-
-from .matrix import random_matrix
-
-from .matrix import FromAdjencyMatrix, ToAdjencyMatrix
+from typing import Callable, Dict, List, Tuple, Set
+from .matrix import random_matrix, FromAdjencyMatrix, ToAdjencyMatrix
 
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
-
-# TODO Surcharge d'operateur ?
 
 
 # for open directed graph

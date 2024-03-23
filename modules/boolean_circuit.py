@@ -15,21 +15,22 @@ class bool_circ(open_digraph):
     def empty(cls):
         return bool_circ(open_digraph.empty())
 
-    def save_as_dot_file(self, filename: str, verbose=False):
-        from .graphviz_writter import GraphSaver
+    def save_as_dot_file(self, filename:str, verbose=False):
         inputs, outputs, _ = self.get_info()
         fmt = {
-            lambda n: n.get_id() in inputs: {"fontcolor": "blue", "shape": "plaintext"},
-            lambda n: n.get_id() in outputs: {"fontcolor": "red"},
-            node.is_and: {"label": "&"},
-            node.is_or: {"label": "|"},
-            node.is_not: {"label": "~"},
-            node.is_copy: {"label": "", "shape": "circle", "width": 0.2},
-            node.is_zero: {"label": "0"},
-            node.is_one: {"label": "1"},
-            node.is_xor: {"label": "^"},
+            lambda n : n.get_id() in inputs : {"fontcolor":"blue", "shape":"plaintext"}, 
+            lambda n : n.get_id() in outputs : {"fontcolor":"red"}, 
+            node.is_and : {"label": "&"},
+            node.is_or : {"label": "|"},
+            node.is_not : {"label": "~"},
+            node.is_copy : {"label": "", "shape":"circle", "width":0.2},
+            node.is_zero : {"label": "0"},
+            node.is_one : {"label": "1"},
+            node.is_xor : {"label": "^"},
         }
-        GraphSaver(self, filename, verbose=verbose, node_format=fmt)
+        super().save_as_dot_file(filename, verbose, node_format=fmt)
+
+
 
     #     if not filename.endswith(".dot"):
     #         filename = filename + ".dot"
