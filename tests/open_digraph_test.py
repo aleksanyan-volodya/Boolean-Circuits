@@ -12,6 +12,7 @@ if True:  # for not moving during formatting
     from modules.open_digraph import open_digraph
     from modules.boolean_circuit import bool_circ
 
+
 class InitTest(unittest.TestCase):
     def test_init_node(self):
         n0 = node(0, 'i', {}, {1: 1})
@@ -366,7 +367,7 @@ class InitTest(unittest.TestCase):
         a = open_digraph.identity(3)
         b = open_digraph.compose(
             open_digraph.identity(3), open_digraph.identity(3))
-        
+
         # print(a)
         # print("HEHOOOOOO")
         # print(b)
@@ -525,7 +526,7 @@ class InitTest(unittest.TestCase):
                 ('j', 'c'), ('c', 'e'), ('e', 'j')]
 
         g.add_edges(list(map(lambda c: (ids[c[0]], ids[c[1]]), this)))
-        
+
         g1 = open_digraph.empty()
         for l in ls:
             ids[l] = g.add_node(label=l)
