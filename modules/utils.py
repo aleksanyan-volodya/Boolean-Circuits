@@ -21,3 +21,12 @@ def print_id_mul(d: Dict[int, int], delim=" "):
             res += SUP[ch]
         res += delim
     return res
+
+
+SUB = {
+    "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+}
+
+
+def sub(n: str | int):
+    return SUB[n]

@@ -1,5 +1,12 @@
 #!../.venv/bin/python3
 
+from .operations import Compose, Parallelize
+from .subgraph_extraction import ExtractSubGraph
+from .graphviz_parser import FromDot
+from .graphviz_writter import ToDot
+from .node_class import node
+from .graph_checker import FormCheck
+
 import logging as log
 import random
 # from random import randint, sample, choices
@@ -16,13 +23,16 @@ from typing import Callable, Dict, Generator, List, Tuple
 
 from .matrix import random_matrix
 
+from .matrix import FromAdjencyMatrix, ToAdjencyMatrix
+
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 
 # TODO Surcharge d'operateur ?
-from .node_class import node
 
-class open_digraph:  # for open directed graph
+
+# for open directed graph
+class open_digraph(ToDot, FromDot, Parallelize, Compose, ExtractSubGraph, FromAdjencyMatrix, ToAdjencyMatrix, FormCheck):
     # TODO Sets ?
     __inputs: List[int]
     __outputs: List[int]
@@ -49,6 +59,31 @@ class open_digraph:  # for open directed graph
 
     @classmethod
     def empty(cls): return cls([], [], [])
+
+    @classmethod
+    def identity(cls, n):
+        """
+        Creates an identity directed graph with n nodes.
+
+        This class method creates an identity directed graph with n nodes, where each node has a single input
+        and a single output. The inputs and outputs are labeled sequentially as 'i0', 'i1', ..., 'in-1' and
+        'o0', 'o1', ..., 'on-1', respectively.
+
+        :n: the number of nodes in the identity graph.
+
+        returns an identity directed graph with n nodes, each node having a single input and a single output.
+        """
+        g = cls.empty()
+        inputs, outputs = [], []
+        for i in range(n):
+            in_id = g.add_node(label=f"i{i}")
+            inputs.append(in_id)
+            out_id = g.add_node(label=f"o{i}", parents={in_id: 1})
+            # g[in_id].add_parent_id(out_id)
+            outputs.append(out_id)
+        g.set_inputs(inputs)
+        g.set_outputs(outputs)
+        return g
 
     def __str__(self) -> str:
         i, o, n = self.get_info()
@@ -243,20 +278,22 @@ class open_digraph:  # for open directed graph
         """
         return self[tuple(*id_list)]
 
-    def is_input(self, nnode : int|node):
-        if isinstance(nnode, node): nnode = nnode.get_id()
+    def is_input(self, nnode: int | node):
+        if isinstance(nnode, node):
+            nnode = nnode.get_id()
         assert isinstance(nnode, int)
         return nnode in self.get_input_ids()
-    
-    def is_output(self, nnode : int|node):
-        if isinstance(nnode, node): nnode = nnode.get_id()
+
+    def is_output(self, nnode: int | node):
+        if isinstance(nnode, node):
+            nnode = nnode.get_id()
         assert isinstance(nnode, int)
         return nnode in self.get_input_ids()
-    
-    def is_terminal(self, nnode:int|node):
+
+    def is_terminal(self, nnode: int | node):
         return self.is_input(nnode) or self.is_output(nnode)
-    
-    def is_interior(self, nnode:int|node):
+
+    def is_interior(self, nnode: int | node):
         return not self.is_terminal(nnode)
 
     def get_interior_node_ids(self) -> List[int]:
@@ -440,6 +477,12 @@ class open_digraph:  # for open directed graph
             raise KeyError(s) from k
         return self
 
+    def __delitem__(self, key):
+        if isinstance(key, int):
+            self.remove_node_by_id()
+        elif isinstance(key, List[int]):
+            self.remove_nodes_by_ids(key)
+
     def remove_node_by_id(self, node_id: int):
         """
         Removes the node at id @node_id with all the edges connected to it
@@ -498,19 +541,6 @@ class open_digraph:  # for open directed graph
             s = f"error while remove_edges(g, list : {src_tgt_list})"
             k.add_note(s)
             raise KeyError from k
-
-    def is_well_formed(self):
-        """
-        Checks if the Graph respects the all the criterias
-
-        1) input and output node must be in the graph
-        2) input node single child and no parent
-        3) output node single parent and no children
-        4) each key in nodes corresponds to a node which has the key as id
-        5) same multiplicity each side of an edge
-        """
-        from .graph_checker import Checker
-        return Checker(self).perform()
 
     def add_inputs_outputs(self, inputs=0, outputs=0):
         """
@@ -622,29 +652,6 @@ class open_digraph:  # for open directed graph
         g.add_inputs_outputs(inputs=inputs, outputs=outputs)
         return g
 
-    # NOT USED, but I let it here in comment
-    # @classmethod
-    # def rand_one_way_graph(cls,
-    #                        n: int,
-    #                        max_connected: int = 3,
-    #                        max_weight: int = 3):
-    #     """not required, this function has been written before adjency matrix part"""
-
-    #     nodes = {i: node(i, f"{i}", {}, {}) for i in range(0, n)}
-    #     g = open_digraph.empty().set_nodes(nodes)
-    #     nids = g.get_node_ids()
-    #     for src_id in nids:
-
-    #         nb_co = min(randint(1, max_connected), n - 1)
-    #         other_node = list(filter(lambda x: x != src_id, nids))
-    #         targets = sample(other_node, nb_co)  # w/out rep
-    #         targets = choices(other_node, k=nb_co)  # w/ rep
-
-    #         for tgt_id in targets:
-    #             for _ in range(randint(1, max_weight)):
-    #                 g += g[src_id:tgt_id]
-    #     return g
-
     def assign_unique_integers(self) -> Dict[int, int]:
         """
         Assigns unique integers to each node id in the graph,
@@ -655,47 +662,8 @@ class open_digraph:  # for open directed graph
         """
         return {node_id: i for i, node_id in enumerate(self.get_interior_node_ids())}
 
-    def adjacency_matrix(self) -> List[List[int]]:
-        """
-        Generates an adjacency matrix of the graph,
-        Ignores inputs and outputs
-
-        Returns:
-        matrix (List[List[int]]): Adjacency matrix of the graph
-
-        """
-        # Get nodes ids whitout inputs and outputs, assigned to unique integer
-        node_index_map: Dict[int, int] = self.assign_unique_integers()
-
-        # Pre-allocation
-        n: int = len(node_index_map)
-        matrix: List[List[int]] = [[0] * n for _ in range(n)]
-
-        # Iterate over each node and its children
-        for node_id, node_index in node_index_map.items():
-            children: Dict[int, int] = self.get_node_by_id(
-                node_id).get_children()
-
-            for child_id in children:
-                if child_id in node_index_map:  # Ignore connections to input and output nodes
-                    child_index: int = node_index_map[child_id]
-                    matrix[node_index][child_index] = children[child_id]
-
-        return matrix
-
     # dot -Tpng -o output.png test.dot
 
-    def save_as_dot_file(self, filename: str, verbose=False):
-        """
-        saves the graph in .dot format, at the location specified by filename
-        @verbose adds both the label and the id
-        """
-        from .graphviz_writter import GraphSaver
-        GraphSaver(self, filename, verbose=verbose, node_format=None)
-        
-        
-    from .graphviz_parser import from_dot_file
-    
     def display(self, verbose=False, url=True):
         """
         displays the graph directly
@@ -722,22 +690,6 @@ class open_digraph:  # for open directed graph
             command = ["dot", "-Tsvg", "-o", svg_filename, dot_filename]
             subprocess.run(command, check=True)
             webbrowser.open(svg_filename)
-
-    @classmethod
-    def graph_from_adjacency_matrix(cls, matrix):
-        """
-        Transforms the adhjancy matrix @matrix into a graph (open_digraph) ,
-        and returns the tranformed graph without inputs nor outputs
-        """
-        n = len(matrix)
-        g = cls.empty()
-        for i in range(n):
-            g.add_node(label=f"n{i}")
-        for i in range(n):
-            for j in range(n):
-                for _ in range(matrix[i][j]):
-                    g.add_edge(i, j)
-        return g
 
     def is_cyclic(self):
         """tests if the graph is cyclic"""
@@ -795,210 +747,16 @@ class open_digraph:  # for open directed graph
         self.set_outputs(new_outputs)
         self.set_nodes(new_map)
 
-    from .operations import iparallel, parallel, icompose, compose
-    
     def is_empty(self) -> bool:
         cdt1 = not self.get_input_ids()
         cdt2 = not self.get_output_ids()
         cdt3 = not self.get_id_node_map()
         return cdt1 and cdt2 and cdt3
-    
+
     def is_identity(self) -> bool:
         # TODO check if inputs and output are consise ?
         return all(map(self.is_terminal, self.get_nodes()))
-    
-    # One to one
-    @classmethod
-    def identity(cls, n):
-        """
-        Creates an identity directed graph with n nodes.
 
-        This class method creates an identity directed graph with n nodes, where each node has a single input
-        and a single output. The inputs and outputs are labeled sequentially as 'i0', 'i1', ..., 'in-1' and
-        'o0', 'o1', ..., 'on-1', respectively.
-
-        :n: the number of nodes in the identity graph.
-
-        returns an identity directed graph with n nodes, each node having a single input and a single output.
-        """
-        g = cls.empty()
-        inputs, outputs = [], []
-        for i in range(n):
-            in_id = g.add_node(label=f"i{i}")
-            inputs.append(in_id)
-            out_id = g.add_node(label=f"o{i}", parents={in_id: 1})
-            # g[in_id].add_parent_id(out_id)
-            outputs.append(out_id)
-        g.set_inputs(inputs)
-        g.set_outputs(outputs)
-        return g
-
-    def strongly_connected_components(self) -> Tuple[int, Dict]:
-        """
-        Returns the number of strongly connected components and a dictionary mapping nodes to their component index.
-
-        Returns a Tuple[int, Dict]: A tuple containing two elements:
-            - The number of strongly connected components in the graph.
-            - A dictionary mapping each node to its corresponding component index.
-
-        Example :
-            Consider a directed graph with nodes A, B, C, and edges (A -> B), (B -> C), (C -> A).
-            The function `connected_components()` will return (1, {'A': 0, 'B': 0, 'C': 0}),
-            indicating that all nodes are in the same strongly connected component.
-        """
-        # performs dfs for the first time in the direction of the children
-        ordered_visted_DFS1 = []
-        visited = set()
-
-        def Dfs1(current_node: node):
-            visited.add(current_node.get_id())
-            for current_child_id in current_node.get_children().keys():
-                if current_child_id not in visited:
-                    Dfs1(self[current_child_id])
-            ordered_visted_DFS1.append(current_node.get_id())
-        for n in self.get_nodes():
-            if n.get_id() not in visited:
-                Dfs1(n)
-
-        # the strongly connected elements are then side by side in ordered_visted_DFS1
-        # it remains to make dfs in the direction of the parents to separate the related parts
-
-        # dfs2 call list
-        call_list = ordered_visted_DFS1[::-1]
-        visited = set()
-        final_result = {}
-        count_componant = 0
-        for n in call_list:
-            res = {}
-
-            def Dfs2(start: node):
-                visited.add(start.get_id())
-                for p in start.get_parents().keys():
-                    if p not in visited:
-                        Dfs2(self[p])
-                res[start.get_id()] = count_componant
-
-            if n not in visited:
-                Dfs2(self[n])
-                final_result.update(res)
-                count_componant += 1
-        return (count_componant, final_result)
-
-    
-    # def open_digraphs(self):
-    #     """
-    #     No input output
-    #     Returns:
-    #     List[open_digraph]
-    #     """
-    #     # Number of connected components and the dictionary of all the nodes ids with the id of the component
-    #     connected: Tuple[int, Dict[int, int]] = self.connected_components()
-
-    #     # Dictionnary of graph's id with its nodes
-    #     digraphs_nodes: Dict[int, node] = {}
-
-    #     for node_id, connexion_id in connected[1].items():
-    #         if connexion_id in digraphs_nodes:
-    #             digraphs_nodes[connexion_id].append(self.get_node_by_id(node_id))
-    #         else:
-    #             digraphs_nodes[connexion_id] = [self.get_node_by_id(node_id)]
-    #         # No input output
-
-    #     # Final result
-    #     digraphs: List[open_digraph] = []
-    #     for connexion_nodes in digraphs_nodes.values():
-    #         digraphs.append(open_digraph(inputs=[], outputs=[], nodes=connexion_nodes))
-
-    #     return digraphs
-
-    from .subgraph_extraction import extract_sub_graph
-
-    def strongly_connected_sub_digraphs(self):
-        """
-        Decomposes a directed graph into open digraphs with inputs and outputs.
-
-        This function decomposes a directed graph into a list of open digraphs, each containing
-        inputs and outputs. It first identifies strongly connected components in the graph and then
-        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
-        based on the connections between nodes.
-
-        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
-
-        Notes:
-            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
-            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
-            - The resulting list contains open digraphs, which can be used independently or together for further computations.
-
-        """
-        # Number of connected components and the dictionary of all the nodes ids with the id of the component
-        # connected : Dict[int, int]
-        _, connected = self.strongly_connected_components()
-        return self.extract_sub_graph(connected)
-
-
-    def connected_components(self) -> Tuple[int, Dict]:
-        """
-            Determines the connected components of the directed graph.
-            
-        Returnsa a Tuple[int, Dict]: A tuple containing two elements:
-            - The number of connected components in the graph.
-            - A dictionary mapping each node ID to its corresponding component ID.
-        """
-        # Initialize component IDs for each node
-        componant_id = {n: i for i, n in enumerate(self.get_node_ids())}
-
-        # Determine connected components
-        changed = True
-        while changed:
-            changed = False
-            for nodeid in componant_id:
-                # Check children for component ID updates
-                for c_id in self[nodeid].get_children():
-                    if componant_id[c_id] < componant_id[nodeid]:
-                        changed = True
-                        componant_id[nodeid] = componant_id[c_id]
-
-                # Check parents for component ID updates
-                for p_id in self[nodeid].get_parents():
-                    if componant_id[p_id] < componant_id[nodeid]:
-                        changed = True
-                        componant_id[nodeid] = componant_id[p_id]
-
-        # Reassign component IDs to ensure consecutive integers starting from 0
-        id_usesed_for_componant_id = {}
-        count = 0
-        for k in componant_id.values():
-            if k not in id_usesed_for_componant_id:
-                id_usesed_for_componant_id[k] = count
-                count += 1
-        componant_id = {k: id_usesed_for_componant_id[v] for k, v in componant_id.items()}
-
-        return (count, componant_id)
-    
-    def open_digraphs(self):
-        """
-        Decomposes a directed graph into open digraphs with inputs and outputs.
-        
-        See extract_sub_graph
-        
-        This function decomposes a directed graph into a list of open digraphs, each containing
-        inputs and outputs. It first identifies strongly connected components in the graph and then
-        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
-        based on the connections between nodes.
-
-        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
-
-        Notes:
-            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
-            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
-            - The resulting list contains open digraphs, which can be used independently or together for further computations.
-
-        """
-        # Number of connected components and the dictionary of all the nodes ids with the id of the component
-        # connected : Dict[int, int]
-        _, connected = self.connected_components()
-        return self.extract_sub_graph(connected)
-    
     def normalize_ids(self):
         """
         passed by reference /!\ side effect
@@ -1009,17 +767,19 @@ class open_digraph:  # for open directed graph
             if nid not in association:
                 association[nid] = current_id
                 current_id += 1
-        
+
         new_nodes = dict()
         for nid, nnode in self.get_id_node_map().items():
             new_id = association[nid]
             nnode.set_id(new_id)
-            nnode.set_children({association[c] : mul for c, mul in nnode.get_children().items()})
-            nnode.set_parents({association[c] : mul for c, mul in nnode.get_parents().items()})
+            nnode.set_children(
+                {association[c]: mul for c, mul in nnode.get_children().items()})
+            nnode.set_parents(
+                {association[c]: mul for c, mul in nnode.get_parents().items()})
             new_nodes[new_id] = nnode
-            
+
         self.set_nodes(new_nodes)
-        conv = lambda x : association[x]
+        def conv(x): return association[x]
         self.set_inputs(list(map(conv, self.get_input_ids())))
         self.set_outputs(list(map(conv, self.get_output_ids())))
 
