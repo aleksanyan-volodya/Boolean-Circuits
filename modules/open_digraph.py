@@ -1547,10 +1547,30 @@ class open_digraph:  # for open directed graph
         _, connected = self.connected_components()
         return self.extract_sub_graph(connected)
 
-        # TP7
-    def Dijkstra(self, src: int, tgt: int = None, direction: int|None = None) -> Tuple[Dict[int, int], Dict[int, int]]:
+    # TP7
+    def Dijkstra(self, src: int, tgt: int|None = None, direction: int|None = None) -> Tuple[Dict[int, int], Dict[int, int]]:
         """
-        TODO Docu
+        Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting from the src node id
+        if tgt node id is not None, then the algorithms stops as soon as it hits the target node
+
+        Parameters:
+        <src> (int): The source node id
+        [tgt] (int|None): The target node id
+            Default is None
+        [direction] (int|None): The direction on which the algorithme will work
+            if direction is set to 1, then only looks for parents
+            if direction is set to -1, then only looks for children
+            if direction is set to None, then looks both ways
+            Default is None
+
+        Returns:
+        Tuple[dist, prev]: Tuple composed of dist and prev 
+        if tgt is not specified then
+            - dist (Dict[int, int]): Dictionary containing the shortest distances from the source node to each node
+            - prev (Dict[int, int]): Dictionary containing the previous node in the shortest path for each node
+        else
+            - dist (Dict[int, int]): Dictionary containing the shortest distances from the source node all seen nodes
+            - prev (Dict[int, int]): Dictionary containing the previous node in the shortest path for each node seen
         """
         assert (direction == None or direction == 1 or direction == -1), "The only accepted valeus for direction are None/1/-1"
         assert (src in self), "The sourc node has to be in the graph"
@@ -1567,6 +1587,7 @@ class open_digraph:  # for open directed graph
             current_node = min(Q, key = lambda q: dist[q])
             Q.remove(current_node)
 
+            # Determine neighbors based on direction
             if direction == 1:
                 neighbours = set(self.get_node_by_id(current_node).get_children().keys())
             elif direction == -1:
@@ -1575,19 +1596,34 @@ class open_digraph:  # for open directed graph
                 neighbours = set(self.get_node_by_id(current_node).get_parents().keys())
                 neighbours |= set(self.get_node_by_id(current_node).get_children().keys())
 
+            # Update distances and previous nodes
             for neighbour in neighbours:
                 if neighbour not in dist:
                     Q.append(neighbour)
                 if (neighbour not in dist) or (dist[neighbour] > dist[current_node]):
                     dist[neighbour] = dist[current_node] + 1
                     prev[neighbour] = current_node
+                
+                # If target node is found, return the result
                 if neighbour == tgt:
                     return dist, prev
         return dist, prev
 
     def shortest_path(self, src: int, tgt: int, direction: int|None = None) -> Dict[int, int]:
         """
-        TODO Docu
+        Searches the shortest path from src node id to tgt node id
+
+        Parameters:
+        <src> (int): The source node id
+        <tgt> (int): The target node id
+        [direction] (int|None): The direction on which the algorithm will work
+            if direction is set to 1, then only looks for parents
+            if direction is set to -1, then only looks for children
+            if direction is set to None, then looks both ways
+            Default is None
+
+        Returns:
+        Dict[int, int]: Dictionary associating for each node id in the path its next node id 
         """
         dist, prev = self.Dijkstra(src, tgt, direction)
         Q: Dict[int, int] = {prev[tgt]:tgt}
@@ -1597,6 +1633,23 @@ class open_digraph:  # for open directed graph
             dist, prev = self.Dijkstra(src, tgt, direction)
             Q[prev[tgt]] = tgt
         return Q
+
+    def commun_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
+        """
+        Searches all the commun ancestors of src and tgt nodes
+        For every commun ancestor node, it searches the distance from src and target 
+
+        Parameters:
+        <src> (int): The source node id
+        <tgt> (int): The target node id
+
+        Returns:
+        Dict[int, distances]: Dictionary associating to each commun ancestor the distances 
+            - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
+        """
+        acestors_src: Dict[int, int] = self.Dijkstra(src, direction = 1)
+        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction = 1)
+        return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
 
 class bool_circ(open_digraph):
     AND = '&'
