@@ -29,4 +29,8 @@ SUB = {
 
 
 def sub(n: str | int):
-    return SUB[n]
+    s = str(n)
+    new_s = ""
+    for d in s:
+        new_s += SUB.get(d, d)
+    return new_s

@@ -1,7 +1,7 @@
 import logging as log
 from typing import Callable, Dict
 
-from .utils import print_id_mul
+from .utils import print_id_mul, sub
 
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 
@@ -70,7 +70,13 @@ class node:
     # Getters
     def get_id(self): return self.__id
 
-    def get_label(self): return self.__label
+    def get_label(self): 
+        import re
+        s = self.__label
+        motifs = re.findall(r'_\d+', s)
+        for m in motifs :
+            s = s.replace(m, sub(m.replace("_","")))
+        return s
 
     def get_parents(self):
         """returns a reference to __parents"""

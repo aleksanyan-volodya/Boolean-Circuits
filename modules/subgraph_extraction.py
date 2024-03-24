@@ -219,3 +219,89 @@ class ExtractSubGraph:
                 final_result.update(res)
                 count_componant += 1
         return (count_componant, final_result)
+
+    def strongly_connected_sub_digraphs(self):
+        """
+        Decomposes a directed graph into open digraphs with inputs and outputs.
+
+        This function decomposes a directed graph into a list of open digraphs, each containing
+        inputs and outputs. It first identifies strongly connected components in the graph and then
+        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
+        based on the connections between nodes.
+
+        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
+
+        Notes:
+            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
+            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
+            - The resulting list contains open digraphs, which can be used independently or together for further computations.
+
+        """
+        # Number of connected components and the dictionary of all the nodes ids with the id of the component
+        # connected : Dict[int, int]
+        _, connected = self.strongly_connected_components()
+        return self.extract_sub_graph(connected)
+
+    def connected_components(self) -> Tuple[int, Dict]:
+        """
+            Determines the connected components of the directed graph.
+
+        Returnsa a Tuple[int, Dict]: A tuple containing two elements:
+            - The number of connected components in the graph.
+            - A dictionary mapping each node ID to its corresponding component ID.
+        """
+        # Initialize component IDs for each node
+        componant_id = {n: i for i, n in enumerate(self.get_node_ids())}
+
+        # Determine connected components
+        changed = True
+        while changed:
+            changed = False
+            for nodeid in componant_id:
+                # Check children for component ID updates
+                for c_id in self[nodeid].get_children():
+                    if componant_id[c_id] < componant_id[nodeid]:
+                        changed = True
+                        componant_id[nodeid] = componant_id[c_id]
+
+                # Check parents for component ID updates
+                for p_id in self[nodeid].get_parents():
+                    if componant_id[p_id] < componant_id[nodeid]:
+                        changed = True
+                        componant_id[nodeid] = componant_id[p_id]
+
+        # Reassign component IDs to ensure consecutive integers starting from 0
+        id_usesed_for_componant_id = {}
+        count = 0
+        for k in componant_id.values():
+            if k not in id_usesed_for_componant_id:
+                id_usesed_for_componant_id[k] = count
+                count += 1
+        componant_id = {
+            k: id_usesed_for_componant_id[v] for k, v in componant_id.items()}
+
+        return (count, componant_id)
+
+    def open_digraphs(self):
+        """
+        Decomposes a directed graph into open digraphs with inputs and outputs.
+
+        See extract_sub_graph
+
+        This function decomposes a directed graph into a list of open digraphs, each containing
+        inputs and outputs. It first identifies strongly connected components in the graph and then
+        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
+        based on the connections between nodes.
+
+        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
+
+        Notes:
+            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
+            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
+            - The resulting list contains open digraphs, which can be used independently or together for further computations.
+
+        """
+        # Number of connected components and the dictionary of all the nodes ids with the id of the component
+        # connected : Dict[int, int]
+        _, connected = self.connected_components()
+        return self.extract_sub_graph(connected)

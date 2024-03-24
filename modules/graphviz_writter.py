@@ -13,7 +13,7 @@ Graphviz atribute : value
 class ToDot:
 
 
-    def save_as_dot_file(self, filename: str, verbose=False,
+    def save_as_dot_file(self: open_digraph, filename: str, verbose=False,
         input_color='blue', output_color='red',
         node_format:Dict[str | Callable, Dict[str, str]]=None,
         ):

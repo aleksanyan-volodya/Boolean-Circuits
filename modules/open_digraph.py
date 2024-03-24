@@ -13,15 +13,19 @@ import urllib.parse
 import warnings
 import webbrowser
 from collections.abc import Iterable
-from typing import Callable, Dict, List, Tuple, Set
+from typing import Callable, Dict, List
 from .matrix import random_matrix, FromAdjencyMatrix, ToAdjencyMatrix
+from .path_length import ShortPath
 
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 
 
 # for open directed graph
-class open_digraph(ToDot, FromDot, Parallelize, Compose, ExtractSubGraph, FromAdjencyMatrix, ToAdjencyMatrix, FormCheck):
+class open_digraph(ToDot, FromDot, Parallelize,
+                   Compose, ExtractSubGraph,
+                   FromAdjencyMatrix, ToAdjencyMatrix,
+                   FormCheck, ShortPath):
     # TODO Sets ?
     __inputs: List[int]
     __outputs: List[int]
@@ -771,200 +775,6 @@ class open_digraph(ToDot, FromDot, Parallelize, Compose, ExtractSubGraph, FromAd
         def conv(x): return association[x]
         self.set_inputs(list(map(conv, self.get_input_ids())))
         self.set_outputs(list(map(conv, self.get_output_ids())))
-  
-    def strongly_connected_sub_digraphs(self):
-        """
-        Decomposes a directed graph into open digraphs with inputs and outputs.
-
-        This function decomposes a directed graph into a list of open digraphs, each containing
-        inputs and outputs. It first identifies strongly connected components in the graph and then
-        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
-        based on the connections between nodes.
-
-        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
-
-        Notes:
-            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
-            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
-            - The resulting list contains open digraphs, which can be used independently or together for further computations.
-
-        """
-        # Number of connected components and the dictionary of all the nodes ids with the id of the component
-        # connected : Dict[int, int]
-        _, connected = self.strongly_connected_components()
-        return self.extract_sub_graph(connected)
-
-        
-
-        
-
-
-    def connected_components(self) -> Tuple[int, Dict]:
-        """
-            Determines the connected components of the directed graph.
-            
-        Returnsa a Tuple[int, Dict]: A tuple containing two elements:
-            - The number of connected components in the graph.
-            - A dictionary mapping each node ID to its corresponding component ID.
-        """
-        # Initialize component IDs for each node
-        componant_id = {n: i for i, n in enumerate(self.get_node_ids())}
-
-        # Determine connected components
-        changed = True
-        while changed:
-            changed = False
-            for nodeid in componant_id:
-                # Check children for component ID updates
-                for c_id in self[nodeid].get_children():
-                    if componant_id[c_id] < componant_id[nodeid]:
-                        changed = True
-                        componant_id[nodeid] = componant_id[c_id]
-
-                # Check parents for component ID updates
-                for p_id in self[nodeid].get_parents():
-                    if componant_id[p_id] < componant_id[nodeid]:
-                        changed = True
-                        componant_id[nodeid] = componant_id[p_id]
-
-        # Reassign component IDs to ensure consecutive integers starting from 0
-        id_usesed_for_componant_id = {}
-        count = 0
-        for k in componant_id.values():
-            if k not in id_usesed_for_componant_id:
-                id_usesed_for_componant_id[k] = count
-                count += 1
-        componant_id = {k: id_usesed_for_componant_id[v] for k, v in componant_id.items()}
-
-        return (count, componant_id)
-    
-    def open_digraphs(self):
-        """
-        Decomposes a directed graph into open digraphs with inputs and outputs.
-        
-        See extract_sub_graph
-        
-        This function decomposes a directed graph into a list of open digraphs, each containing
-        inputs and outputs. It first identifies strongly connected components in the graph and then
-        separates them into distinct open digraphs. Inputs and outputs are added to each open digraph
-        based on the connections between nodes.
-
-        Returns: List[open_digraph] each representing a distinct strongly connected component of the input graph.
-
-        Notes:
-            - Each open digraph in the list contains inputs and outputs, making it suitable for further analysis or processing.
-            - Inputs and outputs are added to each open digraph based on the connections between nodes and their respective component IDs.
-            - The resulting list contains open digraphs, which can be used independently or together for further computations.
-
-        """
-        # Number of connected components and the dictionary of all the nodes ids with the id of the component
-        # connected : Dict[int, int]
-        _, connected = self.connected_components()
-        return self.extract_sub_graph(connected)
-
-    # TP7
-    def Dijkstra(self, src: int, tgt: int|None = None, direction: int|None = None) -> Tuple[Dict[int, int], Dict[int, int]]:
-        """
-        Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting from the src node id
-        if tgt node id is not None, then the algorithms stops as soon as it hits the target node
-
-        Parameters:
-        <src> (int): The source node id
-        [tgt] (int|None): The target node id
-            Default is None
-        [direction] (int|None): The direction on which the algorithme will work
-            if direction is set to 1, then only looks for parents
-            if direction is set to -1, then only looks for children
-            if direction is set to None, then looks both ways
-            Default is None
-
-        Returns:
-        Tuple[dist, prev]: Tuple composed of dist and prev 
-        if tgt is not specified then
-            - dist (Dict[int, int]): Dictionary containing the shortest distances from the source node to each node
-            - prev (Dict[int, int]): Dictionary containing the previous node in the shortest path for each node
-        else
-            - dist (Dict[int, int]): Dictionary containing the shortest distances from the source node all seen nodes
-            - prev (Dict[int, int]): Dictionary containing the previous node in the shortest path for each node seen
-        """
-        assert (direction == None or direction == 1 or direction == -1), "The only accepted valeus for direction are None/1/-1"
-        assert (src in self), "The sourc node has to be in the graph"
-        if tgt != None:
-            assert (tgt in self), "The target has to be in the graph"
-
-        Q: List[int] = [src]
-        dist: Dict[int, int] = {src: 0}
-        prev: Dict[int, int] = {}
-        neighbours: Set[int]
-        current_node: int = src
-
-        while Q != []:
-            current_node = min(Q, key = lambda q: dist[q])
-            Q.remove(current_node)
-
-            # Determine neighbors based on direction
-            if direction == 1:
-                neighbours = set(self.get_node_by_id(current_node).get_children().keys())
-            elif direction == -1:
-                neighbours = set(self.get_node_by_id(current_node).get_parents().keys())
-            elif direction == None:
-                neighbours = set(self.get_node_by_id(current_node).get_parents().keys())
-                neighbours |= set(self.get_node_by_id(current_node).get_children().keys())
-
-            # Update distances and previous nodes
-            for neighbour in neighbours:
-                if neighbour not in dist:
-                    Q.append(neighbour)
-                if (neighbour not in dist) or (dist[neighbour] > dist[current_node]):
-                    dist[neighbour] = dist[current_node] + 1
-                    prev[neighbour] = current_node
-                
-                # If target node is found, return the result
-                if neighbour == tgt:
-                    return dist, prev
-        return dist, prev
-
-    def shortest_path(self, src: int, tgt: int, direction: int|None = None) -> Dict[int, int]:
-        """
-        Searches the shortest path from src node id to tgt node id
-
-        Parameters:
-        <src> (int): The source node id
-        <tgt> (int): The target node id
-        [direction] (int|None): The direction on which the algorithm will work
-            if direction is set to 1, then only looks for parents
-            if direction is set to -1, then only looks for children
-            if direction is set to None, then looks both ways
-            Default is None
-
-        Returns:
-        Dict[int, int]: Dictionary associating for each node id in the path its next node id 
-        """
-        dist, prev = self.Dijkstra(src, tgt, direction)
-        Q: Dict[int, int] = {prev[tgt]:tgt}
-
-        while dist[tgt] > 1:
-            tgt = prev[tgt]
-            dist, prev = self.Dijkstra(src, tgt, direction)
-            Q[prev[tgt]] = tgt
-        return Q
-    
-    def commun_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
-        """
-        Searches all the commun ancestors of src and tgt nodes
-        For every commun ancestor node, it searches the distance from src and target 
-
-        Parameters:
-        <src> (int): The source node id
-        <tgt> (int): The target node id
-
-        Returns:
-        Dict[int, distances]: Dictionary associating to each commun ancestor the distances 
-            - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
-        """
-        acestors_src: Dict[int, int] = self.Dijkstra(src, direction = 1)
-        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction = 1)
-        return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
 
 
 if __name__ == '__main__':
