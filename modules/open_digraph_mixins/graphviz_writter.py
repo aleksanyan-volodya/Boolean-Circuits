@@ -1,8 +1,9 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Dict, Callable
+
+from typing import TYPE_CHECKING, Callable, Dict
 
 if TYPE_CHECKING:
-    from .open_digraph import open_digraph
+    from ..open_digraph import open_digraph
 
 # node_format: Dict[str | Callable, Dict[str, str]]
 """

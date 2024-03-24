@@ -1,5 +1,5 @@
-from .open_digraph import open_digraph
 from .node_class import node
+from .open_digraph import open_digraph
 
 
 class bool_circ(open_digraph):

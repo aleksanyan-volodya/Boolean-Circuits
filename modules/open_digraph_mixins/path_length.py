@@ -1,11 +1,12 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, Dict, Set, Tuple, List
+
+from typing import TYPE_CHECKING, Dict, List, Set, Tuple
 
 if TYPE_CHECKING:
-    from .open_digraph import open_digraph
+    from ..open_digraph import open_digraph
 
 
-class ShortPath:
+class Lengths:
     def Dijkstra(self: open_digraph, src: int, tgt: int | None = None, direction: int | None = None) -> Tuple[Dict[int, int], Dict[int, int]]:
         """
         Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting from the src node id
@@ -113,3 +114,32 @@ class ShortPath:
         acestors_src: Dict[int, int] = self.Dijkstra(src, direction=1)
         acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction=1)
         return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
+
+    def depth(self: open_digraph) -> int:
+        """
+        Returns the depth of the graph.
+        """
+        # number of sets in topo sort
+        ...
+
+    def longest_path(self: open_digraph, u: int, v: int) -> Dict[int:int]:
+        """
+        Finds the longest path between two nodes.
+
+        Note:
+            assuming we have a
+
+        Args:
+            u (int): The starting node of the path.
+            v (int): The end node of the path.
+
+        Returns:
+            Dict[int, int]: A dictionary containing the distances from each node in the path to the starting node
+            or int idk
+        Example :
+            if the path is 4->5->8->2 then {4:5,5:8,8:2}
+        """
+        # already in topo sort?
+        # assert not self.is_cyclic()
+        nodeu, nodev = self[u], self[v]
+        ...

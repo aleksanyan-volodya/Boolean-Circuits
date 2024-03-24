@@ -1,8 +1,9 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .open_digraph import open_digraph
+    from ..open_digraph import open_digraph
 
 import re
 import warnings
@@ -58,7 +59,8 @@ class FromDot:
         # useless but we love it
         node_of_graph = sorted(node_of_graph, key=lambda x: x[0])
 
-        from .open_digraph import open_digraph
+        from ..open_digraph import open_digraph
+
         # building the graph
         g = open_digraph.empty()
         litid_id = dict()

@@ -2,9 +2,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .open_digraph import open_digraph
-    from .boolean_circuit import bool_circ
-    from .node_class import node
+    from ..open_digraph import open_digraph
+    from ..boolean_circuit import bool_circ
+    from ..node_class import node
 import logging as log
 
 
@@ -20,8 +20,8 @@ class FormCheck:
         4) each key in nodes corresponds to a node which has the key as id
         5) same multiplicity each side of an edge
         """
-        from .open_digraph import open_digraph
-        from .boolean_circuit import bool_circ
+        from ..open_digraph import open_digraph
+        from ..boolean_circuit import bool_circ
         if isinstance(self, open_digraph):
             return self.__is_well_formed_open_digraph()
         elif isinstance(self, bool_circ):

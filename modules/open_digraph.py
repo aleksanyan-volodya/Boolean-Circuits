@@ -1,10 +1,3 @@
-from .operations import Compose, Parallelize
-from .subgraph_extraction import ExtractSubGraph
-from .graphviz_parser import FromDot
-from .graphviz_writter import ToDot
-from .node_class import node
-from .graph_checker import FormCheck
-
 import logging as log
 import random
 import subprocess
@@ -14,8 +7,17 @@ import warnings
 import webbrowser
 from collections.abc import Iterable
 from typing import Callable, Dict, List
-from .matrix import random_matrix, FromAdjencyMatrix, ToAdjencyMatrix
-from .path_length import ShortPath
+
+from .node_class import node
+from .open_digraph_mixins.graph_checker import FormCheck
+from .open_digraph_mixins.graphviz_parser import FromDot
+from .open_digraph_mixins.graphviz_writter import ToDot
+from .open_digraph_mixins.matrix import (FromAdjencyMatrix, ToAdjencyMatrix,
+                                         random_matrix)
+from .open_digraph_mixins.operations import Compose, Parallelize
+from .open_digraph_mixins.path_length import Lengths
+from .open_digraph_mixins.sort import TopoSort
+from .open_digraph_mixins.subgraph_extraction import ExtractSubGraph
 
 warnings.filterwarnings("always", module=__name__)
 log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
@@ -25,7 +27,9 @@ log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 class open_digraph(ToDot, FromDot, Parallelize,
                    Compose, ExtractSubGraph,
                    FromAdjencyMatrix, ToAdjencyMatrix,
-                   FormCheck, ShortPath):
+                   FormCheck, Lengths,
+                   TopoSort,
+                   ):
     # TODO Sets ?
     __inputs: List[int]
     __outputs: List[int]

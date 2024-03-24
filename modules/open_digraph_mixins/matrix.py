@@ -1,11 +1,12 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .open_digraph import open_digraph
+    from ..open_digraph import open_digraph
 
 import random
-from typing import List, Callable, Dict
+from typing import Callable, Dict, List
 
 
 class FromAdjencyMatrix:

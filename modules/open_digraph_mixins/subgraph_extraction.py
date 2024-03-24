@@ -1,9 +1,10 @@
 from __future__ import annotations
+
 from typing import TYPE_CHECKING, Dict, List, Tuple
 
 if TYPE_CHECKING:
-    from .open_digraph import open_digraph
-    from .node_class import node
+    from ..node_class import node
+    from ..open_digraph import open_digraph
 
 
 class ExtractSubGraph:
@@ -45,7 +46,7 @@ class ExtractSubGraph:
         for outp in self.get_output_ids():
             digraphs_nodes[connected[outp]][1].append(outp)
 
-        from .open_digraph import open_digraph  # dangerous lol
+        from ..open_digraph import open_digraph  # dangerous lol
 
         # Final result
         digraphs: List[open_digraph] = []
