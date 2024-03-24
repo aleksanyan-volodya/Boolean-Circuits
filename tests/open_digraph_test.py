@@ -1,16 +1,16 @@
 # from modules import *
 
-import unittest
 import os
-import sys
 import random
+import sys
+import unittest
 
 if True:  # for not moving during formatting
     root = os.path.normpath(os.path.join("__file__", ".."))
     sys.path.append(root)
+    from modules.boolean_circuit import bool_circ
     from modules.node_class import node
     from modules.open_digraph import open_digraph
-    from modules.boolean_circuit import bool_circ
 
 
 class InitTest(unittest.TestCase):
@@ -541,7 +541,7 @@ class InitTest(unittest.TestCase):
         # for sub in l:
         #     sub.display(url=False)
 
-    def test_path_length(self):
+    def test_short_path(self):
         # graph given as example in subject (TP7)
         g = open_digraph.empty()
         nodes_lab = map(str, range(10))
@@ -552,7 +552,7 @@ class InitTest(unittest.TestCase):
         g.add_edges(edges)
         g.set_inputs([0, 2])
         g.set_outputs([7])
-        g.display(url=False)
+        # g.display(url=False)
         child_distances_to_three = {3: 0, 6: 1, 5: 1, 7: 1, 9: 2, 8: 2}
         path_via_child = {5: 3, 6: 3, 7: 3, 8: 6, 9: 6}
         parent_distances_to_three = {3: 0, 0: 1}
@@ -578,6 +578,45 @@ class InitTest(unittest.TestCase):
         exp_ancestors = {0: (2, 3), 3: (1, 2), 1: (1, 1)}
         got = g.commun_ancestors(5, 8)
         self.assertEqual(got, exp_ancestors)
+
+    def test_topo_sort(self):
+        g = open_digraph.empty()
+        nodes_lab = map(str, range(10))
+        for node in nodes_lab:
+            g.add_node(node)
+        edges = [(0, 3), (1, 5), (1, 8), (1, 4), (2, 4), (3, 7),
+                 (3, 5), (3, 6), (4, 6), (5, 7), (6, 8), (6, 9)]
+        g.add_edges(edges)
+        g.set_inputs([0, 2])
+        g.set_outputs([7])
+        expected = [{0, 1, 2}, {3, 4}, {5, 6}, {7, 8, 9}]
+        self.assertEqual(g.topo_sort(), expected)
+
+    def test_depth(self):
+        g = open_digraph.empty()
+        nodes_lab = map(str, range(10))
+        for node in nodes_lab:
+            g.add_node(node)
+        edges = [(0, 3), (1, 5), (1, 8), (1, 4), (2, 4), (3, 7),
+                 (3, 5), (3, 6), (4, 6), (5, 7), (6, 8), (6, 9)]
+        g.add_edges(edges)
+        g.set_inputs([0, 2])
+        g.set_outputs([7])
+        expected = [{0, 1, 2}, {3, 4}, {5, 6}, {7, 8, 9}]
+        self.assertEqual(g.topo_sort(), expected)
+
+    def test_long_path(self):
+        g = open_digraph.empty()
+        nodes_lab = map(str, range(10))
+        for node in nodes_lab:
+            g.add_node(node)
+        edges = [(0, 3), (1, 5), (1, 8), (1, 4), (2, 4), (3, 7),
+                 (3, 5), (3, 6), (4, 6), (5, 7), (6, 8), (6, 9)]
+        g.add_edges(edges)
+        g.set_inputs([0, 2])
+        g.set_outputs([7])
+        # g.display()
+        self.assertEqual(g.longest_path(3, 7), 2)
 
 
 if __name__ == '__main__':  # the following code is called only when
