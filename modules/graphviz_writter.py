@@ -10,38 +10,40 @@ lambda node : condition or label equality ->
 Graphviz atribute : value
 """
 
+
 class ToDot:
 
-
     def save_as_dot_file(self: open_digraph, filename: str, verbose=False,
-        input_color='blue', output_color='red',
-        node_format:Dict[str | Callable, Dict[str, str]]=None,
-        ):
+                         input_color='blue', output_color='red',
+                         node_format: Dict[str | Callable,
+                                           Dict[str, str]] = None,
+                         ):
         """
         saves the graph in .dot format, at the location specified by filename
         @verbose adds both the label and the id
         """
         inputs, outputs, _ = self.get_info()
-        
+
         def attr_to_string(attrs):
-                fmt = "{}={}"
-                l = [fmt.format(attrname, "\""+str(value)+"\"")
-                     for attrname, value in attrs.items() if value is not None]
-                return ", ".join(l)
-            
+            fmt = "{}={}"
+            l = [fmt.format(attrname, "\""+str(value)+"\"")
+                 for attrname, value in attrs.items() if value is not None]
+            return ", ".join(l)
+
         def get_node_attribute(xnode):
-            
+
             node_id = xnode.get_id()
             node_attributes = dict()
             # basic attributes
-            node_attributes['label'] = xnode.get_label() + (f"({node_id})" if verbose else "")
+            node_attributes['label'] = xnode.get_label(
+            ) + (f"({node_id})" if verbose else "")
             node_attributes['color'] = input_color if node_id in inputs else output_color if node_id in outputs else None
 
             # custom atributes
             other_attr = get_format_attribute(xnode)
             node_attributes.update(other_attr)
             return node_attributes
-        
+
         def get_format_attribute(xnode):
             # assert isinstance(xnode, node)
             attrs_res = dict()
@@ -56,8 +58,6 @@ class ToDot:
                     attrs_res.update(attrs)
             return attrs_res
 
-
-            
         if not filename.endswith(".dot"):
             filename = filename + ".dot"
         print("Saving in " + filename + "...", end="")
@@ -69,7 +69,7 @@ class ToDot:
         lab = "[label=\"\", shape=plaintext]"
         fichier.write("\tstart"+lab+";\n" if inputs else "")
         fichier.write("\tend"+lab+";\n" if outputs else "")
-        
+
         fichier.write("\n\t// Nodes declaration :\n")
         for node_id, xnode in nodes.items():
             attr = get_node_attribute(xnode)
@@ -92,6 +92,3 @@ class ToDot:
         fichier.write("}\n")
         fichier.close()
         print("\033[92mSuccesfully saved\033[0m")
-
-
-

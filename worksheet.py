@@ -1,24 +1,16 @@
-#! ./.venv/bin/python3
+# #! ./.venv/bin/python3
 
-import sys
-import os
-
-    
-from modules.boolean_circuit import bool_circ
-import modules.graph_checker
-import modules.graphviz_writter
-import modules.matrix
 from modules.node_class import node
 from modules.open_digraph import open_digraph
+from modules.boolean_circuit import bool_circ
 
-
-g = open_digraph.empty()
-# g = bool_circ.empty()
-i0 = g.add_node("x0")
+# g = open_digraph.empty()
+g = bool_circ.empty()
+i0 = g.add_node("x_0")
 g.add_input_id(i0)
-i1 = g.add_node("x1")
+i1 = g.add_node("x_1")
 g.add_input_id(i1)
-i2 = g.add_node("x2")
+i2 = g.add_node("x_12")
 g.add_input_id(i2)
 cp1 = g.add_node("")
 g += g[i0:cp1]
@@ -41,6 +33,9 @@ print(g)
 g.save_as_dot_file("test.dot")
 #g : od.bool_circ = od.bool_circ.from_dot_file("test.dot")
 print(g)
-# g.display(url=False)
+g.display(url=False)
 g = open_digraph.from_dot_file("test.dot")
 print("finito")
+
+
+

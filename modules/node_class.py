@@ -14,12 +14,13 @@ log.basicConfig(format='%(levelname)s:%(message)s', level=log.WARNING)
 #         return wrapper
 #     return decorator
 
+
 class node:
     __id: int
     __label: str
     __parents: Dict[int, int]
     __children: Dict[int, int]
-    
+
     AND = '&'
     OR = '|'
     NOT = '~'
@@ -70,12 +71,12 @@ class node:
     # Getters
     def get_id(self): return self.__id
 
-    def get_label(self): 
+    def get_label(self):
         import re
         s = self.__label
         motifs = re.findall(r'_\d+', s)
-        for m in motifs :
-            s = s.replace(m, sub(m.replace("_","")))
+        for m in motifs:
+            s = s.replace(m, sub(m.replace("_", "")))
         return s
 
     def get_parents(self):
@@ -237,7 +238,7 @@ class node:
     def degree(self) -> int:
         """Number of in and outcoming edge"""
         return self.indegree() + self.outdegree()
-    
+
     def is_and(self) -> bool: return self.get_label() == self.AND
     def is_or(self) -> bool: return self.get_label() == self.OR
     def is_not(self) -> bool: return self.get_label() == self.NOT
@@ -245,4 +246,3 @@ class node:
     def is_zero(self) -> bool: return self.get_label() == self.ZERO
     def is_one(self) -> bool: return self.get_label() == self.ONE
     def is_xor(self) -> bool: return self.get_label() == self.XOR
-

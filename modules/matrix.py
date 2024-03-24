@@ -97,7 +97,7 @@ def random_int_diagonal(n: int, bound: int, matrix: List[List[int]], number_gene
 
 
 def random_int_matrix(n: int, bound: int, null_diag: bool = True, number_generator=random.random) -> List[List[int]]:
-    """ 
+    """
     Genrates a random matrix of size @n with values between 0 and @bound (inclusive),
     optionally allowing a null diagonal
 
@@ -105,7 +105,7 @@ def random_int_matrix(n: int, bound: int, null_diag: bool = True, number_generat
     <n> (int): The number of elements to generate
     <bound> (int): The upper bound (inclusive)
 
-    [null_diag] (bool, optional): If True, diagonal elements are set to zero. 
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero.
         Default is True
     [number_generator] (Callable[[], float], optional): The random number generator function
         Default is random.random
@@ -131,7 +131,7 @@ def random_symetric_int_matrix(n: int, bound: int, null_diag: bool = True, numbe
     <n> (int): The number of elements to generate
     <bound> (int): The upper bound (inclusive)
 
-    [null_diag] (bool, optional): If True, diagonal elements are set to zero. 
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero.
         Default is True
     [number_generator] (Callable[[], float], optional): The random number generator function
         Default is random.random
@@ -163,7 +163,7 @@ def random_oriented_int_matrix(n: int, bound: int, null_diag: bool = True, numbe
     <n> (int): The number of elements to generate
     <bound> (int): The upper bound (inclusive)
 
-    [null_diag] (bool, optional): If True, diagonal elements are set to zero. 
+    [null_diag] (bool, optional): If True, diagonal elements are set to zero.
         Default is True
     [number_generator] (Callable[[], float], optional): The random number generator function
         Default is random.random

@@ -22,7 +22,7 @@ class ShortPath:
             Default is None
 
         Returns:
-        Tuple[dist, prev]: Tuple composed of dist and prev 
+        Tuple[dist, prev]: Tuple composed of dist and prev
         if tgt is not specified then
             - dist (Dict[int, int]): Dictionary containing the shortest distances from the source node to each node
             - prev (Dict[int, int]): Dictionary containing the previous node in the shortest path for each node
@@ -86,7 +86,7 @@ class ShortPath:
             Default is None
 
         Returns:
-        Dict[int, int]: Dictionary associating for each node id in the path its next node id 
+        Dict[int, int]: Dictionary associating for each node id in the path its next node id
         """
         dist, prev = self.Dijkstra(src, tgt, direction)
         Q: Dict[int, int] = {prev[tgt]: tgt}
@@ -100,17 +100,16 @@ class ShortPath:
     def commun_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
         """
         Searches all the commun ancestors of src and tgt nodes
-        For every commun ancestor node, it searches the distance from src and target 
+        For every commun ancestor node, it searches the distance from src and target
 
         Parameters:
         <src> (int): The source node id
         <tgt> (int): The target node id
 
         Returns:
-        Dict[int, distances]: Dictionary associating to each commun ancestor the distances 
+        Dict[int, distances]: Dictionary associating to each commun ancestor the distances
             - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
         """
-        acestors_src: Dict[int, int] = self.Dijkstra(src, direction = 1)
-        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction = 1)
+        acestors_src: Dict[int, int] = self.Dijkstra(src, direction=1)
+        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction=1)
         return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
-
