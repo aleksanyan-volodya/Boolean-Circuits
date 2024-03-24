@@ -336,7 +336,7 @@ class open_digraph:
         Returns:
         Dict[int, int]: {node id : unique integer i, 0<=i<n}.
         """
-        return {node_id: i for i, node_id in enumerate(self.get_node_ids_nor_input_nor_output())}
+        return {node_id: i for i, node_id in enumerate(self.get_interior_node_ids())}
 ```
 [source code](./modules/open_digraph.py#L934)
 
