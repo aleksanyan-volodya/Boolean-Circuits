@@ -541,6 +541,45 @@ class InitTest(unittest.TestCase):
         # for sub in l:
         #     sub.display(url=False)
 
+    def test_path_length(self):
+        g = open_digraph.empty()
+        nodes_lab = map(str, range(10))
+        for node in nodes_lab:
+            g.add_node(node)
+        edges = [(0, 3), (1, 5), (1, 8), (1, 4), (2, 4), (3, 7),
+                 (3, 5), (3, 6), (4, 6), (5, 7), (6, 8), (6, 9)]
+        g.add_edges(edges)
+        g.set_inputs([0, 2])
+        g.set_outputs([7])
+        g.display(url=False)
+        child_distances_to_three = {3: 0, 6: 1, 5: 1, 7: 1, 9: 2, 8: 2}
+        path_via_child = {5: 3, 6: 3, 7: 3, 8: 6, 9: 6}
+        parent_distances_to_three = {3: 0, 0: 1}
+        path_via_parent = {0: 3}
+        all_distances = child_distances_to_three.copy()
+        path_via_all = {0:3,1:5,2:4,4:6,5:3,6:3,7:3,8:6,9:6}
+        all_distances.update({4: 2, 0: 1, 1: 2, 2: 3})
+        distances, prev = g.Dijkstra(3, direction=1)
+        self.assertEqual(distances, child_distances_to_three)
+        self.assertEqual(prev, path_via_child)
+        
+        distances, prev = g.Dijkstra(3, direction=-1)
+        self.assertEqual(distances, parent_distances_to_three)
+        self.assertEqual(prev, path_via_parent)
+        distances, prev = g.Dijkstra(3, direction=None)
+        self.assertEqual(distances, all_distances)
+        self.assertEqual(prev, path_via_all)
+        
+        sh_path = g.shortest_path(3, 1)
+        self.assertEqual(sh_path[3], 5)
+        self.assertEqual(sh_path[5], 1)
+        
+        exp_ancestors = {0 : (2, 3), 3 : (1, 2), 1 : (1, 1)}
+        got = g.commun_ancestors(5,8)
+        self.assertEqual(got, exp_ancestors)
+        
+
+
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
