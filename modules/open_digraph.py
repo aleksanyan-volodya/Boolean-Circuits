@@ -780,6 +780,35 @@ class open_digraph(ToDot, FromDot, Parallelize,
         self.set_inputs(list(map(conv, self.get_input_ids())))
         self.set_outputs(list(map(conv, self.get_output_ids())))
 
+    def merge_nodes(self, fs_id :int, snd_id:int):
+        """
+        TODO TEST and Docs
+        """
+        if isinstance(fs_id, node):
+            fs_id = fs_id.get_id()
+        if isinstance(snd_id, node):
+            snd_id = snd_id.get_id()
+        if fs_id == snd_id :
+            return
+        # lest saywe keep the min
+        res_node = min(fs_id, snd_id)
+        other = max(fs_id, snd_id)
+        for c,mul in self[other].get_children().items():
+            for _ in range(mul):
+                self += res_node, c
+                self -= other, c
+        for p,mul in self[other].get_parents().items():
+            for _ in range(mul):
+                self += p, res_node
+                self -= p, other
+        if other in self.get_input_ids():
+            self.add_input_id(res_node)
+            self.get_input_ids().remove(other)
+        if other in self.get_output_ids():
+            self.add_output_id(res_node)
+            self.get_output_ids().remove(other)
+        self.remove_node_by_id(other)
+
 
 if __name__ == '__main__':
     ...
