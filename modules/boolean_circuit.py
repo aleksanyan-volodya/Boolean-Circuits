@@ -3,6 +3,7 @@ from .open_digraph import open_digraph
 
 from .boolean_circuit_mixins.parsing import BoolParser
 
+
 class bool_circ(open_digraph, BoolParser):
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
@@ -12,12 +13,12 @@ class bool_circ(open_digraph, BoolParser):
             print("/!\\ The created boolean cicuit is not well formed")
 
     def is_well_formed(self):
-        #TODO interior node is an operator ?
+        # TODO interior node is an operator ?
         f = True
         for nid in self.get_interior_node_ids():
             if self[nid].is_copy():
                 f &= len(self[nid].get_parents()) == 1
-            else :
+            else:
                 f &= len(self[nid].get_children()) == 1
         # assert f
         return f and super().is_well_formed() and not (self.is_cyclic())
