@@ -19,7 +19,7 @@ class bool_circ(open_digraph, BoolParser):
                 f &= len(self[nid].get_parents()) == 1
             else :
                 f &= len(self[nid].get_children()) == 1
-        assert f
+        # assert f
         return f and super().is_well_formed() and not (self.is_cyclic())
 
     @classmethod

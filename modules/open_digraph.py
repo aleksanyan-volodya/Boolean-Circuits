@@ -285,7 +285,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
         if isinstance(nnode, node):
             nnode = nnode.get_id()
         assert isinstance(nnode, int)
-        return nnode in self.get_input_ids()
+        return nnode in self.get_output_ids()
 
     def is_terminal(self, nnode: int | node):
         return self.is_input(nnode) or self.is_output(nnode)
@@ -796,18 +796,19 @@ class open_digraph(ToDot, FromDot, Parallelize,
         for c,mul in self[other].get_children().items():
             for _ in range(mul):
                 self += res_node, c
-                self -= other, c
+                # self -= other, c
         for p,mul in self[other].get_parents().items():
             for _ in range(mul):
                 self += p, res_node
-                self -= p, other
+                # self -= p, other
         if other in self.get_input_ids():
             self.add_input_id(res_node)
-            self.get_input_ids().remove(other)
+            # self.get_input_ids().remove(other)
         if other in self.get_output_ids():
             self.add_output_id(res_node)
-            self.get_output_ids().remove(other)
+            # self.get_output_ids().remove(other)
         self.remove_node_by_id(other)
+        return res_node
 
 
 if __name__ == '__main__':
