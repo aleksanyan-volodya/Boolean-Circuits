@@ -9,12 +9,9 @@ current_directory = os.getcwd()
 doc_folder = "docs"
 
 
-
-
-
-
-
 operators = ['<', '>', '=', '==', '!=', '<=', '>=', '+', '-', "+=", "-="]
+
+
 def add_spaces_around_operators(text):
     m = len(max(operators, key=len))
     res = ""
@@ -29,6 +26,7 @@ def add_spaces_around_operators(text):
         idx += 1 if lop is None else lop
     return res
 
+
 def get_all_superclasses(cls):
     all_superclasses = []
     for superclass in cls.__bases__:
@@ -39,7 +37,7 @@ def get_all_superclasses(cls):
 
 
 def generate_docs(cls, docfile=None):
-    if docfile is None :
+    if docfile is None:
         docfile = doc_folder+"/"+cls.__name__+".md"
     f = open(docfile, "w")
     sub_class = get_all_superclasses(cls)
@@ -47,6 +45,7 @@ def generate_docs(cls, docfile=None):
         def funcpred(x): return (inspect.isfunction(x) or inspect.ismethod(x))
         def notpriv(x): return hasattr(
             x, '__name__') and not x.__name__.startswith("_")
+
         def finalpred(x): return notpriv(x) and funcpred(x)
         meth = inspect.getmembers(sub, predicate=finalpred)
         for nom, code_object in meth:
@@ -64,10 +63,10 @@ def generate_docs(cls, docfile=None):
                 documentation).strip()) if documentation is not None else "No documentation"
             f.write(d)
             f.write("\n</pre>\n")
-            f.write("\n\n[Source code]({}#L{})\n".format(filename, line_number))
+            f.write("\n\n[Source code]({}#L{})\n".format(
+                filename, line_number))
             f.write("\n---\n")
 
 
 generate_docs(open_digraph)
 generate_docs(bool_circ)
-
