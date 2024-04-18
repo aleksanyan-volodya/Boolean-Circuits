@@ -17,8 +17,8 @@ class Lengths:
         [tgt] (int|None): The target node id
             Default is None
         [direction] (int|None): The direction on which the algorithme will work
-            if direction is set to 1, then only looks for parents
-            if direction is set to -1, then only looks for children
+            if direction is set to -1, then only looks for parents
+            if direction is set to 1, then only looks for children
             if direction is set to None, then looks both ways
             Default is None
 
@@ -111,8 +111,8 @@ class Lengths:
         Dict[int, distances]: Dictionary associating to each commun ancestor the distances
             - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
         """
-        acestors_src: Dict[int, int] = self.Dijkstra(src, direction=1)
-        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction=1)
+        acestors_src: Dict[int, int] = self.Dijkstra(src, direction=-1)
+        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction=-1)
         return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
 
     def depth(self: open_digraph) -> int:
