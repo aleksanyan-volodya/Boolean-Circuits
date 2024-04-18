@@ -120,7 +120,7 @@ class Lengths:
         Returns the depth of the graph.
         """
         # number of sets in topo sort
-        ...
+        return self.graph_depth()
 
     def longest_path(self: open_digraph, u: int, v: int) -> Dict[int:int]:
         """
