@@ -142,4 +142,4 @@ class Lengths:
         # already in topo sort?
         # assert not self.is_cyclic()
         nodeu, nodev = self[u], self[v]
-        ...
+        self.maximum_path_and_distance(nodeu, nodev)

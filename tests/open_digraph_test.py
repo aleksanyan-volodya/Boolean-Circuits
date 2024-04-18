@@ -638,8 +638,6 @@ class InitTest(unittest.TestCase):
             self.assertTrue(g[list(g[i].get_children())[0]].is_copy())
         self.assertFalse(g.is_cyclic())
         # self.assertTrue(g.is_well_formed())
-        g.display(url=False)
-
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
