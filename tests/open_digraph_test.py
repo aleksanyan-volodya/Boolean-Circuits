@@ -618,6 +618,25 @@ class InitTest(unittest.TestCase):
         # g.display()
         self.assertEqual(g.longest_path(3, 7), 2)
 
+    def test_bool_circ_parsing(self):
+        s = "((x_0)&((x_1)&(x_2)))|((x_1)&(~(x_2)))"
+        g, inputs = bool_circ.parse(s)
+        self.assertEqual(inputs, ["x_0", "x_1", "x_2"])
+        self.assertTrue(g.is_output(min(g.get_node_ids())))
+        for i in g.get_input_ids():
+            self.assertTrue(g[list(g[i].get_children())[0]].is_copy())
+        self.assertFalse(g.is_cyclic())
+        self.assertTrue(g.is_well_formed())
+
+        s1, s2 = "((x0)&((x1)&(x2)))|((x1)&(~(x2)))", "((x0)&(~(x1)))|(x2)"
+        g, inputs = bool_circ.parse(s1, s2)
+        self.assertEqual(inputs, ["x0", "x1", "x2"])
+        self.assertTrue(g.is_output(min(g.get_node_ids())))
+        for i in g.get_input_ids():
+            self.assertTrue(g[list(g[i].get_children())[0]].is_copy())
+        self.assertFalse(g.is_cyclic())
+        self.assertTrue(g.is_well_formed())
+
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
