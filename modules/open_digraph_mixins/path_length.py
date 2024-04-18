@@ -113,7 +113,10 @@ class Lengths:
         """
         acestors_src: Dict[int, int] = self.Dijkstra(src, direction=-1)
         acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction=-1)
-        return {key: (acestors_src[key], acestors_tgt[key]) for key in acestors_src if key in acestors_tgt}
+
+        common_ancestors: List[int] = list(set(acestors_src[1].keys()).intersection(set(acestors_src[1].keys())))
+
+        return {key: (acestors_src[0][key], acestors_tgt[0][key]) for key in common_ancestors}
 
     def depth(self: open_digraph) -> int:
         """
