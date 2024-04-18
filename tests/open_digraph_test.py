@@ -622,7 +622,7 @@ class InitTest(unittest.TestCase):
         s = "((x_0)&((x_1)&(x_2)))|((x_1)&(~(x_2)))"
         g, inputs = bool_circ.parse(s)
         self.assertEqual(inputs, ["x_0", "x_1", "x_2"])
-        # wtf 
+        # wtf
         # self.assertTrue(g.is_output(min(g.get_node_ids())))
         for i in g.get_input_ids():
             # is childs of inputs are copy
