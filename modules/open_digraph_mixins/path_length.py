@@ -1,16 +1,17 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Dict, List, Set, Tuple
+from typing import TYPE_CHECKING, Dict, List, Tuple
 
 if TYPE_CHECKING:
     from ..open_digraph import open_digraph
 
 
 class Lengths:
-    def Dijkstra(self: open_digraph, src: int, tgt: int | None = None, direction: int | None = None) -> Tuple[Dict[int, int], Dict[int, int]]:
+    def Dijkstra(self: open_digraph, src: int, tgt: int | None = None, direction: int | None = None) \
+            -> Tuple[Dict[int, int], Dict[int, int]]:
         """
-        Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting from the src node id
-        if tgt node id is not None, then the algorithms stops as soon as it hits the target node
+        Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting
+        from the src node id if tgt node id is not None, then the algorithms stops as soon as it hits the target node
 
         Parameters:
         <src> (int): The source node id
@@ -31,34 +32,28 @@ class Lengths:
             - dist (Dict[int, int]): Dictionary containing the shortest distances from the source node all seen nodes
             - prev (Dict[int, int]): Dictionary containing the previous node in the shortest path for each node seen
         """
-        assert (direction == None or direction == 1 or direction == -
-                1), "The only accepted valeus for direction are None/1/-1"
-        assert (src in self), "The sourc node has to be in the graph"
-        if tgt != None:
+        assert (direction is None or direction == 1 or direction == -1), \
+            "The only accepted values for direction are None/1/-1"
+        assert (src in self), "The source node has to be in the graph"
+        if tgt is not None:
             assert (tgt in self), "The target has to be in the graph"
 
         Q: List[int] = [src]
         dist: Dict[int, int] = {src: 0}
         prev: Dict[int, int] = {}
-        neighbours: Set[int]
-        current_node: int = src
 
-        while Q != []:
-            current_node = min(Q, key=lambda q: dist[q])
+        while Q:
+            current_node: int = min(Q, key=lambda q: dist[q])
             Q.remove(current_node)
 
+            neighbours: List[int] = []
             # Determine neighbors based on direction
-            if direction == 1:
-                neighbours = set(self.get_node_by_id(
-                    current_node).get_children().keys())
-            elif direction == -1:
-                neighbours = set(self.get_node_by_id(
-                    current_node).get_parents().keys())
-            elif direction == None:
-                neighbours = set(self.get_node_by_id(
-                    current_node).get_parents().keys())
-                neighbours |= set(self.get_node_by_id(
-                    current_node).get_children().keys())
+            if direction is None or direction == 1:
+                neighbours += self.get_node_by_id(
+                    current_node).get_children().keys()
+            if direction is None or direction == -1:
+                neighbours += self.get_node_by_id(
+                    current_node).get_parents().keys()
 
             # Update distances and previous nodes
             for neighbour in neighbours:
@@ -98,25 +93,25 @@ class Lengths:
             Q[prev[tgt]] = tgt
         return Q
 
-    def commun_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
+    def common_ancestors(self, src: int, tgt: int) -> Dict[int, Tuple[int, int]]:
         """
-        Searches all the commun ancestors of src and tgt nodes
-        For every commun ancestor node, it searches the distance from src and target
+        Searches all the common ancestors of src and tgt nodes
+        For every common ancestor node, it searches the distance from src and target
 
         Parameters:
         <src> (int): The source node id
         <tgt> (int): The target node id
 
         Returns:
-        Dict[int, distances]: Dictionary associating to each commun ancestor the distances
+        Dict[int, distances]: Dictionary associating to each common ancestor the distances
             - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
         """
-        acestors_src: Dict[int, int] = self.Dijkstra(src, direction=-1)
-        acestors_tgt: Dict[int, int] = self.Dijkstra(tgt, direction=-1)
+        ancestors_src: Tuple[Dict[int, int], Dict[int, int]] = self.Dijkstra(src, direction=-1)
+        ancestors_tgt: Tuple[Dict[int, int], Dict[int, int]] = self.Dijkstra(tgt, direction=-1)
 
-        common_ancestors: List[int] = list(set(acestors_src[1].keys()).intersection(set(acestors_src[1].keys())))
+        common_ancestors: List[int] = list(set(ancestors_src[1].keys()).intersection(set(ancestors_src[1].keys())))
 
-        return {key: (acestors_src[0][key], acestors_tgt[0][key]) for key in common_ancestors}
+        return {key: (ancestors_src[0][key], ancestors_tgt[0][key]) for key in common_ancestors}
 
     def depth(self: open_digraph) -> int:
         """
