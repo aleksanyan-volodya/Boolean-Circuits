@@ -74,3 +74,97 @@ class bool_circ(open_digraph, BoolParser):
     #     fichier.write("}\n")
     #     fichier.close()
     #     print("\033[92mSuccesfully saved\033[0m")
+
+    @classmethod
+    def adder(cls, n):
+        if n == 0:
+            g=bool_circ.empty()
+            for _ in range(14):
+                g.add_node()
+            edges = [(0,5), (0,2), (1,2), (1,5), (2, 3), (3,6), (3,7),(4,6),(4,7),(5,8),(6,8),
+                     (9,0), (10,1), (11,4),(7,12), (8,13)]
+            g.add_edges(edges)
+            g.set_inputs([9,10,11])
+            g.set_outputs([12,13])
+            g[2].set_label(node.XOR)
+            g[5].set_label(node.AND)
+            g[6].set_label(node.AND)
+            g[7].set_label(node.XOR)
+            g[8].set_label(node.OR)
+            
+            g[9].set_label(f"a")
+            g[10].set_label(f"b")
+            g[11].set_label(f"c")
+            g[12].set_label(f"c'")
+            g[13].set_label(f"r")
+
+            return g
+        else :
+            gn : bool_circ = bool_circ.adder(n-1)
+            gncop : bool_circ = gn.copy()
+            
+            agn : node = None
+            bgn : node = None
+            cgn : node = None
+            cpgn : node = None
+            rgn : node = None
+            agncop : node = None
+            bgncop : node = None
+            cgncop : node = None
+            cpgncop : node = None
+            rgncop : node  = None
+            for n in gn.get_input_ids():
+                n = gn[n]
+                if n.get_label() == "a":
+                    agn = n
+                if n.get_label() == "b":
+                    bgn = n
+                if n.get_label() == "c":
+                    cgn = n
+            for n in gn.get_output_ids():
+                n = gn[n]
+                if n.get_label() == "c'":
+                    cpgn = n
+                if n.get_label() == "r":
+                    rgn = n
+            
+            for n in gncop.get_input_ids():
+                n = gncop[n]
+                if n.get_label() == "a":
+                    agncop = n
+                if n.get_label() == "b":
+                    bgncop = n
+                if n.get_label() == "c":
+                    cgncop = n
+            for n in gncop.get_output_ids():
+                n = gncop[n]
+                if n.get_label() == "c'":
+                    cpgncop = n
+                if n.get_label() == "r":
+                    rgncop = n
+            
+            gn.iparallel(gncop)
+            bgnchild = list(bgn.get_children().keys())[0]
+            agncopchild = list(agncop.get_children().keys())[0]
+            
+            cpgncopparent = list(cpgncop.get_parents().keys())[0]
+            cgnchild = list(cgn.get_children().keys())[0]
+            
+            # inputs
+            gn.remove_edge(bgn.get_id(), bgnchild)
+            gn.remove_edge(agncop.get_id(), agncopchild)
+            gn.add_edge(bgn.get_id(), agncopchild)
+            gn.add_edge(agncop.get_id(), bgnchild)
+            
+            # mid carry
+            gn.remove_edge(cpgncopparent, cpgncop.get_id())
+            gn.remove_edge(cgn.get_id(), cgnchild)
+            gn.add_edge(cpgncopparent, cgnchild)
+            gn.remove_node_by_id(cpgncop.get_id())
+            gn.remove_node_by_id(cgn.get_id())
+            
+            return gn
+            
+            
+            
+            
