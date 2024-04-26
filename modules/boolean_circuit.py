@@ -3,6 +3,7 @@ from .open_digraph import open_digraph
 
 from .boolean_circuit_mixins.parsing import BoolParser
 
+from math import log2
 
 class bool_circ(open_digraph, BoolParser):
     def __init__(self, g: open_digraph):
@@ -20,7 +21,7 @@ class bool_circ(open_digraph, BoolParser):
                 f &= len(self[nid].get_parents()) == 1
             else:
                 f &= len(self[nid].get_children()) == 1
-        # assert f
+        assert f
         return f and super().is_well_formed() and not (self.is_cyclic())
 
     @classmethod
@@ -74,3 +75,20 @@ class bool_circ(open_digraph, BoolParser):
     #     fichier.write("}\n")
     #     fichier.close()
     #     print("\033[92mSuccesfully saved\033[0m")
+    
+    @classmethod
+    def from_int(cls, k: int, n : int = 8):
+        """
+        k : l'entier a convertir
+        n : sur combien de bit
+        """
+        assert (log2(k) <= n), f"Not egouth bit to code {k} on {n} bits"
+        g : bool_circ = bool_circ.empty()
+        for b in map(int, f"{bin(11)[2:]:0>8}"):
+            nid = g.add_node(node.ONE if b else node.ZERO)
+            g.add_input_id(nid)
+        return g
+            
+
+        
+        
