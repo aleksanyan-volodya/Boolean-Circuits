@@ -92,76 +92,107 @@ class bool_circ(open_digraph, BoolParser):
             g[7].set_label(node.XOR)
             g[8].set_label(node.OR)
             
-            g[9].set_label(f"a")
-            g[10].set_label(f"b")
+            g[9].set_label(f"a1")
+            g[10].set_label(f"b1")
             g[11].set_label(f"c")
             g[12].set_label(f"c'")
-            g[13].set_label(f"r")
+            g[13].set_label(f"r1")
 
             return g
         else :
-            gn : bool_circ = bool_circ.adder(n-1)
-            gncop : bool_circ = gn.copy()
+            # 8 7 6 5 4 3 2 1
+            gn : bool_circ = bool_circ.adder(n-1) # left
+            gncop : bool_circ = gn.copy() # right
             
-            agn : node = None
-            bgn : node = None
-            cgn : node = None
-            cpgn : node = None
-            rgn : node = None
-            agncop : node = None
-            bgncop : node = None
-            cgncop : node = None
-            cpgncop : node = None
-            rgncop : node  = None
-            for n in gn.get_input_ids():
-                n = gn[n]
-                if n.get_label() == "a":
-                    agn = n
-                if n.get_label() == "b":
-                    bgn = n
-                if n.get_label() == "c":
-                    cgn = n
-            for n in gn.get_output_ids():
-                n = gn[n]
-                if n.get_label() == "c'":
-                    cpgn = n
-                if n.get_label() == "r":
-                    rgn = n
+            cright = None
+            cleft = None
+            for out in gncop.get_output_ids():
+                if gncop[out].get_label() == "c'":
+                    cright = gncop[out]
             
-            for n in gncop.get_input_ids():
-                n = gncop[n]
-                if n.get_label() == "a":
-                    agncop = n
-                if n.get_label() == "b":
-                    bgncop = n
-                if n.get_label() == "c":
-                    cgncop = n
-            for n in gncop.get_output_ids():
-                n = gncop[n]
-                if n.get_label() == "c'":
-                    cpgncop = n
-                if n.get_label() == "r":
-                    rgncop = n
+            for inp in gn.get_input_ids():
+                if gn[inp].get_label() == "c":
+                    cleft = gn[inp]
+                    
             
+            refs = {}
+            off = 2**(n-1)
+            for inp in gn.get_input_ids():
+                lab = gn[inp].get_label()
+                if 'c' not in  lab : 
+                    r = int(lab[1:])
+                    gn[inp].set_label(lab[:1] + str(r+off))
+                    refs[gn[inp].get_label()] = gn[inp]
+                
+            for out in gn.get_output_ids():
+                lab = gn[out].get_label()
+                if 'c' not in lab :
+                    r = int(lab[1:])
+                    gn[out].set_label(lab[:1] + str(r+off))
+                    refs[gn[out].get_label()] = gn[out]
+                    
+                    
+            for inp in gncop.get_input_ids():
+                lab = gncop[inp].get_label()
+                refs[lab] = gncop[inp]
+                
+            for out in gncop.get_output_ids():
+                lab = gncop[out].get_label()
+                refs[lab] = gncop[out]
+            # gn.display(url=False)
+            
+
             gn.iparallel(gncop)
-            bgnchild = list(bgn.get_children().keys())[0]
-            agncopchild = list(agncop.get_children().keys())[0]
+            print("cright :", cright)
+            print("cleft : ", cleft)
+            outpfout = list(cright.get_parents())[0]
+            impfut = list(cleft.get_children())[0]
             
-            cpgncopparent = list(cpgncop.get_parents().keys())[0]
-            cgnchild = list(cgn.get_children().keys())[0]
+            # gn.display(url=False)
+            gn.add_edge(outpfout, impfut)
+            # gn.display(url=False)
+            
+            gn.remove_node_by_id(cright.get_id())
+            gn.remove_node_by_id(cleft.get_id())
+            # gn.remove_edge(outpfout, cright.get_id())
+            # gn.remove_edge(cleft.get_id(), impfut)
+            
+            # b2 -> a1
+            # a1 -> b2
+            
+            for i in range(1,off+1): # de 1 -> 2
+                print(i)
+                a = refs["a"+str(i)]
+                b = refs["b"+str(i+off)]
+                print("a"+str(i) ,"<->", "b"+str(i+off))
+                achild = list(a.get_children())[0]
+                bchild = list(b.get_children())[0]
+                
+                gn.add_edge(b.get_id(), achild)
+                gn.add_edge(a.get_id(), bchild)
+                
+                gn.remove_edge(a.get_id(), achild)
+                gn.remove_edge(b.get_id(), bchild)
+                # gn.add_edge(b, acopchild)
+            
+            # bgnchild = list(bgn.get_children().keys())[0]
+            # agncopchild = list(agncop.get_children().keys())[0]
+            
+            # cpgncopparent = list(cpgncop.get_parents().keys())[0]
+            # cgnchild = list(cgn.get_children().keys())[0]
             
             # inputs
-            gn.remove_edge(bgn.get_id(), bgnchild)
-            gn.remove_edge(agncop.get_id(), agncopchild)
-            gn.add_edge(bgn.get_id(), agncopchild)
-            gn.add_edge(agncop.get_id(), bgnchild)
+            # gn.remove_edge(bgn.get_id(), bgnchild)
+            # gn.remove_edge(agncop.get_id(), agncopchild)
+            # gn.add_edge(bgn.get_id(), agncopchild)
+            # gn.add_edge(agncop.get_id(), bgnchild)
             
             # mid carry
-            gn.remove_edge(cpgncopparent, cpgncop.get_id())
-            gn.remove_edge(cgn.get_id(), cgnchild)
-            gn.add_edge(cpgncopparent, cgnchild)
-            gn.remove_node_by_id(cpgncop.get_id())
-            gn.remove_node_by_id(cgn.get_id())
+            # gn.remove_edge(cpgncopparent, cpgncop.get_id())
+            # gn.remove_edge(cgn.get_id(), cgnchild)
+            # gn.add_edge(cpgncopparent, cgnchild)
+            # gn.remove_node_by_id(cpgncop.get_id())
+            # gn.remove_node_by_id(cgn.get_id())
             
             return gn
             
