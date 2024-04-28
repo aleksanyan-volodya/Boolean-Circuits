@@ -45,9 +45,82 @@ class Evaluation():
                 self.remove_node_by_id(P)
                 
         def et(n:node):
-            zerofind = False
-            onefind = False
-            for p in n.get_parents().keys().copy():
-                 
+            zerofind = []
+            onefind = []
+            other = []
+            for p in n.get_parents().keys():
+                if self[p].is_one():
+                    onefind.append(p)
+                elif self[p].is_zero():
+                    zerofind.append(p)
+                else :
+                    other.append(p)
+            
+            for o in onefind:
+                self.remove_node_by_id(o)
+            if zerofind is not [] :
+                for o in other:
+                    cop = self.add_node(node.COPY)
+                    self.remove_edge(o,n.get_id())
+                    self.add_edge(o, cop)
+                for z in zerofind:
+                    self.remove_node_by_id(z)
+                self[n].set_label(node.ZERO)
+            else :
+                if other is []:
+                    self[n].set_label(node.ONE)
+                    
+        def ou(n:node):
+            zerofind = []
+            onefind = []
+            other = []
+            for p in n.get_parents().keys():
+                if self[p].is_one():
+                    onefind.append(p)
+                elif self[p].is_zero():
+                    zerofind.append(p)
+                else :
+                    other.append(p)
+            
+            for z in zerofind:
+                self.remove_node_by_id(z)
+            if onefind is not [] :
+                for o in other:
+                    cop = self.add_node(node.COPY)
+                    self.remove_edge(o,n.get_id())
+                    self.add_edge(o, cop)
+                for o in onefind:
+                    self.remove_node_by_id(o)
+                self[n].set_label(node.ONE)
+            else :
+                if other is []:
+                    self[n].set_label(node.ZERO)
                 
+        def xou(n:node):
+            zerofind = []
+            onefind = []
+            other = []
+            for p in n.get_parents().keys():
+                if self[p].is_one():
+                    onefind.append(p)
+                elif self[p].is_zero():
+                    zerofind.append(p)
+                else :
+                    other.append(p)
+            
+            for z in zerofind:
+                self.remove_node_by_id(z)
+            if onefind is not [] :
+                for o in onefind:
+                    self.remove_node_by_id(o)
+                self.remove_edge(n.get_id(), list(n.get_children().keys())[0])
+                notnode = self.add_node(node.NOT)
+                self.add_edge(n.get_id(),notnode)
+                self[n].set_label(node.ONE)
+            else :
+                if other is []:
+                    self[n].set_label(node.ZERO)
+            
+        
+            
         return
