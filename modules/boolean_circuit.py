@@ -78,6 +78,7 @@ class bool_circ(open_digraph, BoolParser):
     @classmethod
     def adder(cls, n):
         if n == 0:
+            # also g, _ = bool_circ.parse("(((a_1)&(b_1))|(((a_1)^(b_1))&(c)))", "(((a_1)^(b_1))^(c))")
             g=bool_circ.empty()
             for _ in range(14):
                 g.add_node()
