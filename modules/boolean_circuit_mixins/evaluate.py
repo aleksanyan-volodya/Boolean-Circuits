@@ -20,6 +20,7 @@ class Evaluation():
 
             self.remove_node_by_id(P)
             self.remove_node_by_id(n.get_id())
+            return True
         if (self[P].is_one()):
             for c in C:
                 inp = self.add_node(node.ONE)
@@ -28,6 +29,8 @@ class Evaluation():
 
             self.remove_node_by_id(P)
             self.remove_node_by_id(n.get_id())
+            return True
+        return False
 
     def apply_no_transform(self: bool_circ, n: node):  # the node is NOT
         # TODO compress
@@ -36,10 +39,13 @@ class Evaluation():
             n.set_labelnode(node.ZERO)
             self.add_input_id(n.get_id())
             self.remove_node_by_id(P)
+            return True
         if (self[P].is_zero()):
             n.set_labelnode(node.ONE)
             self.add_input_id(n.get_id())
             self.remove_node_by_id(P)
+            return True
+        return False
 
     def apply_and_transform(self: bool_circ, n: node):
         zerofind = []
@@ -55,6 +61,8 @@ class Evaluation():
 
         for o in onefind:
             self.remove_node_by_id(o)
+            return True
+            
         if zerofind is not []:
             for o in other:
                 cop = self.add_node(node.COPY)
@@ -64,9 +72,13 @@ class Evaluation():
                 self.remove_node_by_id(z)
             self[n].set_label(node.ZERO)
             self.add_input_id(n.get_id())
-        else:
-            if other is []:
-                self[n].set_label(node.ONE)
+            return True
+        elif other is []:
+            self[n].set_label(node.ONE)
+            return True
+        return False
+        
+            
 
     def apply_or_transform(self: bool_circ, n: node):
         zerofind, onefind, other = [], [], []
@@ -80,6 +92,7 @@ class Evaluation():
 
         for z in zerofind:
             self.remove_node_by_id(z)
+            return True
         if onefind is not []:
             for o in other:
                 cop = self.add_node(node.COPY)
@@ -89,9 +102,11 @@ class Evaluation():
                 self.remove_node_by_id(o)
             self[n].set_label(node.ONE)
             self.add_input_id(n.get_id())
-        else:
-            if other is []:
-                self[n].set_label(node.ZERO)
+            return True
+        elif other is []:
+            self[n].set_label(node.ZERO)
+            return True
+        return False
 
     def xou(self: bool_circ, n: node):
         zerofind, onefind, other = [], [], []
@@ -105,6 +120,7 @@ class Evaluation():
 
         for z in zerofind:
             self.remove_node_by_id(z)
+            return True
         if onefind is not []:
             for o in onefind:
                 self.remove_node_by_id(o)
@@ -112,11 +128,46 @@ class Evaluation():
             notnode = self.add_node(node.NOT)
             self.add_edge(n.get_id(), notnode)
             self[n].set_label(node.ONE)
-        else:
-            if other is []:
-                self[n].set_label(node.ZERO)
+            return True
+        elif other is []:
+            self[n].set_label(node.ZERO)
+            return True
+        return False
+
+
 
     def transform(self: bool_circ):
         """apply only one transformation"""
+        trans = True
+        while trans :
+            trans = False
+            for noden in self.get_nodes():
+                if noden.is_one():
+                    continue
+                elif noden.is_zero():
+                    continue
+                elif noden.is_copy():
+                    self.apply_copy_transform(noden)
+                    trans = True
+                    break;
+                elif noden.is_not():
+                    self.apply_no_transform(noden)
+                    trans = True
+                    break;
+                elif noden.is_and():
+                    self.apply_and_transform(noden)
+                    trans = True
+                    break;
+                elif noden.is_or():
+                    self.apply_or_transform(noden)
+                    trans = True
+                    break;
+                elif noden.is_xor():
+                    self.xou(noden)
+                    trans = True
+                    break;
+            input()
+                
+                    
         
-        return
+        

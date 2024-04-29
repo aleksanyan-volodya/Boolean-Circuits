@@ -2,10 +2,11 @@ from .node_class import node
 from .open_digraph import open_digraph
 
 from .boolean_circuit_mixins.parsing import BoolParser
+from .boolean_circuit_mixins.evaluate import Evaluation
 
 from math import log2
 
-class bool_circ(open_digraph, BoolParser):
+class bool_circ(open_digraph, BoolParser, Evaluation):
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
         inputs, outputs, nodes = g.get_info()
