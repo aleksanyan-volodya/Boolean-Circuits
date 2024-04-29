@@ -645,6 +645,9 @@ class InitTest(unittest.TestCase):
         
     def test_from_int(self):
         g = bool_circ.from_int(11,8)
+        
+    def test_adder(self):
+        g = bool_circ.adder(2)
         g.display(url=False)
 
 if __name__ == '__main__':  # the following code is called only when
