@@ -115,8 +115,8 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
             g[9].set_label(f"a1")
             g[10].set_label(f"b1")
             g[11].set_label(f"c")
-            g[12].set_label(f"c'")
-            g[13].set_label(f"r1")
+            g[12].set_label(f"r1")
+            g[13].set_label(f"c'")
 
             return g
         else :
@@ -180,19 +180,23 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
             # b2 -> a1
             # a1 -> b2
             
-            for i in range(1,off+1): # de 1 -> 2
-                print(i)
-                a = refs["a"+str(i)]
-                b = refs["b"+str(i+off)]
-                print("a"+str(i) ,"<->", "b"+str(i+off))
-                achild = list(a.get_children())[0]
-                bchild = list(b.get_children())[0]
+            # for i in range(1,off+1): # de 1 -> 2
+                # print(i)
+                # a = refs["a"+str(i)]
+                # b = refs["b"+str(i+off)]
+                # print("a"+str(i) ,"<->", "b"+str(i+off))
+                # achild = list(a.get_children())[0]
+                # bchild = list(b.get_children())[0]
+                # 
+                # gn.add_edge(b.get_id(), achild)
+                # gn.add_edge(a.get_id(), bchild)
+                # 
+                # gn.remove_edge(a.get_id(), achild)
+                # gn.remove_edge(b.get_id(), bchild)
                 
-                gn.add_edge(b.get_id(), achild)
-                gn.add_edge(a.get_id(), bchild)
                 
-                gn.remove_edge(a.get_id(), achild)
-                gn.remove_edge(b.get_id(), bchild)
+                
+                
                 # gn.add_edge(b, acopchild)
             
             # bgnchild = list(bgn.get_children().keys())[0]
