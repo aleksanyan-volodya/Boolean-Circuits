@@ -264,13 +264,14 @@ class node:
             raise "bro what are you doing, use get children"
         
     def getlistparentmul(self):
-        return [k for k,v in self.get_parent() for _ in range(v)]
+        return [k for k,v in self.get_parents().items() for _ in range(v)]
         
     def is_bit(self):
         return self.is_one() or self.is_zero()
     
     
     def get_unique_parents(self):
+        print(self)
         assert self.get_label() == node.COPY or self.get_label() == node.NOT, "is garentee that has a unique parent"
         r = self.getlistparentmul()
         assert len(r) == 1

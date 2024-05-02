@@ -262,101 +262,125 @@ class Evaluation():
         for c in copynode.bget_children():
             newbit = self.add_node(bit.get_label())
             self.add_edge(newbit, c)
-        del self[bit.get_id()]  
+        # del self[bit.get_id()]  
+        del self[copynode.get_id()]  
         
     def not_eval(self: bool_circ, bit:node, notnode:node):
         # todo add bit ton next eval
+        from ..node_class import node
         if bit.is_one():
             bit.set_label(node.ZERO)
         elif bit.is_zero():
             bit.set_label(node.ONE)
         else : 
             raise "no but damm where is type safety ?"
-        self.add_edge(bit.get_id(), notnode.get_children())
+        self.add_edge(bit.get_id(), notnode.bget_children())
         del self[notnode.get_id()]
         
     def bad_cdition(self: bool_circ, bit:node, cnode:node, cdt):
         """cnode should not be a copy, but an operator"""
+        from ..node_class import node
         if not cdt(bit):
             del self[bit.get_id()]
             return
         # else
-        self.add_edge(bit.get_id(), cnode.get_children())
+        self.add_edge(bit.get_id(), cnode.bget_children())
         for p in cnode.getlistparentmul():
             newcpoy = self.add_node(node.COPY)
             self.add_edge(p, newcpoy)
         del self[cnode.get_id()]
         
     def and_eval(self: bool_circ, bit:node, andnode:node):
+        from ..node_class import node
         self.bad_cdition(bit, andnode, node.is_zero)
     
     def or_eval(self: bool_circ, bit:node, ornode:node):
+        from ..node_class import node
         self.bad_cdition(bit, ornode, node.is_one)
         
     def xor_eval(self: bool_circ, bit:node, xornode:node):
         # todo add the not to next eval
+        from ..node_class import node
         if bit.is_zero():
             del self[bit.get_id()]
         elif bit.is_one():
             del self[bit.get_id()]
             newnot = self.add_node(node.NOT)
-            nexte = xornode.get_children() 
+            nexte = xornode.bget_children() 
             self.remove_edge(xornode.get_id(), nexte)
             self.add_edge(xornode.get_id(), newnot)
             self.add_edge(newnot, nexte)
             
-    def neutral_eval(self:bool_circ, netral:node):
+    def neutral_eval(self:bool_circ, netral:node) -> bool:
+        from ..node_class import node
         # todo add the bit to next eval
         if netral.is_or() or netral.is_xor():
             netral.set_label(node.ZERO)
-        elif netral.is_not():
+            return True
+        elif netral.is_and():
             netral.set_label(node.ONE)
+            return True
         else :
-            raise "idk what is the neutral of this node"
+            print(netral)
+            raise Exception("idk what is the neutral of this node")
         
         
     def bit_check(self, bitnode:node, cdt):
         assert bitnode.is_bit(), "this is not a bit"
-        return cdt(self[bitnode.get_children()])
+        return cdt(self[bitnode.bget_children()])
 
     def bit_cdt_copy_eval(self:bool_circ, bitnode:node):
+        from ..node_class import node
         return self.bit_check(bitnode, node.is_copy)
     
     def bit_cdt_not_eval(self:bool_circ, notnode:node):
+        from ..node_class import node
         return self.bit_check(notnode, node.is_not)
             
     def bit_eval(self:bool_circ, bitnode:node):
         # if noden is a bit
-        
+        from ..node_class import node
         if bitnode.bget_children() == []:
             self.remove_node_by_id(bitnode.get_id())  
-            return
+            return True
         # else 
         c = bitnode.bget_children()
+        c = self[c]
             
         if self.bit_check(bitnode, node.is_copy):
             self.copy_eval(bitnode, c)
+            return True
         elif self.bit_check(bitnode, node.is_not):
             self.not_eval(bitnode, c)
+            return True
         elif self.bit_check(bitnode, node.is_and):
             self.and_eval(bitnode, c)
+            return True
         elif self.bit_check(bitnode, node.is_or):
             self.or_eval(bitnode, c)
+            return True
         elif self.bit_check(bitnode, node.is_xor):
             self.xor_eval(bitnode, c)
+            return True
         # else :
+        return False
             
     def copynode_eval(self:bool_circ, copynode:node):
         P = copynode.get_unique_parents()
         Pn = self[P]
         if Pn.is_bit():
             self.copy_eval(Pn, copynode)
+            return True
+        else :
+            return False
             
     def notnode_eval(self : bool_circ, notnode: node):
         P = notnode.get_unique_parents()
         Pn = self[P]
         if Pn.is_bit():
             self.not_eval(Pn, notnode)
+            return True
+        return False
             
     def andnode_eval(self:bool_circ, andnode:node):
         parents = andnode.get_parents()
@@ -364,10 +388,53 @@ class Evaluation():
             pn = self[p]
             if pn.is_bit():
                 self.and_eval(pn, andnode)
+                return True
+        return False
                 
     def ornode_eval(self:bool_circ, ornode:node):
         parents = ornode.get_parents()
         for p in parents:
             pn = self[p]
             if pn.is_bit():
-                self.and_eval(pn, ornode)
+                self.or_eval(pn, ornode)
+                return True
+        return False
+
+    def xornode_eval(self:bool_circ, xornode:node):
+        parents = xornode.get_parents()
+        for p in parents:
+            pn = self[p]
+            if pn.is_bit():
+                self.xor_eval(pn, xornode)
+                return True
+        return False
+
+    def evaluate(self: bool_circ):
+        def is_neutral(n:node):
+            return (n.is_and() or n.is_or() or n.is_xor()) and len(n.get_parents()) == 0
+        def is_alone(n:node):
+            return len(n.get_children()) == 0 and len(n.get_parents()) == 0
+        transformable = True
+        while transformable:
+            transformable = False
+            for n in self.get_nodes():
+                if is_alone(n):
+                    del self[n.get_id()]
+                    transformable = True
+                elif n.is_bit():
+                    transformable |=self.bit_eval(n)
+                elif is_neutral(n):
+                    transformable |= self.neutral_eval(n)
+                elif n.is_copy():
+                    transformable |= self.copynode_eval(n)
+                elif n.is_not():
+                    transformable |= self.notnode_eval(n)
+                elif n.is_and():
+                    transformable |= self.andnode_eval(n)
+                elif n.is_or():
+                    transformable |= self.ornode_eval(n)
+                elif n.is_xor():
+                    transformable |= self.xornode_eval(n)
+                    
+                if transformable :
+                    break
