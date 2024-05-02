@@ -325,7 +325,7 @@ class Evaluation():
     def bit_cdt_not_eval(self:bool_circ, notnode:node):
         return self.bit_check(notnode, node.is_not)
             
-    def biteval(self:bool_circ, bitnode:node):
+    def bit_eval(self:bool_circ, bitnode:node):
         # if noden is a bit
         
         if bitnode.bget_children() == []:
@@ -346,3 +346,28 @@ class Evaluation():
             self.xor_eval(bitnode, c)
         # else :
             
+    def copynode_eval(self:bool_circ, copynode:node):
+        P = copynode.get_unique_parents()
+        Pn = self[P]
+        if Pn.is_bit():
+            self.copy_eval(Pn, copynode)
+            
+    def notnode_eval(self : bool_circ, notnode: node):
+        P = notnode.get_unique_parents()
+        Pn = self[P]
+        if Pn.is_bit():
+            self.not_eval(Pn, notnode)
+            
+    def andnode_eval(self:bool_circ, andnode:node):
+        parents = andnode.get_parents()
+        for p in parents:
+            pn = self[p]
+            if pn.is_bit():
+                self.and_eval(pn, andnode)
+                
+    def ornode_eval(self:bool_circ, ornode:node):
+        parents = ornode.get_parents()
+        for p in parents:
+            pn = self[p]
+            if pn.is_bit():
+                self.and_eval(pn, ornode)
