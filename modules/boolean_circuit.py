@@ -220,6 +220,6 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
             
             return gn
             
-            
+    
             
             

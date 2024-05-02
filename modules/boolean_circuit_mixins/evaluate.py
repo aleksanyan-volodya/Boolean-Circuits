@@ -15,10 +15,18 @@ class Evaluation():
             self.remove_node_by_id(n.get_id()) # this
             return True
         P: int = list(n.get_parents().keys())[0]
-        C = [k  for k, v in n.get_children().items() for _ in range(v)]
+        C = [k  for k, v in n.get_children().items()]
         # print("copy founded {}".format(self[P].get_label()))
         # print(self)
         # print("pere : ", P)
+        for c in C:
+            if self[c].is_xor():
+                while c in n.get_children() and n.get_children()[c] >= 2: #involution
+                    self.remove_edge(n.get_id(), c)
+                    self.remove_edge(n.get_id(), c)
+        
+        C = [k  for k, v in n.get_children().items() for _ in range(v)]
+        
         if (self[P].is_zero()):
             for c in C:
                 inp = self.add_node(node.ZERO)
@@ -37,6 +45,15 @@ class Evaluation():
             self.remove_node_by_id(P)
             self.remove_node_by_id(n.get_id())
             return True
+        
+        if self[P].is_copy() :
+            for c in [k for k,v in n.get_children().items() for _ in range(v)]:
+                self.add_edge(P, c)
+                self.remove_edge(n.get_id(), c)
+            self.remove_node_by_id(n.get_id())
+            return True
+        
+        
         return False
 
     def apply_no_transform(self: bool_circ, n: node):  # the node is NOT
@@ -126,6 +143,17 @@ class Evaluation():
 
     def xou(self: bool_circ, n: node):
         from ..node_class import node
+        # todo faire involution d'abord 
+        
+        for c in n.get_children().keys(): # only one anyway
+            if self[c].is_xor():
+                for p in [k for k,v in n.get_parents().items() for _ in range(v)]:
+                    self.add_edge(p, c)
+                    
+                self.remove_node_by_id(n.get_id())
+                return
+                # n = self[c] # todo
+        
         zerofind, onefind, other = [], [], []
         for p in n.get_parents().keys():
             if self[p].is_one():
@@ -152,6 +180,19 @@ class Evaluation():
         elif other == []:
             n.set_label(node.ZERO)
             return True
+        elif other != []:
+            res = False
+            for p in other:
+                if self[p].is_xor(): # associativié
+                    for pp in [k for k,v in self[p].get_parents().items() for _ in range(v)]:
+                        self.add_edge(pp, n.get_id())
+                    self.remove_node_by_id(p)
+                    res = True
+                
+                while p in n.get_parents() and n.get_parents()[p] >= 2: #involution
+                    self.remove_edge(p, n.get_id())
+                    self.remove_edge(p, n.get_id())
+            return res
         return False
 
 
@@ -164,8 +205,8 @@ class Evaluation():
         i = 0
         while trans :
             trans = False
-            # self.display(url=False)
-            # input("wait for input : ")
+            self.display(url=False)
+            input("wait for input : ")
             
             for noden in self.get_nodes():
                 # print("try perform : ", noden)
@@ -212,5 +253,96 @@ class Evaluation():
                 # break
                 
                     
+                    
+                    
+                    
+    def copy_eval(self: bool_circ, bit:node, copynode:node):
+        """table copy"""
+        # todo add new bits to next to eval
+        for c in copynode.bget_children():
+            newbit = self.add_node(bit.get_label())
+            self.add_edge(newbit, c)
+        del self[bit.get_id()]  
+        
+    def not_eval(self: bool_circ, bit:node, notnode:node):
+        # todo add bit ton next eval
+        if bit.is_one():
+            bit.set_label(node.ZERO)
+        elif bit.is_zero():
+            bit.set_label(node.ONE)
+        else : 
+            raise "no but damm where is type safety ?"
+        self.add_edge(bit.get_id(), notnode.get_children())
+        del self[notnode.get_id()]
+        
+    def bad_cdition(self: bool_circ, bit:node, cnode:node, cdt):
+        """cnode should not be a copy, but an operator"""
+        if not cdt(bit):
+            del self[bit.get_id()]
+            return
+        # else
+        self.add_edge(bit.get_id(), cnode.get_children())
+        for p in cnode.getlistparentmul():
+            newcpoy = self.add_node(node.COPY)
+            self.add_edge(p, newcpoy)
+        del self[cnode.get_id()]
+        
+    def and_eval(self: bool_circ, bit:node, andnode:node):
+        self.bad_cdition(bit, andnode, node.is_zero)
+    
+    def or_eval(self: bool_circ, bit:node, ornode:node):
+        self.bad_cdition(bit, ornode, node.is_one)
+        
+    def xor_eval(self: bool_circ, bit:node, xornode:node):
+        # todo add the not to next eval
+        if bit.is_zero():
+            del self[bit.get_id()]
+        elif bit.is_one():
+            del self[bit.get_id()]
+            newnot = self.add_node(node.NOT)
+            nexte = xornode.get_children() 
+            self.remove_edge(xornode.get_id(), nexte)
+            self.add_edge(xornode.get_id(), newnot)
+            self.add_edge(newnot, nexte)
+            
+    def neutral_eval(self:bool_circ, netral:node):
+        # todo add the bit to next eval
+        if netral.is_or() or netral.is_xor():
+            netral.set_label(node.ZERO)
+        elif netral.is_not():
+            netral.set_label(node.ONE)
+        else :
+            raise "idk what is the neutral of this node"
         
         
+    def bit_check(self, bitnode:node, cdt):
+        assert bitnode.is_bit(), "this is not a bit"
+        return cdt(self[bitnode.get_children()])
+
+    def bit_cdt_copy_eval(self:bool_circ, bitnode:node):
+        return self.bit_check(bitnode, node.is_copy)
+    
+    def bit_cdt_not_eval(self:bool_circ, notnode:node):
+        return self.bit_check(notnode, node.is_not)
+            
+    def biteval(self:bool_circ, bitnode:node):
+        # if noden is a bit
+        
+        if bitnode.bget_children() == []:
+            self.remove_node_by_id(bitnode.get_id())  
+            return
+        # else 
+        c = bitnode.bget_children()
+            
+        if self.bit_check(bitnode, node.is_copy):
+            self.copy_eval(bitnode, c)
+        elif self.bit_check(bitnode, node.is_not):
+            self.not_eval(bitnode, c)
+        elif self.bit_check(bitnode, node.is_and):
+            self.and_eval(bitnode, c)
+        elif self.bit_check(bitnode, node.is_or):
+            self.or_eval(bitnode, c)
+        elif self.bit_check(bitnode, node.is_xor):
+            self.xor_eval(bitnode, c)
+        # else :
+            
