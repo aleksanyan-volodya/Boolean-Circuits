@@ -36,13 +36,14 @@ class ToDot:
             node_id = xnode.get_id()
             node_attributes = dict()
             # basic attributes
-            node_attributes['label'] = xnode.get_label(
-            ) + (f"({node_id})" if verbose else "")
+            node_attributes['label'] = xnode.get_label()
             node_attributes['color'] = input_color if node_id in inputs else output_color if node_id in outputs else None
 
             # custom atributes
             other_attr = get_format_attribute(xnode)
             node_attributes.update(other_attr)
+            if verbose :
+                node_attributes['label'] += f"({node_id})"
             return node_attributes
 
         def get_format_attribute(xnode):

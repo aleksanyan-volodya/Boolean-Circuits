@@ -253,3 +253,32 @@ class node:
     def is_zero(self) -> bool: return self.get_label() == self.ZERO
     def is_one(self) -> bool: return self.get_label() == self.ONE
     def is_xor(self) -> bool: return self.get_label() == self.XOR
+
+    def is_copy_delete(self) -> bool: return self.is_copy() and len(self.get_children())==0
+
+    def bget_children(self):
+        if self.is_copy():
+            return list(self.get_children().keys())
+        elif self.is_and() or self.is_or() or self.is_not() or self.is_zero() or self.is_one() or self.is_xor():
+            return list(self.get_children().keys())[0]
+        else :
+            raise "bro what are you doing, use get children"
+        
+    def getlistparentmul(self):
+        return [k for k,v in self.get_parents().items() for _ in range(v)]
+    
+    def getlistchildmul(self):
+        return [k for k,v in self.get_children().items() for _ in range(v)]
+       
+    
+    def is_bit(self):
+        return self.is_one() or self.is_zero()
+    
+    
+    def get_unique_parents(self):
+        print(self)
+        assert self.get_label() == node.COPY or self.get_label() == node.NOT, "is garentee that has a unique parent"
+        r = self.getlistparentmul()
+        assert len(r) == 1
+        return r[0]
+    
