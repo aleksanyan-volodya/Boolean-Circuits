@@ -6,6 +6,7 @@ from .boolean_circuit_mixins.evaluate import Evaluation
 
 from math import log2
 
+
 class bool_circ(open_digraph, BoolParser, Evaluation):
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
@@ -76,42 +77,38 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
     #     fichier.write("}\n")
     #     fichier.close()
     #     print("\033[92mSuccesfully saved\033[0m")
-    
+
     @classmethod
-    def from_int(cls, k: int, n : int = 8):
+    def from_int(cls, k: int, n: int = 8):
         """
         k : l'entier a convertir
         n : sur combien de bit
         """
         assert (log2(k) <= n), f"Not egouth bit to code {k} on {n} bits"
-        g : bool_circ = bool_circ.empty()
+        g: bool_circ = bool_circ.empty()
         for b in map(int, f"{bin(11)[2:]:0>8}"):
             nid = g.add_node(node.ONE if b else node.ZERO)
             g.add_input_id(nid)
         return g
-            
-
-        
-        
 
     @classmethod
     def adder(cls, n):
         if n == 0:
             # also g, _ = bool_circ.parse("(((a_1)&(b_1))|(((a_1)^(b_1))&(c)))", "(((a_1)^(b_1))^(c))")
-            g=bool_circ.empty()
+            g = bool_circ.empty()
             for _ in range(14):
                 g.add_node()
-            edges = [(0,5), (0,2), (1,2), (1,5), (2, 3), (3,6), (3,7),(4,6),(4,7),(5,8),(6,8),
-                     (9,0), (10,1), (11,4),(7,12), (8,13)]
+            edges = [(0, 5), (0, 2), (1, 2), (1, 5), (2, 3), (3, 6), (3, 7), (4, 6), (4, 7), (5, 8), (6, 8),
+                     (9, 0), (10, 1), (11, 4), (7, 12), (8, 13)]
             g.add_edges(edges)
-            g.set_inputs([9,10,11])
-            g.set_outputs([12,13])
+            g.set_inputs([9, 10, 11])
+            g.set_outputs([12, 13])
             g[2].set_label(node.XOR)
             g[5].set_label(node.AND)
             g[6].set_label(node.AND)
             g[7].set_label(node.XOR)
             g[8].set_label(node.OR)
-            
+
             g[9].set_label(f"a1")
             g[10].set_label(f"b1")
             g[11].set_label(f"c")
@@ -119,61 +116,58 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
             g[13].set_label(f"c'")
 
             return g
-        else :
-            gn : bool_circ = bool_circ.adder(n-1) # left
-            gncop : bool_circ = gn.copy() # right
-            
+        else:
+            gn: bool_circ = bool_circ.adder(n-1)  # left
+            gncop: bool_circ = gn.copy()  # right
+
             cright = None
             cleft = None
             for out in gncop.get_output_ids():
                 if gncop[out].get_label() == "c'":
                     cright = gncop[out]
-            
+
             for inp in gn.get_input_ids():
                 if gn[inp].get_label() == "c":
                     cleft = gn[inp]
-                    
-            
+
             refs = {}
             off = 2**(n-1)
             for inp in gn.get_input_ids():
                 lab = gn[inp].get_label()
-                if 'c' not in  lab : 
+                if 'c' not in lab:
                     r = int(lab[1:])
                     gn[inp].set_label(lab[:1] + str(r+off))
                     refs[gn[inp].get_label()] = gn[inp]
-                
+
             for out in gn.get_output_ids():
                 lab = gn[out].get_label()
-                if 'c' not in lab :
+                if 'c' not in lab:
                     r = int(lab[1:])
                     gn[out].set_label(lab[:1] + str(r+off))
                     refs[gn[out].get_label()] = gn[out]
-                    
-                    
+
             for inp in gncop.get_input_ids():
                 lab = gncop[inp].get_label()
                 refs[lab] = gncop[inp]
-                
+
             for out in gncop.get_output_ids():
                 lab = gncop[out].get_label()
                 refs[lab] = gncop[out]
-            
+
             gn.iparallel(gncop)
             outpfout = list(cright.get_parents())[0]
             impfut = list(cleft.get_children())[0]
-            
+
             gn.add_edge(outpfout, impfut)
-            
+
             gn.remove_node_by_id(cright.get_id())
             gn.remove_node_by_id(cleft.get_id())
             return gn
-            
+
     @classmethod
-    def half_adder(cls, n:int):
+    def half_adder(cls, n: int):
         from .node_class import node
         g = cls.adder(n)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
-        inps['c'].set_label(node.ZERO) # thats a reference
+        inps['c'].set_label(node.ZERO)  # thats a reference
         return g
-            

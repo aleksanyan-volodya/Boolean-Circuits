@@ -67,15 +67,15 @@ class node:
         del self.__label
         del self.__children
         del self.__parents
-        
+
     def __hash__(self):
         # conversion of dict into tuple of tuple to grant ordering
         parents_tuple = tuple(sorted(self.__parents.items()))
         children_tuple = tuple(sorted(self.__children.items()))
         return hash((self.__id, self.__label, parents_tuple, children_tuple))
 
-
     # Getters
+
     def get_id(self): return self.__id
 
     def get_label(self):
@@ -254,31 +254,30 @@ class node:
     def is_one(self) -> bool: return self.get_label() == self.ONE
     def is_xor(self) -> bool: return self.get_label() == self.XOR
 
-    def is_copy_delete(self) -> bool: return self.is_copy() and len(self.get_children())==0
+    def is_copy_delete(
+        self) -> bool: return self.is_copy() and len(self.get_children()) == 0
 
     def bget_children(self):
         if self.is_copy():
             return list(self.get_children().keys())
         elif self.is_and() or self.is_or() or self.is_not() or self.is_zero() or self.is_one() or self.is_xor():
             return list(self.get_children().keys())[0]
-        else :
+        else:
             raise "bro what are you doing, use get children"
-        
+
     def getlistparentmul(self):
-        return [k for k,v in self.get_parents().items() for _ in range(v)]
-    
+        return [k for k, v in self.get_parents().items() for _ in range(v)]
+
     def getlistchildmul(self):
-        return [k for k,v in self.get_children().items() for _ in range(v)]
-       
-    
+        return [k for k, v in self.get_children().items() for _ in range(v)]
+
     def is_bit(self):
         return self.is_one() or self.is_zero()
-    
-    
+
     def get_unique_parents(self):
         print(self)
-        assert self.get_label() == node.COPY or self.get_label() == node.NOT, "is garentee that has a unique parent"
+        assert self.get_label() == node.COPY or self.get_label(
+        ) == node.NOT, "is garentee that has a unique parent"
         r = self.getlistparentmul()
         assert len(r) == 1
         return r[0]
-    

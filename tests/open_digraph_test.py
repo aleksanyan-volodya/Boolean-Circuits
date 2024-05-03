@@ -606,7 +606,7 @@ class InitTest(unittest.TestCase):
         print(g.depth())
         print(g.depth())
         print([g.node_depth(n) for n in g[()]])
-        
+
         # self.assertEqual(g.topo_sort(), expected)
 
     def test_long_path(self):
@@ -642,95 +642,92 @@ class InitTest(unittest.TestCase):
             self.assertTrue(g[list(g[i].get_children())[0]].is_copy())
         self.assertFalse(g.is_cyclic())
         # self.assertTrue(g.is_well_formed())
-        
+
     def test_from_int(self):
-        g = bool_circ.from_int(11,8)
-        
+        g = bool_circ.from_int(11, 8)
+
     def test_and(self):
         g, inpt = bool_circ.parse("((1)&(1))")
         g.transform()
         g.display(url=False)
-        
-        
-        
+
     def test_or(self):
         g, inpt = bool_circ.parse("((1)|(a))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
-        
+
     def test_xor(self):
         g, inpt = bool_circ.parse("(((a)^( (a)^(a) ))|(a))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
-        
+
     def test_copy(self):
         # g, inpt = bool_circ.parse("((a)^( (b)^(c) ))")
         # g.display(url=False)
         # g.transform()
         # g.display(url=False)
         return
-        
+
     def test_not(self):
         g, inpt = bool_circ.parse("(~(1))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
-        
+
     def test_adder(self):
         g = bool_circ.adder(2)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
-        
+
         # g.display(url=False)
-        inps['c'].set_label(node.ZERO);
+        inps['c'].set_label(node.ZERO)
         g.display(url=False)
         g.evaluate()
         g.display(url=False)
-        
-        inps['a1'].set_label(node.ONE);
-        inps['a2'].set_label(node.ZERO);
-        inps['a3'].set_label(node.ZERO);
-        inps['a4'].set_label(node.ONE);
-        
-        inps['b1'].set_label(node.ONE);
-        inps['b2'].set_label(node.ZERO);
-        inps['b3'].set_label(node.ONE);
-        inps['b4'].set_label(node.ZERO);
-        
+
+        inps['a1'].set_label(node.ONE)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ZERO)
+        inps['a4'].set_label(node.ONE)
+
+        inps['b1'].set_label(node.ONE)
+        inps['b2'].set_label(node.ZERO)
+        inps['b3'].set_label(node.ONE)
+        inps['b4'].set_label(node.ZERO)
+
         g.evaluate()
         g.display(url=False)
-        
+
     def test_half_adder(self):
         g = bool_circ.adder(3)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
-        
+
         # g.display(url=False)
-        inps['c'].set_label(node.ZERO);
+        inps['c'].set_label(node.ZERO)
         g.display(url=False)
         g.evaluate()
         g.display(url=False)
-        
-        inps['a1'].set_label(node.ONE);
-        inps['a2'].set_label(node.ZERO);
-        inps['a3'].set_label(node.ZERO);
-        inps['a4'].set_label(node.ONE);
-        inps['a6'].set_label(node.ZERO);
-        inps['a7'].set_label(node.ONE);
-        
-        inps['b1'].set_label(node.ONE);
-        inps['b2'].set_label(node.ZERO);
-        inps['b3'].set_label(node.ONE);
-        inps['b4'].set_label(node.ZERO);
-        inps['b7'].set_label(node.ZERO);
-        inps['b8'].set_label(node.ONE);
-        
+
+        inps['a1'].set_label(node.ONE)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ZERO)
+        inps['a4'].set_label(node.ONE)
+        inps['a6'].set_label(node.ZERO)
+        inps['a7'].set_label(node.ONE)
+
+        inps['b1'].set_label(node.ONE)
+        inps['b2'].set_label(node.ZERO)
+        inps['b3'].set_label(node.ONE)
+        inps['b4'].set_label(node.ZERO)
+        inps['b7'].set_label(node.ZERO)
+        inps['b8'].set_label(node.ONE)
+
         g.evaluate()
         g.display(url=False)
-        
-        
+
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
