@@ -660,10 +660,17 @@ class InitTest(unittest.TestCase):
         g.display(url=False)
         
     def test_xor(self):
-        g, inpt = bool_circ.parse("((1)^( 1 ))")
+        g, inpt = bool_circ.parse("(((a)^( (a)^(a) ))|(a))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
+        
+    def test_copy(self):
+        # g, inpt = bool_circ.parse("((a)^( (b)^(c) ))")
+        # g.display(url=False)
+        # g.transform()
+        # g.display(url=False)
+        return
         
     def test_not(self):
         g, inpt = bool_circ.parse("(~(1))")
@@ -672,28 +679,29 @@ class InitTest(unittest.TestCase):
         g.display(url=False)
         
     def test_adder(self):
-        g = bool_circ.adder(1)
+        g = bool_circ.adder(2)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
         
+        # g.display(url=False)
+        inps['c'].set_label(node.ZERO);
         g.display(url=False)
+        g.evaluate()
+        g.display(url=False)
+        
         inps['a1'].set_label(node.ONE);
-        inps['a2'].set_label(node.ONE);
-        # inps['a3'].set_label(node.ZERO);
-        # inps['a4'].set_label(node.ONE);
+        inps['a2'].set_label(node.ZERO);
+        inps['a3'].set_label(node.ZERO);
+        inps['a4'].set_label(node.ONE);
         
         inps['b1'].set_label(node.ONE);
-        inps['b2'].set_label(node.ONE);
-        # inps['b3'].set_label(node.ZERO);
-        # inps['b4'].set_label(node.ONE);
+        inps['b2'].set_label(node.ZERO);
+        inps['b3'].set_label(node.ONE);
+        inps['b4'].set_label(node.ZERO);
         
-        inps['c'].set_label(node.ONE);
-        # for i in g.get_input_ids():
-            # g[i].set_label(node.ZERO)
-            
+        g.evaluate()
         g.display(url=False)
-        g.transform()
-        g.display(url=False)
+        
         
 
 if __name__ == '__main__':  # the following code is called only when
