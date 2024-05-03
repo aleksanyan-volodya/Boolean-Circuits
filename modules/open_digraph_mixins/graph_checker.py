@@ -141,6 +141,7 @@ class FormCheck:
     def check(self, what_to_check):
         for check in what_to_check:
             if not check():
+                # print(f"check {check}: failed")
                 return False
         return True
 

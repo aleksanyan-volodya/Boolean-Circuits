@@ -67,6 +67,13 @@ class node:
         del self.__label
         del self.__children
         del self.__parents
+        
+    def __hash__(self):
+        # conversion of dict into tuple of tuple to grant ordering
+        parents_tuple = tuple(sorted(self.__parents.items()))
+        children_tuple = tuple(sorted(self.__children.items()))
+        return hash((self.__id, self.__label, parents_tuple, children_tuple))
+
 
     # Getters
     def get_id(self): return self.__id
