@@ -254,6 +254,7 @@ class node:
     def is_one(self) -> bool: return self.get_label() == self.ONE
     def is_xor(self) -> bool: return self.get_label() == self.XOR
 
+    def is_copy_delete(self) -> bool: return self.is_copy() and len(self.get_children())==0
 
     def bget_children(self):
         if self.is_copy():
@@ -265,7 +266,11 @@ class node:
         
     def getlistparentmul(self):
         return [k for k,v in self.get_parents().items() for _ in range(v)]
-        
+    
+    def getlistchildmul(self):
+        return [k for k,v in self.get_children().items() for _ in range(v)]
+       
+    
     def is_bit(self):
         return self.is_one() or self.is_zero()
     
