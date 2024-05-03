@@ -131,6 +131,10 @@ class Evaluation():
             elif self[c].is_xor() and copynode.get_children()[c] >= 2:
                 self.xor_involution(copynode, self[c])
                 return True
+            elif copynode.get_children()[c] >= 2:
+                self.remove_parallel_edges(copynode.get_id(), c)
+                self.add_edge(copynode.get_id(), c)
+                return True
 
         P = copynode.get_unique_parents()
         Pn = self[P]
@@ -173,7 +177,7 @@ class Evaluation():
         return False
 
     def andnode_eval(self:bool_circ, andnode:node):
-        if len(andnode.getlistparentmul())==1:
+        if len(andnode.get_parents().keys())==1:
             self.as_identity(andnode)
             return True
         
@@ -191,7 +195,7 @@ class Evaluation():
         return False
 
     def ornode_eval(self:bool_circ, ornode:node):
-        if len(ornode.getlistparentmul())==1:
+        if len(ornode.get_parents().keys())==1:
             self.as_identity(ornode)
             return True
         C = self[ornode.bget_children()]
@@ -334,7 +338,7 @@ class Evaluation():
 
     def as_identity(self:bool_circ, idnode:node):
         assert len(idnode.getlistchildmul())==1, "not a identity node (c)"
-        assert len(idnode.getlistparentmul())==1, "not a identity node (p)"
+        assert len(idnode.get_parents().keys())==1, "not a identity node (p)"
         self.add_edge(idnode.getlistparentmul()[0], idnode.getlistchildmul()[0])
         del self[idnode.get_id()]
         
