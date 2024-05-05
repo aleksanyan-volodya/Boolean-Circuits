@@ -8,7 +8,7 @@ import unittest
 if True:  # for not moving during formatting
     root = os.path.normpath(os.path.join("__file__", ".."))
     sys.path.append(root)
-    from modules.boolean_circuit import bool_circ
+    from modules.boolean_circuit import BoolCircuit
     from modules.node_class import node
     from modules.open_digraph import open_digraph
 
@@ -305,9 +305,9 @@ class InitTest(unittest.TestCase):
         for i in range(25):
             g = open_digraph.random(i, 2, 1, 1, form="free")
             if (g.is_cyclic()):
-                self.assertRaises(AssertionError, bool_circ, g)
+                self.assertRaises(AssertionError, BoolCircuit, g)
             else:
-                self.assertIsInstance(bool_circ(g), bool_circ)
+                self.assertIsInstance(BoolCircuit(g), BoolCircuit)
             self.assertTrue(g.is_well_formed())
 
     def test_parallel(self):
@@ -624,7 +624,7 @@ class InitTest(unittest.TestCase):
 
     def test_bool_circ_parsing(self):
         s = "((x_0)&((x_1)&(x_2)))|((x_1)&(~(x_2)))"
-        g, inputs = bool_circ.parse(s)
+        g, inputs = BoolCircuit.parse(s)
         self.assertEqual(inputs, ["x_0", "x_1", "x_2"])
         # wtf
         # self.assertTrue(g.is_output(min(g.get_node_ids())))
@@ -635,7 +635,7 @@ class InitTest(unittest.TestCase):
         # self.assertTrue(g.is_well_formed())
 
         s1, s2 = "((x0)&((x1)&(x2)))|((x1)&(~(x2)))", "((x0)&(~(x1)))|(x2)"
-        g, inputs = bool_circ.parse(s1, s2)
+        g, inputs = BoolCircuit.parse(s1, s2)
         self.assertEqual(inputs, ["x0", "x1", "x2"])
         # self.assertTrue(g.is_output(min(g.get_node_ids())))
         for i in g.get_input_ids():
@@ -644,21 +644,21 @@ class InitTest(unittest.TestCase):
         # self.assertTrue(g.is_well_formed())
 
     def test_from_int(self):
-        g = bool_circ.from_int(11, 8)
+        g = BoolCircuit.from_int(11, 8)
 
     def test_and(self):
-        g, inpt = bool_circ.parse("((1)&(1))")
+        g, inpt = BoolCircuit.parse("((1)&(1))")
         g.transform()
         g.display(url=False)
 
     def test_or(self):
-        g, inpt = bool_circ.parse("((1)|(a))")
+        g, inpt = BoolCircuit.parse("((1)|(a))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
 
     def test_xor(self):
-        g, inpt = bool_circ.parse("(((a)^( (a)^(a) ))|(a))")
+        g, inpt = BoolCircuit.parse("(((a)^( (a)^(a) ))|(a))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
@@ -671,13 +671,13 @@ class InitTest(unittest.TestCase):
         return
 
     def test_not(self):
-        g, inpt = bool_circ.parse("(~(1))")
+        g, inpt = BoolCircuit.parse("(~(1))")
         g.display(url=False)
         g.transform()
         g.display(url=False)
 
     def test_adder(self):
-        g = bool_circ.adder(2)
+        g = BoolCircuit.adder(2)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
 
@@ -701,7 +701,7 @@ class InitTest(unittest.TestCase):
         g.display(url=False)
 
     def test_half_adder(self):
-        g = bool_circ.adder(3)
+        g = BoolCircuit.adder(3)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
 

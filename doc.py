@@ -1,7 +1,7 @@
 import re
 import textwrap
 from modules.open_digraph import open_digraph
-from modules.boolean_circuit import bool_circ
+from modules.boolean_circuit import BoolCircuit
 import inspect
 import os
 current_directory = os.getcwd()
@@ -69,4 +69,4 @@ def generate_docs(cls, docfile=None):
 
 
 generate_docs(open_digraph)
-generate_docs(bool_circ)
+generate_docs(BoolCircuit)

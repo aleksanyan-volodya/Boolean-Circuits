@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from .node_class import node
 from .open_digraph import open_digraph
 
@@ -7,7 +9,7 @@ from .boolean_circuit_mixins.evaluate import Evaluation
 from math import log2
 
 
-class bool_circ(open_digraph, BoolParser, Evaluation):
+class BoolCircuit(open_digraph, BoolParser, Evaluation):
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
         inputs, outputs, nodes = g.get_info()
@@ -27,8 +29,8 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
         return f and super().is_well_formed() and not (self.is_cyclic())
 
     @classmethod
-    def empty(cls):
-        return bool_circ(open_digraph.empty())
+    def empty(cls) -> BoolCircuit:
+        return BoolCircuit(open_digraph.empty())
 
     def save_as_dot_file(self, filename: str, verbose=False):
         inputs, outputs, _ = self.get_info()
@@ -79,23 +81,23 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
     #     print("\033[92mSuccesfully saved\033[0m")
 
     @classmethod
-    def from_int(cls, k: int, n: int = 8):
+    def from_int(cls, k: int, n: int = 8) -> BoolCircuit:
         """
         k : l'entier a convertir
         n : sur combien de bit
         """
         assert (log2(k) <= n), f"Not egouth bit to code {k} on {n} bits"
-        g: bool_circ = bool_circ.empty()
+        g: BoolCircuit = BoolCircuit.empty()
         for b in map(int, f"{bin(11)[2:]:0>8}"):
             nid = g.add_node(node.ONE if b else node.ZERO)
             g.add_input_id(nid)
         return g
 
     @classmethod
-    def adder(cls, n):
+    def adder(cls, n) -> BoolCircuit:
         if n == 0:
             # also g, _ = bool_circ.parse("(((a_1)&(b_1))|(((a_1)^(b_1))&(c)))", "(((a_1)^(b_1))^(c))")
-            g = bool_circ.empty()
+            g = BoolCircuit.empty()
             for _ in range(14):
                 g.add_node()
             edges = [(0, 5), (0, 2), (1, 2), (1, 5), (2, 3), (3, 6), (3, 7), (4, 6), (4, 7), (5, 8), (6, 8),
@@ -117,8 +119,8 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
 
             return g
         else:
-            gn: bool_circ = bool_circ.adder(n-1)  # left
-            gncop: bool_circ = gn.copy()  # right
+            gn: BoolCircuit = BoolCircuit.adder(n - 1)  # left
+            gncop: BoolCircuit = gn.copy()  # right
 
             cright = None
             cleft = None
@@ -165,7 +167,7 @@ class bool_circ(open_digraph, BoolParser, Evaluation):
             return gn
 
     @classmethod
-    def half_adder(cls, n: int):
+    def half_adder(cls, n: int) -> BoolCircuit:
         from .node_class import node
         g = cls.adder(n)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}

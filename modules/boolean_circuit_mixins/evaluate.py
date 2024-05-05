@@ -3,13 +3,13 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..boolean_circuit import bool_circ
+    from ..boolean_circuit import BoolCircuit
     from ..node_class import node
 
 
 class Evaluation():
 
-    def copy_eval(self: bool_circ, bit: node, copynode: node):
+    def copy_eval(self: BoolCircuit, bit: node, copynode: node):
         """table copy"""
         # todo add new bits to next to eval
         for c in copynode.bget_children():
@@ -19,7 +19,7 @@ class Evaluation():
         del self[copynode.get_id()]
         del self[bit.get_id()]
 
-    def not_eval(self: bool_circ, bit: node, notnode: node):
+    def not_eval(self: BoolCircuit, bit: node, notnode: node):
         # todo add bit ton next eval
         from ..node_class import node
         if bit.is_one():
@@ -31,7 +31,7 @@ class Evaluation():
         self.add_edge(bit.get_id(), notnode.bget_children())
         del self[notnode.get_id()]
 
-    def bad_cdition(self: bool_circ, bit: node, cnode: node, cdt):
+    def bad_cdition(self: BoolCircuit, bit: node, cnode: node, cdt):
         """cnode should not be a copy, but an operator"""
         from ..node_class import node
         if not cdt(bit):
@@ -46,15 +46,15 @@ class Evaluation():
             self.add_edge(p, newcpoy)
         del self[cnode.get_id()]
 
-    def and_eval(self: bool_circ, bit: node, andnode: node):
+    def and_eval(self: BoolCircuit, bit: node, andnode: node):
         from ..node_class import node
         self.bad_cdition(bit, andnode, node.is_zero)
 
-    def or_eval(self: bool_circ, bit: node, ornode: node):
+    def or_eval(self: BoolCircuit, bit: node, ornode: node):
         from ..node_class import node
         self.bad_cdition(bit, ornode, node.is_one)
 
-    def xor_eval(self: bool_circ, bit: node, xornode: node):
+    def xor_eval(self: BoolCircuit, bit: node, xornode: node):
         # todo add the not to next eval
         from ..node_class import node
         if bit.is_zero():
@@ -67,7 +67,7 @@ class Evaluation():
             self.add_edge(xornode.get_id(), newnot)
             self.add_edge(newnot, nexte)
 
-    def neutral_eval(self: bool_circ, netral: node) -> bool:
+    def neutral_eval(self: BoolCircuit, netral: node) -> bool:
         from ..node_class import node
         # todo add the bit to next eval
         if netral.is_or() or netral.is_xor():
@@ -84,15 +84,15 @@ class Evaluation():
         assert bitnode.is_bit(), "this is not a bit"
         return cdt(self[bitnode.bget_children()])
 
-    def bit_cdt_copy_eval(self: bool_circ, bitnode: node):
+    def bit_cdt_copy_eval(self: BoolCircuit, bitnode: node):
         from ..node_class import node
         return self.bit_check(bitnode, node.is_copy)
 
-    def bit_cdt_not_eval(self: bool_circ, notnode: node):
+    def bit_cdt_not_eval(self: BoolCircuit, notnode: node):
         from ..node_class import node
         return self.bit_check(notnode, node.is_not)
 
-    def bit_eval(self: bool_circ, bitnode: node):
+    def bit_eval(self: BoolCircuit, bitnode: node):
         # if noden is a bit
         from ..node_class import node
         if bitnode.bget_children() == []:
@@ -120,7 +120,7 @@ class Evaluation():
         # else :
         return False
 
-    def copynode_eval(self: bool_circ, copynode: node):
+    def copynode_eval(self: BoolCircuit, copynode: node):
         if len(copynode.getlistchildmul()) == 1:
             self.as_identity(copynode)
             return True
@@ -150,7 +150,7 @@ class Evaluation():
         else:
             return False
 
-    def notnode_eval(self: bool_circ, notnode: node):
+    def notnode_eval(self: BoolCircuit, notnode: node):
         C = self[notnode.bget_children()]
         if C.is_copy_delete():
             self.deletation(notnode, C)
@@ -175,7 +175,7 @@ class Evaluation():
             return True
         return False
 
-    def andnode_eval(self: bool_circ, andnode: node):
+    def andnode_eval(self: BoolCircuit, andnode: node):
         if len(andnode.get_parents().keys()) == 1:
             self.as_identity(andnode)
             return True
@@ -193,7 +193,7 @@ class Evaluation():
                 return True
         return False
 
-    def ornode_eval(self: bool_circ, ornode: node):
+    def ornode_eval(self: BoolCircuit, ornode: node):
         if len(ornode.get_parents().keys()) == 1:
             self.as_identity(ornode)
             return True
@@ -210,7 +210,7 @@ class Evaluation():
                 return True
         return False
 
-    def xornode_eval(self: bool_circ, xornode: node):
+    def xornode_eval(self: BoolCircuit, xornode: node):
         # if len(xornode.getlistparentmul())==1:
         # self.as_not(xornode)
         # return True
@@ -242,7 +242,7 @@ class Evaluation():
 
         return False
 
-    def evaluate(self: bool_circ, p=False):
+    def evaluate(self: BoolCircuit, p=False):
         def is_neutral(n: node):
             return (n.is_and() or n.is_or() or n.is_xor()) and len(n.get_parents()) == 0
 
@@ -288,23 +288,23 @@ class Evaluation():
                 if transformable:
                     break
 
-    def xor_associativity(self: bool_circ, parentXor: node, childXor: node):
+    def xor_associativity(self: BoolCircuit, parentXor: node, childXor: node):
         for p in parentXor.getlistparentmul():
             self.add_edge(p, childXor.get_id())
         del self[parentXor.get_id()]
 
-    def copy_associativity(self: bool_circ, parentCopy: node, childCopy: node):
+    def copy_associativity(self: BoolCircuit, parentCopy: node, childCopy: node):
         for c in childCopy.getlistchildmul():
             self.add_edge(parentCopy.get_id(), c)
         del self[childCopy.get_id()]
 
-    def xor_involution(self: bool_circ, copynode: node, xornode: node):
+    def xor_involution(self: BoolCircuit, copynode: node, xornode: node):
         copId = copynode.get_id()
         parents = xornode.get_parents()  # reference
         while copId in parents and parents[copId] >= 2:
             self.remove_edge(copynode.get_id(), xornode.get_id())
 
-    def deletation(self: bool_circ, opnode: node, copynode: node):
+    def deletation(self: BoolCircuit, opnode: node, copynode: node):
         from ..node_class import node
         assert len(opnode.getlistchildmul()) == 1,  "not an operator"
         for p in opnode.getlistchildmul():
@@ -313,7 +313,7 @@ class Evaluation():
         del self[copynode.get_id()]
         del self[opnode.get_id()]
 
-    def not_trough_xor(self: bool_circ, notnode: node, xornode: node):
+    def not_trough_xor(self: BoolCircuit, notnode: node, xornode: node):
         self.add_edge(notnode.get_unique_parents(), notnode.bget_children())
         self.remove_edge(notnode.get_unique_parents(), notnode.get_id())
         self.remove_edge(notnode.get_id(), notnode.bget_children())
@@ -321,7 +321,7 @@ class Evaluation():
         self.remove_edge(xornode.get_id(), xornode.bget_children())
         self.add_edge(xornode.get_id(), notnode.get_id())
 
-    def not_trough_copy(self: bool_circ, notnode: node, copynode: node):
+    def not_trough_copy(self: BoolCircuit, notnode: node, copynode: node):
         from ..node_class import node
         self.add_edge(notnode.get_unique_parents(), copynode.get_id())
         for c in copynode.getlistchildmul():
@@ -331,19 +331,19 @@ class Evaluation():
             self.add_edge(copynode.get_id(), newnot)
         del self[notnode.get_id()]
 
-    def not_involution(self: bool_circ, topnot: node, bottomnot: node):
+    def not_involution(self: BoolCircuit, topnot: node, bottomnot: node):
         self.add_edge(topnot.get_id(), bottomnot.get_id())
         del self[topnot.get_id()]
         del self[bottomnot.get_id()]
 
-    def as_identity(self: bool_circ, idnode: node):
+    def as_identity(self: BoolCircuit, idnode: node):
         assert len(idnode.getlistchildmul()) == 1, "not a identity node (c)"
         assert len(idnode.get_parents().keys()) == 1, "not a identity node (p)"
         self.add_edge(idnode.getlistparentmul()[
                       0], idnode.getlistchildmul()[0])
         del self[idnode.get_id()]
 
-    def as_not(self: bool_circ, idnode: node):
+    def as_not(self: BoolCircuit, idnode: node):
         from ..node_class import node
         assert len(idnode.getlistchildmul()) == 1, "not a identity node (c)"
         assert len(idnode.getlistparentmul()) == 1, "not a identity node (p)"
