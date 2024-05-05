@@ -257,13 +257,13 @@ class node:
     def is_copy_delete(
         self) -> bool: return self.is_copy() and len(self.get_children()) == 0
 
-    def bget_children(self):
+    def bget_children(self, unckecked=False):
         if self.is_copy():
             return list(self.get_children().keys())
-        elif self.is_and() or self.is_or() or self.is_not() or self.is_zero() or self.is_one() or self.is_xor():
+        elif unckecked or self.is_and() or self.is_or() or self.is_not() or self.is_zero() or self.is_one() or self.is_xor():
             return list(self.get_children().keys())[0]
         else:
-            raise "bro what are you doing, use get children"
+            raise Exception("bro what are you doing, use get children")
 
     def getlistparentmul(self):
         return [k for k, v in self.get_parents().items() for _ in range(v)]
@@ -275,7 +275,6 @@ class node:
         return self.is_one() or self.is_zero()
 
     def get_unique_parents(self):
-        print(self)
         assert self.get_label() == node.COPY or self.get_label(
         ) == node.NOT, "is garentee that has a unique parent"
         r = self.getlistparentmul()
