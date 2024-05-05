@@ -475,8 +475,11 @@ class open_digraph(ToDot, FromDot, Parallelize,
         return self
 
     def __delitem__(self, key):
+        from .node_class import node
         if isinstance(key, int):
             self.remove_node_by_id(key)
+        elif isinstance(key, node):
+            self.remove_node_by_id(key.get_id())
         elif isinstance(key, List[int]):
             self.remove_nodes_by_ids(key)
 

@@ -728,6 +728,54 @@ class InitTest(unittest.TestCase):
         g.evaluate()
         g.display(url=False)
 
+    # TP12 tests
+    def test_enc(self):
+        g : BoolCircuit
+        g,_ = BoolCircuit.encoder()
+        # g.evaluate()
+        g.display(url=False)
+
+    def test_dec(self):
+        g : BoolCircuit
+        g,_ = BoolCircuit.decoder()
+        g.evaluate()
+        g.display(url=False)
+        
+    def test_end_dec_id(self):
+        encg : BoolCircuit
+        decg : BoolCircuit
+        encg,_ = BoolCircuit.encoder()
+        decg,_ = BoolCircuit.decoder()
+        
+        encouts = {encg[n].get_label(): encg[n] for n in encg.get_output_ids()}
+        encg.iparallel(decg)
+        
+        decinps = {decg[n].get_label(): decg[n] for n in decg.get_input_ids()}
+
+        for i in range(7):
+            output = encouts["o"+str(i)]
+            input = decinps["x"+str(i)]
+            pout = output.getlistparentmul()[0]
+            cinp = input.bget_children(unckecked=True)
+            encg.add_edge(pout,cinp)
+            del encg[output.get_id()]
+            del encg[input.get_id()]
+            
+        
+        # encg.display(url=False)
+        encg.evaluate()
+        # encg.display(url=False)
+        inps = {encg[n].get_label(): encg[n] for n in encg.get_input_ids()}
+        inps["x0"].set_label(node.ONE) 
+        inps["x1"].set_label(node.ZERO) 
+        inps["x2"].set_label(node.ZERO) 
+        inps["x3"].set_label(node.ONE) 
+        # encg.display(url=False)
+        encg.evaluate()
+        encg.display(url=False)
+        
+        
+
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)

@@ -102,7 +102,9 @@ class Evaluation():
         c = bitnode.bget_children()
         c = self[c]
 
-        if self.bit_check(bitnode, node.is_copy):
+        if self.bit_check(bitnode, node.is_copy_delete):
+            self.deletation(bitnode, c)
+        elif self.bit_check(bitnode, node.is_copy):
             self.copy_eval(bitnode, c)
             return True
         elif self.bit_check(bitnode, node.is_not):
@@ -214,6 +216,7 @@ class Evaluation():
         # if len(xornode.getlistparentmul())==1:
         # self.as_not(xornode)
         # return True
+        print(xornode)
         C = self[xornode.bget_children()]
         if C.is_xor():
             self.xor_associativity(xornode, C)
@@ -252,9 +255,9 @@ class Evaluation():
         i = 0
         while transformable:
             transformable = False
-            # print(i, end='\r')
-            # i+=1
-            if p:
+            print(i)
+            i+=1
+            if p and i>=58:
                 self.display(url=False)
                 input('i wait : ..')
             for n in self.get_nodes():
@@ -311,7 +314,11 @@ class Evaluation():
             newcop = self.add_node(node.COPY)
             self.add_edge(p, newcop)
         del self[copynode.get_id()]
+        for p in opnode.get_parents():
+            newdeletcop = self.add_node(node.COPY)
+            self.add_edge(p, newdeletcop)
         del self[opnode.get_id()]
+        # self[opnode.get_id()].set_label(node.COPY)
 
     def not_trough_xor(self: BoolCircuit, notnode: node, xornode: node):
         self.add_edge(notnode.get_unique_parents(), notnode.bget_children())
@@ -332,7 +339,7 @@ class Evaluation():
         del self[notnode.get_id()]
 
     def not_involution(self: BoolCircuit, topnot: node, bottomnot: node):
-        self.add_edge(topnot.get_id(), bottomnot.get_id())
+        self.add_edge(topnot.get_unique_parents(), bottomnot.bget_children())
         del self[topnot.get_id()]
         del self[bottomnot.get_id()]
 

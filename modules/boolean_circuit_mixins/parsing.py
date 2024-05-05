@@ -78,7 +78,7 @@ class BoolParser:
         outputs = g.get_output_ids().copy()
         for i, idout in enumerate(outputs):
             g.remove_output_id(idout)
-            newid = g.add_node(f"o_{i}")
+            newid = g.add_node(f"o{i}")
             g.add_edge(idout, newid)
             g.add_output_id(newid)
 
