@@ -728,6 +728,15 @@ class InitTest(unittest.TestCase):
         g.evaluate()
         g.display(url=False)
 
+    # TP12 tests
+    def test_enc(self):
+        g = BoolCircuit.encoder()
+        g.display(url=False)
+
+    def test_dec(self):
+        g = BoolCircuit.decoder()
+        g.display(url=False)
+
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)

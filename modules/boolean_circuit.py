@@ -173,3 +173,35 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         inps['c'].set_label(node.ZERO)  # thats a reference
         return g
+
+    @classmethod
+    def encoder(cls) -> BoolCircuit:
+        """
+        Creates a Hamming encoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 7->4)
+        """
+        return cls.parse(
+            "(x0)^(x1)^(x3)",
+            "(x0)^(x2)^(x3)",
+            "(x0)",
+            "(x1)^(x2)^(x3)",
+            "(x1)",
+            "(x2)",
+            "(x3)"
+        )
+
+    @classmethod
+    def decoder(cls) -> BoolCircuit:
+        """
+        Creates a Hamming decoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 4->7)
+        """
+
+        x0: str = "(x0)^(x2)^(x4)^(x6)"
+        x1: str = "(x1)^(x2)^(x5)^(x6)"
+        x3: str = "(x3)^(x4)^(x5)^(x6)"
+
+        return cls.parse(
+            f"(({x0})&({x1})&(~({x3})))^(x2)",
+            f"(({x0})&(~({x1}))&({x3}))^(x4)",
+            f"((~({x0}))&({x1})&({x3}))^(x5)",
+            f"(({x0})&({x1})&({x3}))^(x6)"
+        )
