@@ -174,6 +174,83 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         inps['c'].set_label(node.ZERO)  # thats a reference
         return g
 
+    # Bonus Question. Carry Lookahead adder
+    @classmethod
+    def carry_lookahead(cls, n: int) -> BoolCircuit:
+        """
+        TODO Documentation
+        TODO Optimisation de n = 1
+        Args:
+            n:
+
+        Returns:
+
+        """
+        def CLA4() -> BoolCircuit:
+            propagate = lambda i: f"(a{i})^(b{i})"
+            generate = lambda i: f"(a{i})&(b{i})"
+
+            carry = lambda i: "c" if i == 0 else f"({generate(i - 1)})^(({propagate(i - 1)})&({carry(i - 1)}))"
+
+            bc1: BoolCircuit = BoolCircuit.parse(f"({propagate(0)})^({carry(0)})",
+                                                 f"({propagate(1)})^({carry(1)})",
+                                                 f"({propagate(2)})^({carry(2)})",
+                                                 f"({propagate(3)})^({carry(3)})",
+                                                 f"({propagate(4)})^({carry(4)})",
+                                                 generate(1))[0]
+            for out in bc1.get_output_ids():
+                # à revoir si le node est passé par ref ou par copy
+                out_node: node = bc1.get_node_by_id(out)
+                out_node.set_label("c'" if int(out_node.get_label()[1]) == 5 else "r" + out_node.get_label()[1])
+            return bc1
+
+        def CLA4n(n: int) -> BoolCircuit:
+            bc_1: BoolCircuit = CLA4() # à opti
+            bc_n_sub_one: BoolCircuit = BoolCircuit.carry_lookahead(n-1)
+
+            for i in bc_n_sub_one.get_input_ids():
+                node_i: node = bc_n_sub_one.get_node_by_id(i)
+
+                if node_i.get_label()[0] == 'a':
+                    node_i.set_label("A" + node_i.get_label()[1:])
+                elif node_i.get_label()[0] == 'b':
+                    node_i.set_label("B" + node_i.get_label()[1:])
+                elif node_i.get_label()[0] == 'c':
+                    node_i.set_label("C")
+
+            for i in bc_n_sub_one.get_output_ids():
+                node_i: node = bc_n_sub_one.get_node_by_id(i)
+
+                if node_i.get_label()[0] == 'r':
+                    node_i.set_label("R" + node_i.label[1:])
+                elif node_i.get_label() == "c'":
+                    node_i.label = "C'"
+
+            bcN: BoolCircuit = BoolCircuit.parallel(bc_1, bc_n_sub_one)
+
+            node_C_prime: node = bcN.get_node_by_regex(r"C'")[0]
+            node_c: node = bcN.get_node_by_regex(r"^c$")[0]
+
+            # On s'interesse à la retenue
+            bcN.add_edge(list(node_C_prime.get_parents().keys())[0], list(node_c.get_children().keys())[0])
+            bcN.remove_node_by_id(node_C_prime.get_id())
+            bcN.remove_node_by_id(node_c.get_id())
+
+            # CLA4n
+            for node_i in bcN.get_node_by_regex(r"[abr]+"):
+                node_i.set_label(node_i.get_label()[0] + str(int(node_i.get_label()[1:])+(4*n)))
+            # CLA4
+            for node_i in bcN.get_node_by_regex(r"[ABR]+"):
+                node_i.set_label(node_i.get_label().lower())
+
+            bcN.get_node_by_regex(r"C")[0].set_label("c")
+
+            return bcN
+
+        cls = CLA4() if n == 1 else CLA4n(n)
+
+        return cls
+
     @classmethod
     def encoder(cls) -> BoolCircuit:
         """

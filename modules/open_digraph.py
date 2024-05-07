@@ -268,6 +268,13 @@ class open_digraph(ToDot, FromDot, Parallelize,
                 f"The node with id {key} was not found in \n{repr(self)}")
             raise KeyError(s) from k
 
+    def get_node_by_regex(self, regular_exp: str) -> List[node]:
+        """
+        Returns a reference to all nodes that satisfy the regex @regularExp
+        """
+        import re as regularExpression
+        return [node_i for node_i in self.get_nodes() if regularExpression.search(regular_exp, node_i.get_label())]
+
     def get_nodes_by_ids(self, *id_list):
         """
         Returns references to nodes with the ids :id_list:
