@@ -15,6 +15,7 @@
   - [Sommaire](#sommaire)
   - [Architecture](#architecture)
   - [Défis rencontrés](#défis-rencontrés)
+  - [Exemple d'Evaluation](#exemple-devaluation)
   - [Tests](#tests)
   - [Fonctionnalités supplémentaires](#fonctionnalités-supplémentaires)
   - [Proposition d'amélioration](#proposition-damélioration)
@@ -54,8 +55,16 @@ Nous avons choisi de separer le code en fonctionnalité comme en temoigne le gra
 
 La réalisation de ce projet a été un défi de taille vu la longeur du projet. L'une des difficultés majeures fut la gestion du temps, chaque membre de l'équipe ont eu des emplois du temps distincts. Certains moments étaient propices au travail, tandis que d'autres étaient marqués par des contraintes académiques. De plus, l'adoption de Git a été un apprentissage en soi. Notre exploration initiale du système de contrôle de version a été consitué d'essais et d'erreurs, jusqu'à ce que nous maîtrisions les concepts de branches et de fusions, comme le révèle l'[historique du dépôt Git](https://gitlab.dsi.universite-paris-saclay.fr/arthur.saillant/info-project/-/network/master).
 
+---
 
+## Exemple d'Evaluation
 
+Voici l'évaluation d'un halfadder sur 4 bit pour effectuer $9_{10} + 5_{10} = 14_{10} \Longleftrightarrow 1001_2 + 0101_2 = 1110_2$
+
+<div style="display: flex; justify-content: space-between;">
+    <img src="./assets/adder4bitcircuit.png" alt="Image 1" width="200"/>
+    <img src="./assets/cooler4bitaddereval.gif" alt="Image 3" width="200"/>
+</div>
 
 ---
 

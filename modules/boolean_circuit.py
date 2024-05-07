@@ -32,19 +32,20 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
     def empty(cls) -> BoolCircuit:
         return BoolCircuit(open_digraph.empty())
 
-    def save_as_dot_file(self, filename: str, verbose=False):
+    def save_as_dot_file(self, filename: str, verbose=False, additionnalfmt={}):
         inputs, outputs, _ = self.get_info()
         fmt = {
             lambda n: n.get_id() in inputs: {"fontcolor": "blue", "shape": "plaintext"},
             lambda n: n.get_id() in outputs: {"fontcolor": "red"},
-            node.is_and: {"label": "&"},
-            node.is_or: {"label": "|"},
-            node.is_not: {"label": "~"},
-            node.is_copy: {"label": "", "shape": "circle", "width": 0.2},
-            node.is_zero: {"label": "0"},
-            node.is_one: {"label": "1"},
-            node.is_xor: {"label": "^"},
+            node.is_and: {"label": "\"&\""},
+            node.is_or: {"label": "\"|\""},
+            node.is_not: {"label": "\"~\""},
+            node.is_copy: {"label": "\"\"", "shape": "circle", "width": 0.2},
+            node.is_zero: {"label": "\"0\""},
+            node.is_one: {"label": "\"1\""},
+            node.is_xor: {"label": "\"^\""},
         }
+        fmt.update(additionnalfmt)
         super().save_as_dot_file(filename, verbose, node_format=fmt)
 
     #     if not filename.endswith(".dot"):
@@ -172,6 +173,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         g = cls.adder(n)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         inps['c'].set_label(node.ZERO)  # thats a reference
+        g.evaluate()
         return g
 
     # Bonus Question. Carry Lookahead adder
@@ -256,7 +258,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         """
         Creates a Hamming encoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 7->4)
         """
-        return cls.parse(
+        res : BoolCircuit = cls.parse(
             "((x0)^(x1))^(x3)",
             "((x0)^(x2))^(x3)",
             "(x0)",
@@ -265,6 +267,8 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
             "(x2)",
             "(x3)"
         )
+        res.evaluate() # simplify the circuit
+        return res
 
     @classmethod
     def decoder(cls) -> BoolCircuit:
@@ -275,10 +279,11 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         x0: str = "((x0)^(x2))^((x4)^(x6))"
         x1: str = "((x1)^(x2))^((x5)^(x6))"
         x3: str = "((x3)^(x4))^((x5)^(x6))"
-
-        return cls.parse(
+        res = cls.parse(
             f"((({x0})&({x1}))&(~({x3})))^(x2)",
             f"((({x0})&(~({x1})))&({x3}))^(x4)",
             f"(((~({x0}))&({x1}))&({x3}))^(x5)",
             f"((({x0})&({x1}))&({x3}))^(x6)"
         )
+        res.evaluate() # simplify the circuit
+        return res
