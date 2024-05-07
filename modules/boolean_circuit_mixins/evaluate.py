@@ -286,7 +286,7 @@ class Evaluation():
 
         return False
 
-    def evaluate(self: BoolCircuit, gifoutput=None):
+    def evaluate(self: BoolCircuit, gifoutput=None, debug=False):
         import tempfile
         import os
 
@@ -310,9 +310,10 @@ class Evaluation():
                 Evaluation.__log_highligth(self)
             transformable = False
             Evaluation.i += 1
-            # if p:
-            # self.display(url=False)
-            # input('i wait : ..')
+            print(Evaluation.i)
+            if debug:
+                self.display(url=False)
+                input('i wait : ..')
             from itertools import chain
             for n in chain(map(self.get_node_by_id, self.get_input_ids()), self.get_nodes()):
                 if is_alone(n):

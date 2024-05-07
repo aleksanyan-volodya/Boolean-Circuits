@@ -1,0 +1,195 @@
+import os
+import random
+import sys
+import unittest
+
+if True:  # for not moving during formatting
+    root = os.path.normpath(os.path.join("__file__", ".."))
+    sys.path.append(root)
+    from modules.boolean_circuit import BoolCircuit
+    from modules.node_class import node
+    from modules.open_digraph import open_digraph
+
+
+class AddersTest(unittest.TestCase):
+    def test_from_int(self):
+        g = BoolCircuit.from_int(11, 8)
+
+    def test_and(self):
+        g, inpt = BoolCircuit.parse("((1)&(1))")
+        g.transform()
+        g.display(url=False)
+
+    def test_or(self):
+        g, inpt = BoolCircuit.parse("((1)|(a))")
+        g.display(url=False)
+        g.transform()
+        g.display(url=False)
+
+    def test_xor(self):
+        g, inpt = BoolCircuit.parse("(((a)^( (a)^(a) ))|(a))")
+        g.display(url=False)
+        g.transform()
+        g.display(url=False)
+
+    def test_copy(self):
+        # g, inpt = bool_circ.parse("((a)^( (b)^(c) ))")
+        # g.display(url=False)
+        # g.transform()
+        # g.display(url=False)
+        return
+
+    def test_not(self):
+        g, inpt = BoolCircuit.parse("(~(1))")
+        g.display(url=False)
+        g.transform()
+        g.display(url=False)
+
+    def test_adder(self):
+        g = BoolCircuit.adder(2)
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+        print(inps)
+
+        # g.display(url=False)
+        inps['c'].set_label(node.ZERO)
+        g.display(url=False)
+        g.evaluate()
+        g.display(url=False)
+
+        inps['a1'].set_label(node.ONE)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ZERO)
+        inps['a4'].set_label(node.ONE)
+
+        inps['b1'].set_label(node.ONE)
+        inps['b2'].set_label(node.ZERO)
+        inps['b3'].set_label(node.ONE)
+        inps['b4'].set_label(node.ZERO)
+
+        g.evaluate()
+        g.display(url=False)
+        
+    def test_half_adder(self):
+        g = BoolCircuit.half_adder(2)
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+        
+        
+        g.display(url=False)
+        inps['a1'].set_label(node.ONE)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ZERO)
+        inps['a4'].set_label(node.ONE)
+
+        inps['b1'].set_label(node.ONE)
+        inps['b2'].set_label(node.ZERO)
+        inps['b3'].set_label(node.ONE)
+        inps['b4'].set_label(node.ZERO)
+        g.display(url=False)
+
+        g.evaluate(gifoutput="gif.gif")
+        g.display(url=False)
+              
+
+    def test_half_adder2(self):
+        g = BoolCircuit.adder(3)
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+        print(inps)
+
+        # g.display(url=False)
+        inps['c'].set_label(node.ZERO)
+        g.display(url=False)
+        g.evaluate()
+        g.display(url=False)
+
+        inps['a1'].set_label(node.ONE)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ZERO)
+        inps['a4'].set_label(node.ONE)
+        inps['a6'].set_label(node.ZERO)
+        inps['a7'].set_label(node.ONE)
+
+        inps['b1'].set_label(node.ONE)
+        inps['b2'].set_label(node.ZERO)
+        inps['b3'].set_label(node.ONE)
+        inps['b4'].set_label(node.ZERO)
+        inps['b7'].set_label(node.ZERO)
+        inps['b8'].set_label(node.ONE)
+
+        g.display(url=False)
+
+    # TP12 tests
+    def test_enc(self):
+        g : BoolCircuit
+        g,_ = BoolCircuit.encoder()
+        # g.evaluate()
+        g.display(url=False)
+
+    def test_dec(self):
+        g : BoolCircuit
+        g,_ = BoolCircuit.decoder()
+        g.evaluate()
+        g.display(url=False)
+        
+    def test_end_dec_id(self):
+        encg : BoolCircuit
+        decg : BoolCircuit
+        encg,_ = BoolCircuit.encoder()
+        decg,_ = BoolCircuit.decoder()
+        
+        encouts = {encg[n].get_label(): encg[n] for n in encg.get_output_ids()}
+        encg.iparallel(decg)
+        
+        decinps = {decg[n].get_label(): decg[n] for n in decg.get_input_ids()}
+
+        for i in range(7):
+            output = encouts["o"+str(i)]
+            input = decinps["x"+str(i)]
+            pout = output.getlistparentmul()[0]
+            cinp = input.bget_children(unckecked=True)
+            encg.add_edge(pout,cinp)
+            del encg[output.get_id()]
+            del encg[input.get_id()]
+            
+        
+        # encg.display(url=False)
+        encg.evaluate()
+        # encg.display(url=False)
+        inps = {encg[n].get_label(): encg[n] for n in encg.get_input_ids()}
+        inps["x0"].set_label(node.ONE) 
+        inps["x1"].set_label(node.ZERO) 
+        inps["x2"].set_label(node.ZERO) 
+        inps["x3"].set_label(node.ONE) 
+        # encg.display(url=False)
+        encg.evaluate()
+        encg.display(url=False)
+
+    def test_carrylokahead(self):
+        g:BoolCircuit = BoolCircuit.carry_lookahead(1)
+        g.display(url=False)
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+        
+        inps['c'].set_label(node.ZERO)
+        g.display(url=False)
+        g.evaluate()
+        g.display(url=False)
+
+        inps['a0'].set_label(node.ONE)
+        inps['a1'].set_label(node.ZERO)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ONE)
+        inps['a4'].set_label(node.ZERO)
+
+
+        inps['b0'].set_label(node.ONE)
+        inps['b1'].set_label(node.ZERO)
+        inps['b2'].set_label(node.ONE)
+        inps['b3'].set_label(node.ZERO)
+        inps['b4'].set_label(node.ZERO)
+
+        
+        g.evaluate(debug=False)
+        g.display(url=False)
+
+if __name__ == '__main__':  # the following code is called only when
+    unittest.main(verbosity=2)
+    
