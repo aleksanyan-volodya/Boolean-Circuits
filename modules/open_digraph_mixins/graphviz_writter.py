@@ -18,7 +18,7 @@ class ToDot:
                          input_color='blue', output_color='red',
                          node_format: Dict[str | Callable,
                                            Dict[str, str]] = None,
-                         ):
+                         log=False):
         """
         saves the graph in .dot format, at the location specified by filename
         @verbose adds both the label and the id
@@ -27,7 +27,7 @@ class ToDot:
 
         def attr_to_string(attrs):
             fmt = "{}={}"
-            l = [fmt.format(attrname, "\""+str(value)+"\"")
+            l = [fmt.format(attrname, str(value))
                  for attrname, value in attrs.items() if value is not None]
             return ", ".join(l)
 
@@ -36,7 +36,7 @@ class ToDot:
             node_id = xnode.get_id()
             node_attributes = dict()
             # basic attributes
-            node_attributes['label'] = xnode.get_label()
+            node_attributes['label'] = "\"" + xnode.get_label() + "\""
             node_attributes['color'] = input_color if node_id in inputs else output_color if node_id in outputs else None
 
             # custom atributes
@@ -62,7 +62,7 @@ class ToDot:
 
         if not filename.endswith(".dot"):
             filename = filename + ".dot"
-        print("Saving in " + filename + "...", end="")
+        if log : print("Saving in " + filename + "...", end="")
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
         inputs, outputs, nodes = self.get_info()
@@ -93,4 +93,4 @@ class ToDot:
             fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
-        print("\033[92mSuccesfully saved\033[0m")
+        if log : print("\033[92mSuccesfully saved\033[0m")

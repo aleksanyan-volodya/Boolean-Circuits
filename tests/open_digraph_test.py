@@ -699,8 +699,29 @@ class InitTest(unittest.TestCase):
 
         g.evaluate()
         g.display(url=False)
-
+        
     def test_half_adder(self):
+        g = BoolCircuit.half_adder(2)
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+        
+        
+        g.display(url=False)
+        inps['a1'].set_label(node.ONE)
+        inps['a2'].set_label(node.ZERO)
+        inps['a3'].set_label(node.ZERO)
+        inps['a4'].set_label(node.ONE)
+
+        inps['b1'].set_label(node.ONE)
+        inps['b2'].set_label(node.ZERO)
+        inps['b3'].set_label(node.ONE)
+        inps['b4'].set_label(node.ZERO)
+        g.display(url=False)
+
+        g.evaluate(gifoutput="gif.gif")
+        g.display(url=False)
+              
+
+    def test_half_adder2(self):
         g = BoolCircuit.adder(3)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
@@ -725,7 +746,6 @@ class InitTest(unittest.TestCase):
         inps['b7'].set_label(node.ZERO)
         inps['b8'].set_label(node.ONE)
 
-        g.evaluate()
         g.display(url=False)
 
     # TP12 tests
