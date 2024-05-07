@@ -1,0 +1,81 @@
+
+digraph G {
+    
+    layout=fdp;
+    // layout=dot;
+
+    subgraph clusterA {
+        label = "Open";
+
+        node [style=filled,fillcolor="#cc3333",fontcolor="#ffffff",fontname="helvetica"];
+        open_digraph[label="open_digraph.py"];
+        
+        node [style=filled,fillcolor="#3333cc",fontcolor="#ffffff",fontname="helvetica"];
+        graph_checker[label="graph_checker.py"];
+        graphviz_parser[label="graphviz_parser.py"];
+        graphviz_writter[label="graphviz_writter.py"];
+        matrix[label="matrix.py"];
+        operations[label="operations.py"];
+        path_length[label="path_length.py"];
+        sort[label="sort.py"];
+        subgraph_extraction[label="subgraph_extraction.py"];
+
+        // graph_checker -> open_digraph
+        // graphviz_parser -> open_digraph
+        // graphviz_writter -> open_digraph
+        // matrix -> open_digraph
+        // operations -> open_digraph
+        // path_length -> open_digraph
+        // sort -> open_digraph
+        // subgraph_extraction -> open_digraph
+    }
+    
+
+    subgraph clusterB {
+        label = "BoolCircuit";
+        node [style=filled,fillcolor="#cc3333",fontcolor="#ffffff",fontname="helvetica"];
+        boolean_circuit[label="boolean_circuit.py"]
+        
+        node [style=filled,fillcolor="#3333cc",fontcolor="#ffffff",fontname="helvetica"];
+        evaluate[label="evaluate.py"];
+        parsing[label="parsing.py"];
+
+        // evaluate -> boolean_circuit
+        // parsing -> boolean_circuit
+        
+    }
+
+    node [style=filled,fillcolor="#cc3333",fontcolor="#ffffff",fontname="helvetica"];
+    node_class[label="node_class.py"]
+    utils[label="utils.py"]
+
+    node_class -> clusterB
+    node_class -> clusterA
+    clusterA -> clusterB
+    utils -> node_class
+
+
+
+
+
+
+
+
+    node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontsize=10];
+    { rank = sink;
+    Legend [shape=none, margin=0, label=<
+    <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+     <TR><TD COLSPAN="2"><B>Legend</B></TD></TR>
+     <TR>
+      <TD>Major class</TD>
+      <TD BGCOLOR="RED"></TD>
+     </TR>
+     <TR>
+      <TD>Mixins</TD>
+      <TD BGCOLOR="BLUE"></TD>
+     </TR>
+    </TABLE>
+   >];
+  }
+}
+
