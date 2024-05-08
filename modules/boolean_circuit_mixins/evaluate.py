@@ -228,12 +228,18 @@ class Evaluation():
         if C.is_copy_delete():
             self.deletation(andnode, C)
             return True
+        if C.is_and():
+            self.associativity(andnode, C)
+            return True
 
         parents = andnode.get_parents()
         for p in parents:
             pn = self[p]
             if pn.is_bit():
                 self.and_eval(pn, andnode)
+                return True
+            elif pn.is_and():
+                self.associativity(pn, andnode)
                 return True
         return False
 
@@ -245,12 +251,18 @@ class Evaluation():
         if C.is_copy_delete():
             self.deletation(ornode, C)
             return True
+        if C.is_or():
+            self.associativity(ornode, C)
+            return True
 
         parents = ornode.get_parents()
         for p in parents:
             pn = self[p]
             if pn.is_bit():
                 self.or_eval(pn, ornode)
+                return True
+            if pn.is_or():
+                self.associativity(pn, ornode)
                 return True
         return False
 
@@ -286,7 +298,7 @@ class Evaluation():
 
         return False
 
-    def evaluate(self: BoolCircuit, gifoutput=None):
+    def evaluate(self: BoolCircuit, gifoutput=None, debug=False):
         import tempfile
         import os
 
@@ -310,35 +322,36 @@ class Evaluation():
                 Evaluation.__log_highligth(self)
             transformable = False
             Evaluation.i += 1
-            # if p:
-            # self.display(url=False)
-            # input('i wait : ..')
+            # print(Evaluation.i)
+            if debug :
+                self.display(url=False)
+                input('i wait : ..')
             from itertools import chain
             for n in chain(map(self.get_node_by_id, self.get_input_ids()), self.get_nodes()):
                 if is_alone(n):
-                    print("alone")
+                    # print("alone")
                     del self[n.get_id()]
                     transformable = True
                 elif n.is_bit():
-                    print("bit")
+                    # print("bit")
                     transformable |= self.bit_eval(n)
                 elif is_neutral(n):
-                    print("neutral")
+                    # print("neutral")
                     transformable |= self.neutral_eval(n)
                 elif n.is_copy():
-                    print("copy")
+                    # print("copy")
                     transformable |= self.copynode_eval(n)
                 elif n.is_not():
-                    print("not")
+                    # print("not")
                     transformable |= self.notnode_eval(n)
                 elif n.is_and():
-                    print("and")
+                    # print("and")
                     transformable |= self.andnode_eval(n)
                 elif n.is_or():
-                    print("or")
+                    # print("or")
                     transformable |= self.ornode_eval(n)
                 elif n.is_xor():
-                    print("xor")
+                    # print("xor")
                     transformable |= self.xornode_eval(n)
 
                 if transformable:
@@ -399,7 +412,7 @@ class Evaluation():
         for c in copynode.getlistchildmul():
             newnot = self.add_node(node.NOT)
             self.add_edge(newnot, c)
-            self.add_edge(copynode.get_id(), c)
+            self.remove_edge(copynode.get_id(), c)
             self.add_edge(copynode.get_id(), newnot)
         del self[notnode.get_id()]
 
@@ -424,6 +437,11 @@ class Evaluation():
         assert len(idnode.getlistparentmul()) == 1, "not a identity node (p)"
         Evaluation.__log_highligth(self, idnode)
         idnode.set_label(node.NOT)
+        
+    def associativity(self: BoolCircuit, parent:node, child:node):
+        for p in parent.getlistparentmul():
+            self.add_edge(p, child.get_id())
+        del self[parent.get_id()]
 
     def gifity(self):
         import os
@@ -463,3 +481,4 @@ class Evaluation():
         import imageio.v2 as imageio
         print(f"generating the gif ({Evaluation.__gitoutput})")
         imageio.mimsave(Evaluation.__gitoutput, images, loop=0)
+

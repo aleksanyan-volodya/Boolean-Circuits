@@ -17,6 +17,9 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         if not self.is_well_formed():
             print("/!\\ The created boolean cicuit is not well formed")
 
+    def copy(self):
+        return super().copy()
+
     def is_well_formed(self):
         # TODO interior node is an operator ?
         f = True
@@ -189,10 +192,11 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
 
         """
         def CLA4() -> BoolCircuit:
-            propagate = lambda i: f"(a{i})^(b{i})"
-            generate = lambda i: f"(a{i})&(b{i})"
+            def propagate(i): return f"(a{i})^(b{i})"
+            def generate(i): return f"(a{i})&(b{i})"
 
-            carry = lambda i: "c" if i == 0 else f"({generate(i - 1)})^(({propagate(i - 1)})&({carry(i - 1)}))"
+            def carry(
+                i): return "c" if i == 0 else f"({generate(i - 1)})^(({propagate(i - 1)})&({carry(i - 1)}))"
 
             bc1: BoolCircuit = BoolCircuit.parse(f"({propagate(0)})^({carry(0)})",
                                                  f"({propagate(1)})^({carry(1)})",
@@ -203,11 +207,12 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
             for out in bc1.get_output_ids():
                 # à revoir si le node est passé par ref ou par copy
                 out_node: node = bc1.get_node_by_id(out)
-                out_node.set_label("c'" if int(out_node.get_label()[1]) == 5 else "r" + out_node.get_label()[1])
+                out_node.set_label("c'" if int(out_node.get_label()[
+                                   1]) == 5 else "r" + out_node.get_label()[1])
             return bc1
 
         def CLA4n(n: int) -> BoolCircuit:
-            bc_1: BoolCircuit = CLA4() # à opti
+            bc_1: BoolCircuit = CLA4()  # à opti
             bc_n_sub_one: BoolCircuit = BoolCircuit.carry_lookahead(n-1)
 
             for i in bc_n_sub_one.get_input_ids():
@@ -234,13 +239,15 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
             node_c: node = bcN.get_node_by_regex(r"^c$")[0]
 
             # On s'interesse à la retenue
-            bcN.add_edge(list(node_C_prime.get_parents().keys())[0], list(node_c.get_children().keys())[0])
+            bcN.add_edge(list(node_C_prime.get_parents().keys())[
+                         0], list(node_c.get_children().keys())[0])
             bcN.remove_node_by_id(node_C_prime.get_id())
             bcN.remove_node_by_id(node_c.get_id())
 
             # CLA4n
             for node_i in bcN.get_node_by_regex(r"[abr]+"):
-                node_i.set_label(node_i.get_label()[0] + str(int(node_i.get_label()[1:])+(4*n)))
+                node_i.set_label(node_i.get_label()[
+                                 0] + str(int(node_i.get_label()[1:])+(4*n)))
             # CLA4
             for node_i in bcN.get_node_by_regex(r"[ABR]+"):
                 node_i.set_label(node_i.get_label().lower())
@@ -258,7 +265,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         """
         Creates a Hamming encoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 7->4)
         """
-        res : BoolCircuit = cls.parse(
+        res, _ = cls.parse(
             "((x0)^(x1))^(x3)",
             "((x0)^(x2))^(x3)",
             "(x0)",
@@ -267,7 +274,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
             "(x2)",
             "(x3)"
         )
-        res.evaluate() # simplify the circuit
+        res.evaluate()  # simplify the circuit
         return res
 
     @classmethod
@@ -276,14 +283,75 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         Creates a Hamming decoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 4->7)
         """
 
+        bc = BoolCircuit(open_digraph.empty())
+        inputs = [0]*7
+        for i in range(7):
+            inputs[i] = bc.add_node(f"x{i}")
+            bc.add_input_id(inputs[i])
+            if i in [2, 4, 5, 6]:
+                newcop = bc.add_node(node.COPY)
+                bc.add_edge(inputs[i], newcop)
+                inputs[i] = newcop
+        xors = [0]*3
+        for i in range(3):
+            xors[i] = bc.add_node(node.XOR)
+
+        bc.add_edges([(inputs[0], xors[0]),
+                      (inputs[1], xors[1]),
+                      (inputs[2], xors[0]), (inputs[2], xors[1]),
+                     (inputs[3], xors[2]),
+                     (inputs[4], xors[0]), (inputs[4], xors[2]), (inputs[5], xors[1]),
+                     (inputs[5], xors[2]),
+                     (inputs[6], xors[0]), (inputs[6], xors[1]), (inputs[6], xors[2])])
+        for i in range(3):
+            newcop = bc.add_node(node.COPY)
+            bc.add_edge(xors[i], newcop)
+            xors[i] = newcop
+
+        outs = [0]*4
+        assoc = {0: 2, 1: 4, 2: 5, 3: 6}
+        for i in range(4):
+            outs[i] = bc.add_node(f"o{i}")
+            bc.add_output_id(outs[i])
+            newxor = bc.add_node(node.XOR)
+            bc.add_edge(newxor, outs[i])
+            bc.add_edge(inputs[assoc[i]], newxor)
+            outs[i] = newxor
+            newand = bc.add_node(node.AND)
+            bc.add_edge(newand, outs[i])
+            outs[i] = newand
+
+        nots = [0]*3
+        for i in range(3):
+            newno = bc.add_node(node.NOT)
+            bc.add_edge(newno, outs[i])
+            nots[i] = newno
+
+        bc.add_edges([
+            (xors[0], outs[0]),
+            (xors[0], outs[1]),
+            (xors[0], nots[2]),
+            (xors[0], outs[3]),
+            (xors[1], outs[0]),
+            (xors[1], nots[1]),
+            (xors[1], outs[2]),
+            (xors[1], outs[3]),
+            (xors[2], nots[0]),
+            (xors[2], outs[1]),
+            (xors[2], outs[2]),
+            (xors[2], outs[3]),
+        ])
+
+        # bc.display(url=False)
+
         x0: str = "((x0)^(x2))^((x4)^(x6))"
         x1: str = "((x1)^(x2))^((x5)^(x6))"
         x3: str = "((x3)^(x4))^((x5)^(x6))"
-        res = cls.parse(
+        res, _ = cls.parse(
             f"((({x0})&({x1}))&(~({x3})))^(x2)",
             f"((({x0})&(~({x1})))&({x3}))^(x4)",
             f"(((~({x0}))&({x1}))&({x3}))^(x5)",
             f"((({x0})&({x1}))&({x3}))^(x6)"
         )
-        res.evaluate() # simplify the circuit
-        return res
+        res.evaluate()  # simplify the circuit
+        return bc
