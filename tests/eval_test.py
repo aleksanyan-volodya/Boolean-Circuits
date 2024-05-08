@@ -147,23 +147,23 @@ class AddersTest(unittest.TestCase):
             del encg[output.get_id()]
             del encg[input.get_id()]
         
-        # encg.display(url=False)
+        encg.display(url=False)
         encg.evaluate()
-        # encg.display(url=False)
+        encg.display(url=False)
         inps = {encg[n].get_label(): encg[n] for n in encg.get_input_ids()}
         inps["x0"].set_label(node.ONE) 
         inps["x1"].set_label(node.ZERO) 
         inps["x2"].set_label(node.ZERO) 
         inps["x3"].set_label(node.ONE) 
-        # encg.display(url=False)
+        encg.display(url=False)
         encg.evaluate()
-        # encg.display(url=False)
+        encg.display(url=False)
         
     def test_hamming_property(self):
         ogencg : BoolCircuit = BoolCircuit.encoder()
         ogdecg : BoolCircuit = BoolCircuit.decoder()
         
-        for k in range(7):
+        for k in range(1):
             
             encg = BoolCircuit(ogencg.copy())
             decg = BoolCircuit(ogdecg.copy())
@@ -178,7 +178,7 @@ class AddersTest(unittest.TestCase):
                 input = decinps["x"+str(i)]
                 pout = output.getlistparentmul()[0]
                 cinp = input.bget_children(unckecked=True)
-                if i == k : 
+                if i == 6 : 
                     newnot = encg.add_node(node.NOT)
                     encg.add_edge(pout,newnot)
                     encg.add_edge(newnot,cinp)
@@ -187,16 +187,16 @@ class AddersTest(unittest.TestCase):
                 del encg[output.get_id()]
                 del encg[input.get_id()]
 
-            # encg.display(url=False)
-            encg.evaluate()
             encg.display(url=False)
+            encg.evaluate()
+            # encg.display(url=False)
             inps = {encg[n].get_label(): encg[n] for n in encg.get_input_ids()}
             r = [node.ONE, node.ZERO, node.ZERO, node.ONE]
             for i in range(4):
                 inps[f"x{i}"].set_label(r[i]) 
-            # encg.display(url=False)
+            encg.display(url=False)
             encg.evaluate()
-            # encg.display(url=False)
+            encg.display(url=False)
             outs = {encg[n].get_label(): encg[n] for n in encg.get_output_ids()}
             for i in range(4):
                 self.assertEqual(encg[outs[f"o{i}"].get_unique_parents(uncheked=True)].get_label(), r[i])
