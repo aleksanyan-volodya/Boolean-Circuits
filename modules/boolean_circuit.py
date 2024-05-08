@@ -85,6 +85,83 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
     #     print("\033[92mSuccesfully saved\033[0m")
 
     @classmethod
+    def random_bool_circ(cls, n: int, nb_inputs: int, nb_outputs: int):
+        """
+        TODO Docu + Tests
+
+        Generate a random boolean circuit
+
+        Args:
+            n (int): Number of nodes in the circuit
+            nb_inputs (int): Number of input nodes in the circuit
+            nb_outputs (int): Number of output nodes in the circuit
+
+        Returns:
+            bool_circ: Boolean circuit object representing the generated random circuit
+        """
+        assert (nb_inputs >= 1 or nb_outputs >= 1), "The number of inputs/outputs must be at least 1"
+        # Creating a DAG with no inputs/outputs
+        bCircuit: open_digraph = super().random(n, 2, form="dag")
+
+        for node_ in bCircuit.get_nodes():
+            # Adding inputs
+            if node_.get_parents() == {}:
+                bCircuit.add_input_node(node_.get_id())
+            # Adding outputs
+            if node_.get_children() == {}:
+                bCircuit.add_output_node(node_.get_id())
+
+        nodes_ids: list[int] = bCircuit.get_interior_node_ids()
+        # Adding additional output nodes if needed
+        for i in range(nb_outputs - len(bCircuit.get_output_ids())):
+            node_id: int = random.choice(nodes_ids)
+            while bCircuit.is_output(node_id):  # Adding only inner nodes
+                node_id = random.choice(nodes_ids)
+
+            bCircuit.add_node(label='',
+                              parents={node_id: 1},
+                              children={})
+            bCircuit.add_output_node(bCircuit.max_id())
+
+        # Removing extra output nodes if needed
+        while nb_outputs < len(bCircuit.get_output_ids()):
+            node_id1: int = random.choice(bCircuit.get_output_ids())
+            node_id2: int = node_id1
+
+            while node_id2 == node_id1:
+                node_id2 = random.choice(bCircuit.get_output_ids())
+
+            node1_parents_fst = bCircuit.get_node_by_id(node_id1).get_parents().keys()[0]
+            node2_parents_fst = bCircuit.get_node_by_id(node_id2).get_parents().keys()[0]
+            bCircuit.add_node(label='',
+                              parents={node1_parents_fst: 1, node2_parents_fst: 1},
+                              children={node_id2: 1})
+            bCircuit.remove_node_by_id(node_id1)
+
+        # Create the operators
+        for node in bCircuit.get_nodes():
+            children_len = len(node.get_children())
+            parents_len = len(node.get_parents())
+            if parents_len == 1:
+                if children_len == 1:
+                    node.set_label('~')
+                elif children_len > 1:
+                    node.set_label('')
+            elif parents_len > 1:
+                if children_len == 1:
+                    node.set_label(random.choice(['&', '|']))
+                elif children_len > 1:
+                    # Splitting nodes with multiple children into separate nodes
+                    bCircuit.add_node(label='',
+                                      parents={},
+                                      children=node.get_children().copy())
+                    bCircuit.remove_edges([[node.get_id(), child_id] for child_id in node.get_children().keys()])
+                    node.set_label(random.choice(['&', '|']))
+                    bCircuit.add_edge(node.get_id(), bCircuit.max_id())
+
+        return bool_circ(bCircuit)
+
+    @classmethod
     def from_int(cls, k: int, n: int = 8) -> BoolCircuit:
         """
         k : l'entier a convertir
