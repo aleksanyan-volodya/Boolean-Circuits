@@ -323,7 +323,7 @@ class Evaluation():
             transformable = False
             Evaluation.i += 1
             # print(Evaluation.i)
-            if debug:
+            if debug :
                 self.display(url=False)
                 input('i wait : ..')
             from itertools import chain
@@ -412,7 +412,7 @@ class Evaluation():
         for c in copynode.getlistchildmul():
             newnot = self.add_node(node.NOT)
             self.add_edge(newnot, c)
-            self.add_edge(copynode.get_id(), c)
+            self.remove_edge(copynode.get_id(), c)
             self.add_edge(copynode.get_id(), newnot)
         del self[notnode.get_id()]
 
