@@ -3,16 +3,16 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..boolean_circuit import bool_circ
+    from ..boolean_circuit import BoolCircuit
 
 
 class BoolParser:
 
     @classmethod
-    def parse(cls, *graphs_strs: str) -> bool_circ:
-        from ..boolean_circuit import bool_circ
+    def parse(cls, *graphs_strs: str) -> BoolCircuit:
+        from ..boolean_circuit import BoolCircuit
         from ..node_class import node
-        g: bool_circ = bool_circ.empty()
+        g: BoolCircuit = BoolCircuit.empty()
         hasNoParent = lambda nid : len(g[nid].get_parents()) == 0
         # only inputs are named
         known_name = {}
@@ -31,7 +31,7 @@ class BoolParser:
                     # we need a DAG for (C&D) where the out is "B"
                     newLabel = current_node_ref.get_label() + s2
                     current_node_ref.set_label(newLabel)
-                    
+
                     parent_node = g.add_node('')
                     g.add_edge(parent_node, current_id)
                     current_id = parent_node
@@ -49,7 +49,7 @@ class BoolParser:
                         if s2 not in known_name:
                             known_name[s2] = []
                         known_name[s2].append(current_id)
-                        
+
                     # TODO custom node class for node ?
                     # Cause boolean nodes should only have one child
                     current_node_child_id = list(current_node_ref.get_children().keys())[0]
@@ -78,7 +78,7 @@ class BoolParser:
         outputs = g.get_output_ids().copy()
         for i, idout in enumerate(outputs):
             g.remove_output_id(idout)
-            newid = g.add_node(f"o_{i}")
+            newid = g.add_node(f"o{i}")
             g.add_edge(idout, newid)
             g.add_output_id(newid)
 

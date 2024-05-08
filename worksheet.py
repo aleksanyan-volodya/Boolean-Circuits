@@ -2,10 +2,10 @@
 
 from modules.node_class import node
 from modules.open_digraph import open_digraph
-from modules.boolean_circuit import bool_circ
+from modules.boolean_circuit import BoolCircuit
 
 # g = open_digraph.empty()
-g = bool_circ.empty()
+g = BoolCircuit.empty()
 i0 = g.add_node("x_0")
 g.add_input_id(i0)
 i1 = g.add_node("x_1")
