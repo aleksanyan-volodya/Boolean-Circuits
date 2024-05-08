@@ -32,6 +32,7 @@ class TopoSort:
                 topo.append(co_leaves)
             else : # in this case there are no co_leaves but the graph is non-empty !
                 raise RuntimeError("The Graph is cyclic ! (no topological ordering possible) ")
+            cop.remove_nodes_by_ids(co_leaves) # we remove the leaves that we added to the topological sort (unless it would be an infinite loop)
         return topo
     
     def node_depth(self: open_digraph,node_id : int ) -> int:
