@@ -63,8 +63,8 @@ La réalisation de ce projet a été un défi de taille vu la longeur du projet.
 Voici l'évaluation d'un halfadder sur 4 bit pour effectuer $9_{10} + 5_{10} = 14_{10} \Longleftrightarrow 1001_2 + 0101_2 = 1110_2$
 
 <div style="display: flex; justify-content: space-between;">
-    <img src="./assets/adder4bitcircuit.png" alt="Image 1" width="200"/>
-    <img src="./assets/cooler4bitaddereval.gif" alt="Image 3" width="200"/>
+    <img src="./assets/adder4bitcircuit.png" alt="representation half adder 4bits PNG" width="200"/>
+    <img src="./assets/cooler4bitaddereval.gif" alt="evaluation half adder 4bits GIF" width="200"/>
 </div>
 
 
@@ -74,11 +74,11 @@ Voici l'évaluation d'un halfadder sur 4 bit pour effectuer $9_{10} + 5_{10} = 1
 
 On a verifié la propriété shamatiquement. Les bit ajoutés sont plus ou moins un checksum, un bit d'encodage considère une partie des bit à encoder plus lui meme, et la somme de ces bits doit etre pair (autrement dit, le dernier bit de la valeur de la somme en base deux doit etre 0). Ainsi on "duplique" les données et on peut trouver les erreurs à l'intersection des ensemble considéré par les bit d'encodage où la somme est impaire.
 
-![Propriete de Hamming pour 1 bit](./assets/hamming_property.gif)
+![Propriete de Hamming pour 1 bit GIF](./assets/hamming_property.gif)
 
 Cependant, ceci ne fonctionne plus quand deux bits on été changé, car on aura qu'un seul ensemble de bit considéré par le bit d'encodage ou la somme est impaire, donc on ne peut pas trouver les bit modifié car on a pas suffisament d'information (d'ensemble de bit) pour retrouver ces dernier (en cherchant l'intersection)
 
-![Propriete de Hamming pour 2 bit](./assets/8doubleflip.png)
+![Propriete de Hamming pour 2 bit PNG](./assets/8doubleflip.png)
 
 ---
 
