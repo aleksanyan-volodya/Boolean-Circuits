@@ -74,11 +74,16 @@ Voici l'évaluation d'un halfadder sur 4 bit pour effectuer $9_{10} + 5_{10} = 1
 
 On a verifié la propriété shamatiquement. Les bit ajoutés sont plus ou moins un checksum, un bit d'encodage considère une partie des bit à encoder plus lui meme, et la somme de ces bits doit etre pair (autrement dit, le dernier bit de la valeur de la somme en base deux doit etre 0). Ainsi on "duplique" les données et on peut trouver les erreurs à l'intersection des ensemble considéré par les bit d'encodage où la somme est impaire.
 
-![Propriete de Hamming pour 1 bit GIF](./assets/hamming_property.gif)
+<div style="display: flex; justify-content: space-between;">
+    <img src="./assets/hamming_property.gif" alt="Propriete de Hamming pour 1 bit GIF" width="200"/>
+</div>
 
 Cependant, ceci ne fonctionne plus quand deux bits on été changé, car on aura qu'un seul ensemble de bit considéré par le bit d'encodage ou la somme est impaire, donc on ne peut pas trouver les bit modifié car on a pas suffisament d'information (d'ensemble de bit) pour retrouver ces dernier (en cherchant l'intersection)
 
-![Propriete de Hamming pour 2 bit PNG](./assets/8doubleflip.png)
+<div style="display: flex; justify-content: space-between;">
+    <img src="./assets/8doubleflip.png" alt="Propriete de Hamming pour 2 bit PNG" width="200"/>
+</div>
+
 
 ---
 
