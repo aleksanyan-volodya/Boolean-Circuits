@@ -24,22 +24,19 @@ class TopoSort:
         """
         # might be cheating ?
         # assert not self.is_cyclic()
-        truc, i = None, 0
 
         topo = []
         cop = self.copy()
-        while len(cop.get_interior_node_ids()) > 0:
-            if truc == len(cop.get_interior_node_ids()): i += 1
-            else: truc = len(cop.get_interior_node_ids())
-            if i >= 100: raise RuntimeError("a bit long isnt it ?")
-
-            co_leaves = set([cop.get_node_by_id(id) for id in cop.get_interior_node_ids(
+        while len(cop.get_node_ids()) > 0:
+            co_leaves = set([id for id in cop.get_node_ids(
             ) if len(cop.get_node_by_id(id).get_parents()) == 0])
             if len(co_leaves) > 0:
                 topo.append(co_leaves)
-            else : # in this case there are no co_leaves but the graph is non-empty !
-                raise RuntimeError("The Graph is cyclic ! (no topological ordering possible) ")
-            cop.remove_nodes_by_ids(co_leaves) # we remove the leaves that we added to the topological sort (unless it would be an infinite loop)
+            else:  # in this case there are no co_leaves but the graph is non-empty !
+                raise RuntimeError(
+                    "The Graph is cyclic ! (no topological ordering possible) ")
+            # we remove the leaves that we added to the topological sort (unless it would be an infinite loop)
+            cop.remove_nodes_by_ids(co_leaves)
         return topo
 
     def node_depth(self: open_digraph, node_id: int) -> int:
