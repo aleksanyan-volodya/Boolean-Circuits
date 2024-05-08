@@ -202,20 +202,25 @@ class AddersTest(unittest.TestCase):
                 self.assertEqual(encg[outs[f"o{i}"].get_unique_parents(uncheked=True)].get_label(), r[i])
 
     def test_carrylokahead(self):
-        g:BoolCircuit = BoolCircuit.carry_lookahead(1)
+        g:BoolCircuit = BoolCircuit.carry_lookahead(2)
         g.display(url=False)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         
         inps['c'].set_label(node.ZERO)
-        g.display(url=False)
+        # g.display(url=False)
         g.evaluate()
-        g.display(url=False)
+        # g.display(url=False)
 
         inps['a0'].set_label(node.ONE)
         inps['a1'].set_label(node.ZERO)
         inps['a2'].set_label(node.ZERO)
         inps['a3'].set_label(node.ONE)
         inps['a4'].set_label(node.ZERO)
+        inps['A5'].set_label(node.ZERO)
+        inps['A6'].set_label(node.ZERO)
+        inps['A7'].set_label(node.ZERO)
+        inps['A8'].set_label(node.ZERO)
+        inps['A9'].set_label(node.ZERO)
 
 
         inps['b0'].set_label(node.ONE)
@@ -223,9 +228,18 @@ class AddersTest(unittest.TestCase):
         inps['b2'].set_label(node.ONE)
         inps['b3'].set_label(node.ZERO)
         inps['b4'].set_label(node.ZERO)
+        inps['B5'].set_label(node.ZERO)
+        inps['B6'].set_label(node.ZERO)
+        inps['B7'].set_label(node.ZERO)
+        inps['B8'].set_label(node.ZERO)
+        inps['B9'].set_label(node.ZERO)
 
         
         g.evaluate(debug=False)
+        # g.display(url=False)
+        
+    def test_ratio(self):
+        g = BoolCircuit.random(15,1, form="loop-free DAG")
         g.display(url=False)
 
 if __name__ == '__main__':  # the following code is called only when

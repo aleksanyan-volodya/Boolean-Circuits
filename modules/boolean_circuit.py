@@ -216,7 +216,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
             bc_n_sub_one: BoolCircuit = BoolCircuit.carry_lookahead(n-1)
 
             for i in bc_n_sub_one.get_input_ids():
-                node_i: node = bc_n_sub_one.get_node_by_id(i)
+                node_i: node = bc_n_sub_one[i]
 
                 if node_i.get_label()[0] == 'a':
                     node_i.set_label("A" + node_i.get_label()[1:])
@@ -226,14 +226,16 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
                     node_i.set_label("C")
 
             for i in bc_n_sub_one.get_output_ids():
-                node_i: node = bc_n_sub_one.get_node_by_id(i)
+                node_i: node = bc_n_sub_one[i]
 
                 if node_i.get_label()[0] == 'r':
-                    node_i.set_label("R" + node_i.label[1:])
+                    node_i.set_label("R" + node_i.get_label()[1:])
                 elif node_i.get_label() == "c'":
-                    node_i.label = "C'"
+                    node_i.set_label("C'")
 
-            bcN: BoolCircuit = BoolCircuit.parallel(bc_1, bc_n_sub_one)
+            bc_1.iparallel(bc_n_sub_one)
+            bcN: BoolCircuit = bc_1
+            bcN.display(url=False)
 
             node_C_prime: node = bcN.get_node_by_regex(r"C'")[0]
             node_c: node = bcN.get_node_by_regex(r"^c$")[0]
@@ -256,9 +258,9 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
 
             return bcN
 
-        cls = CLA4() if n == 1 else CLA4n(n)
+        res = CLA4() if n == 1 else CLA4n(n)
 
-        return cls
+        return res
 
     @classmethod
     def encoder(cls) -> BoolCircuit:

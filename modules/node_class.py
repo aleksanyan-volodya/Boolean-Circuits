@@ -78,7 +78,9 @@ class node:
 
     def get_id(self): return self.__id
 
-    def get_label(self):
+    def get_label(self): return self.__label
+    
+    def get_formatted_label(self):
         import re
         s = self.__label
         motifs = re.findall(r'_\d+', s)
