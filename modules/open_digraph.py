@@ -356,6 +356,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
         new_id = self.add_node()
         self += self[new_id:child_id]
         self.add_input_id(new_id)
+        return new_id
 
     def add_output_id(self, output_id: int):
         """Set the node @output_id as an output"""
@@ -367,6 +368,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
         n = self.add_node()
         self += self[parent_id:n]
         self.add_output_id(n)
+        return n
 
     def add_node(self, label="", parents=None, children=None):
         """
@@ -590,7 +592,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
 
     @classmethod
     def random(cls, n: int, bound: int, inputs: int = 0, outputs: int = 0,
-               form: str = "free", number_generator: Callable[[], float] = random.random) -> object:
+               form: str = "free", number_generator: Callable[[], float] = random.random) -> "open_digraph":
         """
         Generates a random graph based on specified parameters.
 

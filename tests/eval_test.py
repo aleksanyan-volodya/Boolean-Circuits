@@ -238,9 +238,67 @@ class AddersTest(unittest.TestCase):
         g.evaluate(debug=False)
         # g.display(url=False)
         
-    def test_ratio(self):
-        g = BoolCircuit.random(15,1, form="loop-free DAG")
+    def test_absorbtion(self):
+        g = BoolCircuit.empty()
+        B = g.add_node("B")
+        A = g.add_node("A")
+        Acop = g.add_node(node.COPY)
+        g.add_edge(A, Acop)
+        et = g.add_node(node.AND)
+        g.add_edge(Acop, et)
+        g.add_edge(B, et)
+        ou = g.add_node(node.OR)
+        g.add_edge(Acop, ou)
+        g.add_edge(et, ou)
+        out = g.add_node("output")
+        g.add_edge(ou, out)
+        g.add_output_id(out)
         g.display(url=False)
+        g.evaluate()
+        g.display(url=False)
+        
+        
+    def test_ratio(self):
+        import statistics
+        ratios = []
+        ratiosedge = []
+        for _ in range(1):
+            g:BoolCircuit = BoolCircuit.customrandom(5,7,10,10)
+            # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)
+            
+            pre = g.number_of_gate()
+            preedge = g.number_of_edge()
+            # print(pre)
+            # g.display(url=False)
+            g.evaluate()
+            post = g.number_of_gate()
+            postedge = g.number_of_edge()
+            # print(post)
+            g.display(url=False)
+            ratio = (sum(pre.values())-sum(post.values()))/sum(pre.values())
+            ratioedge = (preedge-postedge) /preedge
+            print(ratio, ratioedge)
+            ratios.append(ratio)
+            ratiosedge.append(ratioedge)
+        
+        mean_ratio = sum(ratios) / len(ratios)
+        mean_ratioedge = sum(ratiosedge) / len(ratiosedge)
+
+        # Calculer l'écart type
+        std_dev_ratio = statistics.stdev(ratios)
+        std_dev_ratioedge = statistics.stdev(ratiosedge)
+
+        # Calculer la variance
+        variance_ratio = statistics.variance(ratios)
+        variance_ratioedge = statistics.variance(ratiosedge)
+
+        # print("Moyenne : ", mean_ratio)   
+        # print("Écart type : ", std_dev_ratio)
+        # print("Variance : ", variance_ratio)
+        
+        print("Moyenne edge : ", mean_ratioedge)
+        print("Écart type edge : ", std_dev_ratioedge)
+        print("Variance edge : ", variance_ratioedge)
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)

@@ -241,6 +241,18 @@ class Evaluation():
             elif pn.is_and():
                 self.associativity(pn, andnode)
                 return True
+            elif pn.is_or():
+                inter = set(pn.get_parents()) & set(parents)
+                if len(inter)==1:
+                    nodeA = self[inter.pop()]
+                    self.absorbtion(nodeA, pn, andnode)
+                    return True
+            elif pn.is_copy():
+                if C.is_or() and C in pn.getlistchildmul():
+                    self.absorbtion(pn, andnode, C)
+                    return True
+                    
+                    
         return False
 
     def ornode_eval(self: BoolCircuit, ornode: node):
@@ -264,6 +276,16 @@ class Evaluation():
             if pn.is_or():
                 self.associativity(pn, ornode)
                 return True
+            elif pn.is_and():
+                inter = set(pn.getlistparentmul()) & set(parents)
+                if len(inter)==1:
+                    nodeA = self[inter.pop()]
+                    self.absorbtion(nodeA, pn, ornode)
+                    return True
+            elif pn.is_copy():
+                if C.is_and() and C in pn.getlistchildmul():
+                    self.absorbtion(pn, ornode, C)
+                    return True
         return False
 
     def xornode_eval(self: BoolCircuit, xornode: node):
@@ -442,6 +464,34 @@ class Evaluation():
         for p in parent.getlistparentmul():
             self.add_edge(p, child.get_id())
         del self[parent.get_id()]
+        
+        
+    def absorbtion(self:BoolCircuit, nodeA:node, topoperation :node, bottomoperation:node):
+        """
+        A.(A+B) = A
+         ^ bottom operation
+        A+(A.B) = A
+            ^ top operation
+        """
+        from ..node_class import node
+        assert topoperation.bget_children() == bottomoperation.get_id()
+        assert nodeA.is_copy()
+
+        print("YES!!!")
+        
+        self.remove_edge(nodeA.get_id(), topoperation.get_id())
+        
+        for p in topoperation.getlistparentmul():
+            self.remove_edge(p, topoperation.get_id())
+            newdeletecopy = self.add_node(node.COPY)
+            self.add_edge(p, newdeletecopy)
+        del self[topoperation.get_id()]
+        
+        self.add_edge(nodeA.get_id(), bottomoperation.bget_children())
+        del self[bottomoperation.get_id()]
+    
+        
+        return
 
     def gifity(self):
         import os
