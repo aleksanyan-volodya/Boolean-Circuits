@@ -255,6 +255,12 @@ class Evaluation():
                 if C.is_or() and C in pn.getlistchildmul():
                     self.absorbtion(pn, andnode, C)
                     return True
+            elif pn.is_not() and C.is_and() and self[pn.get_unique_parents()].is_copy() :
+                        inter = set(C.getlistparentmul()) & set([pn.get_unique_parents()])
+                        if len(inter)==1:
+                            copynode = self[inter.pop()]
+                            self.allegement(copynode,pn)
+                            return True
                     
                     
         return False
@@ -278,7 +284,6 @@ class Evaluation():
         parents = ornode.get_parents()
         for p in parents:
             pn = self[p]
-            print(pn)
             if pn.is_bit():
                 self.or_eval(pn, ornode)
                 return True
@@ -295,19 +300,11 @@ class Evaluation():
                 if C.is_and() and C in pn.getlistchildmul():
                     self.absorbtion(pn, ornode, C)
                     return True
-            elif pn.is_not():
-                print("yes1")
-                if C.is_and():
-                    print("yes1.5")
-                    if self[pn.get_unique_parents()].is_copy() :
-                        print("yes2")
-                        
+            elif pn.is_not() and C.is_and() and self[pn.get_unique_parents()].is_copy() :
                         inter = set(C.getlistparentmul()) & set([pn.get_unique_parents()])
                         if len(inter)==1:
-                            print("yes3")
-                            print(inter)
                             copynode = self[inter.pop()]
-                            self.allegement(copynode,self[pn.get_unique_parents()],ornode,C)
+                            self.allegement(copynode,pn)
                             return True
         return False
 
@@ -537,20 +534,16 @@ class Evaluation():
             del self[p]
         del self[midnode]
         
-    def allegement(self:BoolCircuit, nodeA:node, notnode:node, topoperation :node, bottomoperation:node):
+    def allegement(self:BoolCircuit, nodeA:node, notnode:node):
         """
         A.(!A+B)=A.B
         A+(!A.B)=A+B
         """
         assert nodeA.is_copy()
-        self.remove_edge(notnode.get_id(), topoperation.get_id())
-        self.remove_edge(nodeA.get_id(), notnode.get_id())
-        
-        for p in topoperation.getlistparentmul():
-            self.add_edge(p, bottomoperation.get_id())
-        
         del self[notnode]
-        del self[topoperation]
+        
+    # def inclusion(self: BoolCircuit, copyA:node, copyB:node):
+    #     pass
 
     def gifity(self):
         import os

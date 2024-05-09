@@ -283,6 +283,8 @@ class AddersTest(unittest.TestCase):
         g = BoolCircuit.empty()
         A = g.add_node("A")
         B = g.add_node("B")
+        C = g.add_node("C")
+        D = g.add_node("D")
         copy = g.add_node(node.COPY)
         g.add_edge(A,copy)
         Anot = g.add_node(node.NOT)
@@ -296,7 +298,33 @@ class AddersTest(unittest.TestCase):
         out = g.add_node("out")
         g.add_edge(botpop, out)
         g.add_output_id(out)
+        
+        g.add_edge(C, topop)
+        g.add_edge(D, botpop)
+        
         g.display(url=False)
+        g.evaluate()
+        g.display(url=False)
+        
+    
+    def test_reduction(self):
+        og:BoolCircuit = BoolCircuit.customrandom(40,60,50,50)
+        inps = {og[n].get_label(): og[n] for n in og.get_input_ids()}
+        entree = {}
+        for lab in inps.keys():
+            entree[lab] = random.choice([node.ZERO, node.ONE])
+        for l, n in inps.items():
+            n.set_label(entree[l])
+            
+        g = BoolCircuit(og.copy())
+        g.evaluate()
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+        for l, n in inps.items():
+            n.set_label(entree[l])
+            
+        og.evaluate()
+        og.display(url=False)
+        
         g.evaluate()
         g.display(url=False)
         
@@ -305,8 +333,8 @@ class AddersTest(unittest.TestCase):
         import statistics
         ratios = []
         ratiosedge = []
-        for _ in range(1):
-            g:BoolCircuit = BoolCircuit.customrandom(5,7,10,10)
+        for _ in range(1000):
+            g:BoolCircuit = BoolCircuit.customrandom(40,60,50,50)
             # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)
             
             pre = g.number_of_gate()
@@ -318,31 +346,23 @@ class AddersTest(unittest.TestCase):
             post = g.number_of_gate()
             postedge = g.number_of_edge()
             # print(post)
-            g.display(url=False)
+            # g.display(url=False)
             ratio = (sum(pre.values())-sum(post.values()))/sum(pre.values())
             ratioedge = (preedge-postedge) /preedge
-            print(ratio, ratioedge)
             ratios.append(ratio)
             ratiosedge.append(ratioedge)
         
         mean_ratio = sum(ratios) / len(ratios)
         mean_ratioedge = sum(ratiosedge) / len(ratiosedge)
 
-        # Calculer l'écart type
         std_dev_ratio = statistics.stdev(ratios)
         std_dev_ratioedge = statistics.stdev(ratiosedge)
 
-        # Calculer la variance
-        variance_ratio = statistics.variance(ratios)
-        variance_ratioedge = statistics.variance(ratiosedge)
-
-        # print("Moyenne : ", mean_ratio)   
-        # print("Écart type : ", std_dev_ratio)
-        # print("Variance : ", variance_ratio)
+        print("Moyenne de nombre de porte supprimées : ", mean_ratio)   
+        print("Écart type : ", std_dev_ratio)
         
-        print("Moyenne edge : ", mean_ratioedge)
-        print("Écart type edge : ", std_dev_ratioedge)
-        print("Variance edge : ", variance_ratioedge)
+        print("Moyenne d'edges suprimé : ", mean_ratioedge)
+        print("Écart type : ", std_dev_ratioedge)
 
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
