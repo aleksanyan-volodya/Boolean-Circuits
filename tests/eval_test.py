@@ -45,16 +45,18 @@ class AddersTest(unittest.TestCase):
         g.transform()
         g.display(url=False)
 
+
+
     def test_adder(self):
-        g = BoolCircuit.adder(2)
+        g = BoolCircuit.adder(3)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
 
-        # g.display(url=False)
+        g.display(url=False)
         inps['c'].set_label(node.ZERO)
-        g.display(url=False)
+        # g.display(url=False)
         g.evaluate()
-        g.display(url=False)
+        # g.display(url=False)
 
         inps['a1'].set_label(node.ONE)
         inps['a2'].set_label(node.ZERO)
@@ -67,7 +69,7 @@ class AddersTest(unittest.TestCase):
         inps['b4'].set_label(node.ZERO)
 
         g.evaluate()
-        g.display(url=False)
+        # g.display(url=False)
         
     def test_half_adder(self):
         g = BoolCircuit.half_adder(2)
@@ -91,12 +93,12 @@ class AddersTest(unittest.TestCase):
               
 
     def test_half_adder2(self):
-        g = BoolCircuit.adder(3)
+        g = BoolCircuit.half_adder(3)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
+        self.assertNotIn('c',inps)
 
         # g.display(url=False)
-        inps['c'].set_label(node.ZERO)
         g.display(url=False)
         g.evaluate()
         g.display(url=False)
