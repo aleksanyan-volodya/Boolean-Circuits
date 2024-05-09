@@ -273,7 +273,10 @@ class open_digraph(ToDot, FromDot, Parallelize,
         Returns a reference to all nodes that satisfy the regex @regularExp
         """
         import re # regex
-        return [node_i for node_i in self.get_nodes() if re.search(regular_exp, node_i.get_label())]
+        res = [node_i for node_i in self.get_nodes() if re.search(regular_exp, node_i.get_label())]
+        if len(res) == 1:
+            return res[0]
+        return res
 
     def get_nodes_by_ids(self, *id_list):
         """

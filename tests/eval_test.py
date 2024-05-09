@@ -48,7 +48,7 @@ class AddersTest(unittest.TestCase):
 
 
     def test_adder(self):
-        g = BoolCircuit.adder(3)
+        g = BoolCircuit.adder(2)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
 
@@ -88,7 +88,7 @@ class AddersTest(unittest.TestCase):
         inps['b4'].set_label(node.ZERO)
         g.display(url=False)
 
-        g.evaluate(gifoutput="gif.gif")
+        g.evaluate()
         g.display(url=False)
               
 
@@ -365,7 +365,12 @@ class AddersTest(unittest.TestCase):
         
         print("Moyenne d'edges suprimé : ", mean_ratioedge)
         print("Écart type : ", std_dev_ratioedge)
+  
+  
 
+    def test_random(self):
+        g = BoolCircuit.customrandom(3,5,5,5)
+        g.display(url=False)
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
     
