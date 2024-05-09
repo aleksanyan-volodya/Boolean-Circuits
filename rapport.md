@@ -107,6 +107,15 @@ Nous ne maitrons pas enormement unittest et nous n'avons pas consacré du temps 
 
 ---
 
+
+Moyenne edge :  0.3566195091398502
+Écart type edge :  0.42912294648348537
+Variance edge :  0.18414650319866824
+
+Moyenne edge :  0.16629942903119385
+Écart type edge :  0.06032897186094895
+Variance edge :  0.0036395848457991702
+
 ## Commentaires personnels
 ### Arthur SAILLANT
 

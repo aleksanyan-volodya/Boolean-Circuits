@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 
 
 class Parallelize:
-    def iparallel(self: open_digraph, g: open_digraph):
+    def iparallel(self: open_digraph, g: open_digraph) -> open_digraph:
         """
         Creates a parallel composition of two directed graphs.
         The resulting graph contains all the nodes and edges of both input graphs.
@@ -33,7 +33,7 @@ class Parallelize:
         return self
 
     @classmethod
-    def parallel(cls: open_digraph, g1: open_digraph, g2: open_digraph) -> object:
+    def parallel(cls, g1: open_digraph, g2: open_digraph) -> open_digraph:
         """
         Creates a parallel composition of two directed graphs.
         g1: The first graph to compose in parallel.
