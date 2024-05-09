@@ -231,6 +231,10 @@ class Evaluation():
         if C.is_and():
             self.associativity(andnode, C)
             return True
+        
+        if all(map(lambda x : self[x].is_not(), andnode.get_parents())):
+            self.morgan(andnode)
+            return True
 
         parents = andnode.get_parents()
         for p in parents:
@@ -267,9 +271,14 @@ class Evaluation():
             self.associativity(ornode, C)
             return True
 
+        if all(map(lambda x : self[x].is_not(), ornode.get_parents())):
+            self.morgan(ornode)
+            return True
+
         parents = ornode.get_parents()
         for p in parents:
             pn = self[p]
+            print(pn)
             if pn.is_bit():
                 self.or_eval(pn, ornode)
                 return True
@@ -286,6 +295,20 @@ class Evaluation():
                 if C.is_and() and C in pn.getlistchildmul():
                     self.absorbtion(pn, ornode, C)
                     return True
+            elif pn.is_not():
+                print("yes1")
+                if C.is_and():
+                    print("yes1.5")
+                    if self[pn.get_unique_parents()].is_copy() :
+                        print("yes2")
+                        
+                        inter = set(C.getlistparentmul()) & set([pn.get_unique_parents()])
+                        if len(inter)==1:
+                            print("yes3")
+                            print(inter)
+                            copynode = self[inter.pop()]
+                            self.allegement(copynode,self[pn.get_unique_parents()],ornode,C)
+                            return True
         return False
 
     def xornode_eval(self: BoolCircuit, xornode: node):
@@ -360,6 +383,10 @@ class Evaluation():
                 elif is_neutral(n):
                     # print("neutral")
                     transformable |= self.neutral_eval(n)
+                elif n.is_copy_delete():
+                    # print("Copy delete")
+                    self.deletation(self[n.get_unique_parents()], n)
+                    transformable = True
                 elif n.is_copy():
                     # print("copy")
                     transformable |= self.copynode_eval(n)
@@ -375,6 +402,7 @@ class Evaluation():
                 elif n.is_xor():
                     # print("xor")
                     transformable |= self.xornode_eval(n)
+
 
                 if transformable:
                     Evaluation.i += 1
@@ -477,8 +505,6 @@ class Evaluation():
         assert topoperation.bget_children() == bottomoperation.get_id()
         assert nodeA.is_copy()
 
-        print("YES!!!")
-        
         self.remove_edge(nodeA.get_id(), topoperation.get_id())
         
         for p in topoperation.getlistparentmul():
@@ -487,11 +513,44 @@ class Evaluation():
             self.add_edge(p, newdeletecopy)
         del self[topoperation.get_id()]
         
-        self.add_edge(nodeA.get_id(), bottomoperation.bget_children())
-        del self[bottomoperation.get_id()]
+        self.add_edge(nodeA.get_id(), bottomoperation.get_id())
     
+    def morgan(self:BoolCircuit, midnode:node):
+        """
+        !A.!B = !(A+B)
+        !A+!B = !(A.B)
+        """
+        from ..node_class import node
+        assert all(map(lambda x : self[x].is_not(), midnode.get_parents()))
+        newnot = self.add_node(node.NOT)
+        if midnode.is_and():
+            newop = self.add_node(node.OR)
+        elif midnode.is_or():
+            newop = self.add_node(node.AND)
+        else :
+            raise Exception("This node wasnt attended")
+        self.add_edge(newop, newnot)
+        self.add_edge(newnot, midnode.bget_children())
+        for p in midnode.getlistparentmul():
+            parent = self[p].get_unique_parents()
+            self.add_edge(parent, newop)
+            del self[p]
+        del self[midnode]
         
-        return
+    def allegement(self:BoolCircuit, nodeA:node, notnode:node, topoperation :node, bottomoperation:node):
+        """
+        A.(!A+B)=A.B
+        A+(!A.B)=A+B
+        """
+        assert nodeA.is_copy()
+        self.remove_edge(notnode.get_id(), topoperation.get_id())
+        self.remove_edge(nodeA.get_id(), notnode.get_id())
+        
+        for p in topoperation.getlistparentmul():
+            self.add_edge(p, bottomoperation.get_id())
+        
+        del self[notnode]
+        del self[topoperation]
 
     def gifity(self):
         import os
