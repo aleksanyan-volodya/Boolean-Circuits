@@ -78,7 +78,9 @@ class node:
 
     def get_id(self): return self.__id
 
-    def get_label(self):
+    def get_label(self): return self.__label
+    
+    def get_formatted_label(self):
         import re
         s = self.__label
         motifs = re.findall(r'_\d+', s)
@@ -274,8 +276,8 @@ class node:
     def is_bit(self):
         return self.is_one() or self.is_zero()
 
-    def get_unique_parents(self):
-        assert self.get_label() == node.COPY or self.get_label(
+    def get_unique_parents(self, uncheked=False):
+        assert uncheked or self.get_label() == node.COPY or self.get_label(
         ) == node.NOT, "is garentee that has a unique parent"
         r = self.getlistparentmul()
         assert len(r) == 1

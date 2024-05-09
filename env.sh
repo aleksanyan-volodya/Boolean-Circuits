@@ -50,7 +50,7 @@ echo -e "\033[96mVérification des dépendances\033[0m"
 echo -n -e "\033[96m(prend un peu de temps)\033[0m\r"
 
 freeze=$(mktemp)
-pip freeze >"$freeze"
+python3 -m pip freeze >"$freeze"
 requi=$(cat requirements.txt)
 tmpfile_err=$(mktemp)
 
@@ -60,7 +60,7 @@ if [ "$(cat "$freeze")" != "$requi" ]; then
     echo -e "\033[96mInstallation...\033[0m"
     packages_to_install=$(comm -13 <(sort "$freeze") <(sort requirements.txt))
     if [ -n "$packages_to_install" ]; then
-        pip install $(echo "$packages_to_install")
+        python3 -m pip install $(echo "$packages_to_install")
         if [ $? -eq 0 ]; then
             echo -e "\033[92mDépendances installées avec succès!\033[0m"
         else
@@ -73,7 +73,7 @@ if [ "$(cat "$freeze")" != "$requi" ]; then
     echo -e "\033[96mDésinstallation...\033[0m"
     packages_to_uninstall=$(comm -23 <(sort "$freeze") <(sort requirements.txt))
     if [ -n "$packages_to_uninstall" ]; then
-        pip uninstall -y $(echo "$packages_to_uninstall")
+        python3 -m pip uninstall -y $(echo "$packages_to_uninstall")
         if [ $? -eq 0 ]; then
             echo -e "\033[92mDépendances désinstallées avec succès!\033[0m"
         else

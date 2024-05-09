@@ -268,6 +268,16 @@ class open_digraph(ToDot, FromDot, Parallelize,
                 f"The node with id {key} was not found in \n{repr(self)}")
             raise KeyError(s) from k
 
+    def get_node_by_regex(self, regular_exp: str) -> List[node]:
+        """
+        Returns a reference to all nodes that satisfy the regex @regularExp
+        """
+        import re # regex
+        res = [node_i for node_i in self.get_nodes() if re.search(regular_exp, node_i.get_label())]
+        if len(res) == 1:
+            return res[0]
+        return res
+
     def get_nodes_by_ids(self, *id_list):
         """
         Returns references to nodes with the ids :id_list:
@@ -349,6 +359,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
         new_id = self.add_node()
         self += self[new_id:child_id]
         self.add_input_id(new_id)
+        return new_id
 
     def add_output_id(self, output_id: int):
         """Set the node @output_id as an output"""
@@ -360,6 +371,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
         n = self.add_node()
         self += self[parent_id:n]
         self.add_output_id(n)
+        return n
 
     def add_node(self, label="", parents=None, children=None):
         """
@@ -583,7 +595,7 @@ class open_digraph(ToDot, FromDot, Parallelize,
 
     @classmethod
     def random(cls, n: int, bound: int, inputs: int = 0, outputs: int = 0,
-               form: str = "free", number_generator: Callable[[], float] = random.random) -> object:
+               form: str = "free", number_generator: Callable[[], float] = random.random) -> "open_digraph":
         """
         Generates a random graph based on specified parameters.
 

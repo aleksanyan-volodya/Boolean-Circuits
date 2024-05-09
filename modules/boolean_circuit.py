@@ -5,17 +5,26 @@ from .open_digraph import open_digraph
 
 from .boolean_circuit_mixins.parsing import BoolParser
 from .boolean_circuit_mixins.evaluate import Evaluation
+from .boolean_circuit_mixins.modified_random import CustomRandom
 
 from math import log2
 
+from typing import TYPE_CHECKING
 
-class BoolCircuit(open_digraph, BoolParser, Evaluation):
+if TYPE_CHECKING:
+    from open_digraph import open_digraph
+    from boolean_circuit import BoolCircuit
+
+class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
         inputs, outputs, nodes = g.get_info()
         super().__init__(inputs, outputs, list(nodes.values()))
         if not self.is_well_formed():
             print("/!\\ The created boolean cicuit is not well formed")
+
+    def copy(self):
+        return super().copy()
 
     def is_well_formed(self):
         # TODO interior node is an operator ?
@@ -80,6 +89,97 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
     #     fichier.write("}\n")
     #     fichier.close()
     #     print("\033[92mSuccesfully saved\033[0m")
+
+    @classmethod
+    def random_bool_circ(cls: BoolCircuit, n: int, nb_inputs: int, nb_outputs: int)-> BoolCircuit:
+        """
+        TODO Docu + Tests
+
+        Generate a random boolean circuit
+
+        Args:
+            n (int): Number of nodes in the circuit
+            nb_inputs (int): Number of input nodes in the circuit
+            nb_outputs (int): Number of output nodes in the circuit
+
+        Returns:
+            bool_circ: Boolean circuit object representing the generated random circuit
+        """
+        assert (nb_inputs >= 1 or nb_outputs >= 1), "The number of inputs/outputs must be at least 1"
+        import random
+        # Creating a DAG with no inputs/outputs
+        bCircuit: open_digraph = super().random(n, 1, form="loop-free DAG")
+        
+        countinput = 0
+        countoutput = 0
+
+        nodes_ids: list[int] = bCircuit.get_interior_node_ids()
+        # Adding additional output nodes if needed
+        # for i in range(nb_outputs - len(bCircuit.get_output_ids())):
+        #     node_id: int = random.choice(nodes_ids)
+        #     while bCircuit.is_output(node_id):  # Adding only inner nodes
+        #         node_id = random.choice(nodes_ids)
+
+        #     bCircuit.add_node(label=f"M",
+        #                       parents={node_id: 1},
+        #                       children={})
+        #     bCircuit.add_output_node(bCircuit.max_id())
+
+        # # Removing extra output nodes if needed
+        # while nb_outputs < len(bCircuit.get_output_ids()):
+        #     node_id1: int = random.choice(bCircuit.get_output_ids())
+        #     node_id2: int = node_id1
+
+        #     while node_id2 == node_id1:
+        #         node_id2 = random.choice(bCircuit.get_output_ids())
+
+        #     node1_parents_fst = bCircuit.get_node_by_id(node_id1).get_parents().keys()[0]
+        #     node2_parents_fst = bCircuit.get_node_by_id(node_id2).get_parents().keys()[0]
+        #     bCircuit.add_node(label='P',
+        #                       parents={node1_parents_fst: 1, node2_parents_fst: 1},
+        #                       children={node_id2: 1})
+        #     bCircuit.remove_node_by_id(node_id1)
+
+        # Create the operators
+        for no in bCircuit.get_nodes():
+            children_len = len(no.getlistchildmul())
+            parents_len = len(no.getlistparentmul())
+            if parents_len == 1:
+                if children_len <= 1:
+                    no.set_label(node.NOT)
+                elif children_len > 1:
+                    no.set_label(node.COPY)
+            elif parents_len > 1:
+                if children_len <= 1:
+                    no.set_label(random.choice([node.AND, node.OR]))
+                elif children_len > 1:
+                    # Splitting nodes with multiple children into separate nodes
+                    newcop = bCircuit.add_node(node.COPY)
+                    for c in no.get_children().copy().keys():
+                        bCircuit.add_edge(newcop, c)
+                        bCircuit.remove_edge(no.get_id(), c)
+                    bCircuit.add_edge(no.get_id(), newcop)
+                    no.set_label(random.choice([node.AND, node.OR]))
+                    # pass
+                    # bCircuit.add_edge(n.get_id(), bCircuit.max_id())
+                    
+        for no in bCircuit.get_nodes():
+            # Adding inputs
+            if no.get_parents() == {}:
+                newinp = bCircuit.add_input_node(no.get_id())
+                no.set_label(node.COPY)
+                bCircuit[newinp].set_label(f"x{countinput}")
+                countinput += 1
+            # Adding outputs
+            if no.get_children() == {}:
+                newout = bCircuit.add_output_node(no.get_id())
+                bCircuit[newout].set_label(f"o{countoutput}")
+                countoutput += 1
+
+        return BoolCircuit(bCircuit)
+    
+    
+
 
     @classmethod
     def from_int(cls, k: int, n: int = 8) -> BoolCircuit:
@@ -176,12 +276,95 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         g.evaluate()
         return g
 
+    # Bonus Question. Carry Lookahead adder
+    @classmethod
+    def carry_lookahead(cls, n: int) -> BoolCircuit:
+        """
+        TODO Documentation
+        TODO Optimisation de n = 1
+        Args:
+            n:
+
+        Returns:
+
+        """
+        def CLA4() -> BoolCircuit:
+            def propagate(i): return f"(a{i})^(b{i})"
+            def generate(i): return f"(a{i})&(b{i})"
+
+            def carry(
+                i): return "c" if i == 0 else f"({generate(i - 1)})^(({propagate(i - 1)})&({carry(i - 1)}))"
+
+            bc1: BoolCircuit = BoolCircuit.parse(f"({propagate(0)})^({carry(0)})",
+                                                 f"({propagate(1)})^({carry(1)})",
+                                                 f"({propagate(2)})^({carry(2)})",
+                                                 f"({propagate(3)})^({carry(3)})",
+                                                 f"({propagate(4)})^({carry(4)})",
+                                                 generate(1))[0]
+            for out in bc1.get_output_ids():
+                # à revoir si le node est passé par ref ou par copy
+                out_node: node = bc1.get_node_by_id(out)
+                out_node.set_label("c'" if int(out_node.get_label()[
+                                   1]) == 5 else "r" + out_node.get_label()[1])
+            return bc1
+
+        def CLA4n(n: int) -> BoolCircuit:
+            bc_1: BoolCircuit = CLA4()  # à opti
+            bc_n_sub_one: BoolCircuit = BoolCircuit.carry_lookahead(n-1)
+
+            for i in bc_n_sub_one.get_input_ids():
+                node_i: node = bc_n_sub_one[i]
+
+                if node_i.get_label()[0] == 'a':
+                    node_i.set_label("A" + node_i.get_label()[1:])
+                elif node_i.get_label()[0] == 'b':
+                    node_i.set_label("B" + node_i.get_label()[1:])
+                elif node_i.get_label()[0] == 'c':
+                    node_i.set_label("C")
+
+            for i in bc_n_sub_one.get_output_ids():
+                node_i: node = bc_n_sub_one[i]
+
+                if node_i.get_label()[0] == 'r':
+                    node_i.set_label("R" + node_i.get_label()[1:])
+                elif node_i.get_label() == "c'":
+                    node_i.set_label("C'")
+
+            bc_1.iparallel(bc_n_sub_one)
+            bcN: BoolCircuit = bc_1
+            bcN.display(url=False)
+
+            node_C_prime: node = bcN.get_node_by_regex(r"C'")[0]
+            node_c: node = bcN.get_node_by_regex(r"^c$")[0]
+
+            # On s'interesse à la retenue
+            bcN.add_edge(list(node_C_prime.get_parents().keys())[
+                         0], list(node_c.get_children().keys())[0])
+            bcN.remove_node_by_id(node_C_prime.get_id())
+            bcN.remove_node_by_id(node_c.get_id())
+
+            # CLA4n
+            for node_i in bcN.get_node_by_regex(r"[abr]+"):
+                node_i.set_label(node_i.get_label()[
+                                 0] + str(int(node_i.get_label()[1:])+(4*n)))
+            # CLA4
+            for node_i in bcN.get_node_by_regex(r"[ABR]+"):
+                node_i.set_label(node_i.get_label().lower())
+
+            bcN.get_node_by_regex(r"C")[0].set_label("c")
+
+            return bcN
+
+        res = CLA4() if n == 1 else CLA4n(n)
+
+        return res
+
     @classmethod
     def encoder(cls) -> BoolCircuit:
         """
         Creates a Hamming encoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 7->4)
         """
-        res : BoolCircuit = cls.parse(
+        res, _ = cls.parse(
             "((x0)^(x1))^(x3)",
             "((x0)^(x2))^(x3)",
             "(x0)",
@@ -190,7 +373,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
             "(x2)",
             "(x3)"
         )
-        res.evaluate() # simplify the circuit
+        res.evaluate()  # simplify the circuit
         return res
 
     @classmethod
@@ -199,14 +382,98 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation):
         Creates a Hamming decoder for 2^n-n-1 bits message using 2^n-1 bits (n=3 : 4->7)
         """
 
+        bc = BoolCircuit(open_digraph.empty())
+        inputs = [0]*7
+        for i in range(7):
+            inputs[i] = bc.add_node(f"x{i}")
+            bc.add_input_id(inputs[i])
+            if i in [2, 4, 5, 6]:
+                newcop = bc.add_node(node.COPY)
+                bc.add_edge(inputs[i], newcop)
+                inputs[i] = newcop
+        xors = [0]*3
+        for i in range(3):
+            xors[i] = bc.add_node(node.XOR)
+
+        bc.add_edges([(inputs[0], xors[0]),
+                      (inputs[1], xors[1]),
+                      (inputs[2], xors[0]), (inputs[2], xors[1]),
+                     (inputs[3], xors[2]),
+                     (inputs[4], xors[0]), (inputs[4], xors[2]), (inputs[5], xors[1]),
+                     (inputs[5], xors[2]),
+                     (inputs[6], xors[0]), (inputs[6], xors[1]), (inputs[6], xors[2])])
+        for i in range(3):
+            newcop = bc.add_node(node.COPY)
+            bc.add_edge(xors[i], newcop)
+            xors[i] = newcop
+
+        outs = [0]*4
+        assoc = {0: 2, 1: 4, 2: 5, 3: 6}
+        for i in range(4):
+            outs[i] = bc.add_node(f"o{i}")
+            bc.add_output_id(outs[i])
+            newxor = bc.add_node(node.XOR)
+            bc.add_edge(newxor, outs[i])
+            bc.add_edge(inputs[assoc[i]], newxor)
+            outs[i] = newxor
+            newand = bc.add_node(node.AND)
+            bc.add_edge(newand, outs[i])
+            outs[i] = newand
+
+        nots = [0]*3
+        for i in range(3):
+            newno = bc.add_node(node.NOT)
+            bc.add_edge(newno, outs[i])
+            nots[i] = newno
+
+        bc.add_edges([
+            (xors[0], outs[0]),
+            (xors[0], outs[1]),
+            (xors[0], nots[2]),
+            (xors[0], outs[3]),
+            (xors[1], outs[0]),
+            (xors[1], nots[1]),
+            (xors[1], outs[2]),
+            (xors[1], outs[3]),
+            (xors[2], nots[0]),
+            (xors[2], outs[1]),
+            (xors[2], outs[2]),
+            (xors[2], outs[3]),
+        ])
+
+        # bc.display(url=False)
+
         x0: str = "((x0)^(x2))^((x4)^(x6))"
         x1: str = "((x1)^(x2))^((x5)^(x6))"
         x3: str = "((x3)^(x4))^((x5)^(x6))"
-        res = cls.parse(
+        res, _ = cls.parse(
             f"((({x0})&({x1}))&(~({x3})))^(x2)",
             f"((({x0})&(~({x1})))&({x3}))^(x4)",
             f"(((~({x0}))&({x1}))&({x3}))^(x5)",
             f"((({x0})&({x1}))&({x3}))^(x6)"
         )
-        res.evaluate() # simplify the circuit
+        res.evaluate()  # simplify the circuit
+        return bc
+
+    def number_of_gate(self):
+        from .node_class import node
+        res = {
+            node.AND : 0,
+            node.XOR : 0,
+            node.OR : 0,
+            node.COPY : 0,
+            node.ONE : 0,
+            node.ZERO : 0,
+            node.NOT : 0,
+        }
+        for n in self.get_interior_node_ids():
+            res[self[n].get_label()] += 1
+        return res
+            
+            
+    def number_of_edge(self):
+        from .node_class import node
+        res = 0
+        for n in self.get_nodes():
+            res += sum(n.get_children().values())
         return res

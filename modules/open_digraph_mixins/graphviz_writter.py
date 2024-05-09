@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Callable, Dict
 
 if TYPE_CHECKING:
     from ..open_digraph import open_digraph
+    from ..node_class import node
 
 # node_format: Dict[str | Callable, Dict[str, str]]
 """
@@ -31,12 +32,12 @@ class ToDot:
                  for attrname, value in attrs.items() if value is not None]
             return ", ".join(l)
 
-        def get_node_attribute(xnode):
+        def get_node_attribute(xnode: node):
 
             node_id = xnode.get_id()
             node_attributes = dict()
             # basic attributes
-            node_attributes['label'] = "\"" + xnode.get_label() + "\""
+            node_attributes['label'] = "\"" + xnode.get_formatted_label() + "\""
             node_attributes['color'] = input_color if node_id in inputs else output_color if node_id in outputs else None
 
             # custom atributes
