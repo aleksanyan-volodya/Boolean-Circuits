@@ -492,8 +492,8 @@ class CircuitBuilder():
 
             for idx in [2, 3, 14, 15, 29, 31, 49, 51]:
                 g[idx].set_label(node.XOR)
-            g.remove_node_by_id(22) # forgot
-            g.evaluate() # simplify
+            g.remove_node_by_id(22)  # forgot
+            g.evaluate()  # simplify
             return g
 
         else:
@@ -542,5 +542,5 @@ class CircuitBuilder():
 
             gn.remove_node_by_id(cright.get_id())
             gn.remove_node_by_id(cleft.get_id())
-            gn.evaluate() # simplify
+            gn.evaluate()  # simplify
             return gn

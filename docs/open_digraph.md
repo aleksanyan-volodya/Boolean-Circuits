@@ -3,16 +3,16 @@ Dijkstra
 Dijkstra(self: 'open_digraph', src: 'int', tgt: 'int | None' = None, direction: 'int | None' = None) -> 'Tuple[Dict[int, int], Dict[int, int]]'
 ```
 <pre>
-Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting from the src node id
-if tgt node id is not None, then the algorithms stops as soon as it hits the target node
+Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting
+from the src node id if tgt node id is not None, then the algorithms stops as soon as it hits the target node
 
 Parameters:
-src (int): The source node id
+ < src >  (int): The source node id
 [tgt] (int|None): The target node id
     Default is None
 [direction] (int|None): The direction on which the algorithme will work
-    if direction is set to 1, then only looks for parents
-    if direction is set to  - 1, then only looks for children
+    if direction is set to  - 1, then only looks for parents
+    if direction is set to 1, then only looks for children
     if direction is set to None, then looks both ways
     Default is None
 
@@ -43,7 +43,7 @@ raises KeyError  -  if one of the two IDs doesnt exist in the graph
 </pre>
 
 
-[Source code](modules/open_digraph.py#L397)
+[Source code](modules/open_digraph.py#L410)
 
 ---
 add_edges
@@ -58,7 +58,7 @@ Adds a list of edge
 </pre>
 
 
-[Source code](modules/open_digraph.py#L408)
+[Source code](modules/open_digraph.py#L421)
 
 ---
 add_input_id
@@ -70,7 +70,7 @@ Set the node @input_id as an input
 </pre>
 
 
-[Source code](modules/open_digraph.py#L337)
+[Source code](modules/open_digraph.py#L348)
 
 ---
 add_input_node
@@ -82,7 +82,7 @@ Adds a new node which is an input pointing to the node with id :child_id:
 </pre>
 
 
-[Source code](modules/open_digraph.py#L345)
+[Source code](modules/open_digraph.py#L356)
 
 ---
 add_inputs_outputs
@@ -108,7 +108,7 @@ Notes:
 </pre>
 
 
-[Source code](modules/open_digraph.py#L542)
+[Source code](modules/open_digraph.py#L558)
 
 ---
 add_node
@@ -130,7 +130,7 @@ returns the new node's id
 </pre>
 
 
-[Source code](modules/open_digraph.py#L364)
+[Source code](modules/open_digraph.py#L377)
 
 ---
 add_output_id
@@ -142,7 +142,7 @@ Set the node @output_id as an output
 </pre>
 
 
-[Source code](modules/open_digraph.py#L353)
+[Source code](modules/open_digraph.py#L365)
 
 ---
 add_output_node
@@ -154,7 +154,7 @@ Adds a new node which is an output pointed by the node with id :parent_id:
 </pre>
 
 
-[Source code](modules/open_digraph.py#L358)
+[Source code](modules/open_digraph.py#L370)
 
 ---
 adjacency_matrix
@@ -186,7 +186,7 @@ Dict[int, int]: {node id : unique integer i, 0 <= i < n}.
 </pre>
 
 
-[Source code](modules/open_digraph.py#L652)
+[Source code](modules/open_digraph.py#L668)
 
 ---
 check
@@ -201,25 +201,25 @@ No documentation
 [Source code](modules/open_digraph_mixins/graph_checker.py#L141)
 
 ---
-commun_ancestors
+common_ancestors
 ```py
-commun_ancestors(self, src: 'int', tgt: 'int') -> 'Dict[int, Tuple[int, int]]'
+common_ancestors(self, src: 'int', tgt: 'int') -> 'Dict[int, Tuple[int, int]]'
 ```
 <pre>
-Searches all the commun ancestors of src and tgt nodes
-For every commun ancestor node, it searches the distance from src and target
+Searches all the common ancestors of src and tgt nodes
+For every common ancestor node, it searches the distance from src and target
 
 Parameters:
-:src: (int): The source node id
-:tgt: (int): The target node id
+ < src >  (int): The source node id
+ < tgt >  (int): The target node id
 
 Returns:
-Dict[int, distances]: Dictionary associating to each commun ancestor the distances
+Dict[int, distances]: Dictionary associating to each common ancestor the distances
      -  distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L101)
+[Source code](modules/open_digraph_mixins/path_length.py#L96)
 
 ---
 compose
@@ -264,7 +264,7 @@ Returns a copy of the graph
 </pre>
 
 
-[Source code](modules/open_digraph.py#L310)
+[Source code](modules/open_digraph.py#L321)
 
 ---
 depth
@@ -276,7 +276,7 @@ Returns the depth of the graph.
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L118)
+[Source code](modules/open_digraph_mixins/path_length.py#L119)
 
 ---
 display
@@ -292,7 +292,7 @@ by printing a url by default
 </pre>
 
 
-[Source code](modules/open_digraph.py#L664)
+[Source code](modules/open_digraph.py#L680)
 
 ---
 empty
@@ -355,7 +355,7 @@ inputs, outputs, nodes  =  graph.get_info()
 </pre>
 
 
-[Source code](modules/open_digraph.py#L301)
+[Source code](modules/open_digraph.py#L312)
 
 ---
 get_input_ids
@@ -379,7 +379,7 @@ Returns nodes ids that are not input or output
 </pre>
 
 
-[Source code](modules/open_digraph.py#L296)
+[Source code](modules/open_digraph.py#L307)
 
 ---
 get_node_by_id
@@ -393,6 +393,18 @@ Returns a reference to the node with the id :key:
 
 
 [Source code](modules/open_digraph.py#L258)
+
+---
+get_node_by_regex
+```py
+get_node_by_regex(self, regular_exp: str) -> List[modules.node_class.node]
+```
+<pre>
+Returns a reference to all nodes that satisfy the regex @regularExp
+</pre>
+
+
+[Source code](modules/open_digraph.py#L271)
 
 ---
 get_node_ids
@@ -429,7 +441,7 @@ Returns references to nodes with the ids :id_list:
 </pre>
 
 
-[Source code](modules/open_digraph.py#L271)
+[Source code](modules/open_digraph.py#L282)
 
 ---
 get_output_ids
@@ -442,6 +454,18 @@ returns a reference to the list
 
 
 [Source code](modules/open_digraph.py#L246)
+
+---
+graph_depth
+```py
+graph_depth(self: 'open_digraph') -> 'int'
+```
+<pre>
+No documentation
+</pre>
+
+
+[Source code](modules/open_digraph_mixins/sort.py#L54)
 
 ---
 graph_from_adjacency_matrix
@@ -503,7 +527,7 @@ returns an identity directed graph with n nodes, each node having a single input
 ---
 iparallel
 ```py
-iparallel(self: 'open_digraph', g: 'open_digraph')
+iparallel(self: 'open_digraph', g: 'open_digraph') -> 'open_digraph'
 ```
 <pre>
 Creates a parallel composition of two directed graphs.
@@ -525,7 +549,7 @@ tests if the graph is cyclic
 </pre>
 
 
-[Source code](modules/open_digraph.py#L691)
+[Source code](modules/open_digraph.py#L707)
 
 ---
 is_empty
@@ -537,7 +561,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L747)
+[Source code](modules/open_digraph.py#L763)
 
 ---
 is_identity
@@ -549,7 +573,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L753)
+[Source code](modules/open_digraph.py#L769)
 
 ---
 is_input
@@ -561,7 +585,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L278)
+[Source code](modules/open_digraph.py#L289)
 
 ---
 is_interior
@@ -573,7 +597,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L293)
+[Source code](modules/open_digraph.py#L304)
 
 ---
 is_output
@@ -585,7 +609,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L284)
+[Source code](modules/open_digraph.py#L295)
 
 ---
 is_terminal
@@ -597,7 +621,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L290)
+[Source code](modules/open_digraph.py#L301)
 
 ---
 is_well_formed
@@ -626,21 +650,21 @@ longest_path(self: 'open_digraph', u: 'int', v: 'int') -> 'Dict[int:int]'
 Finds the longest path between two nodes.
 
 Note:
-  assuming we have a
+    assuming we have a
 
 Args:
-@u (int): The starting node of the path.
-@v (int): The end node of the path.
+    u (int): The starting node of the path.
+    v (int): The end node of the path.
 
 Returns:
- -  Dict[int, int]: A dictionary containing the distances from each node in the path to the starting node
+    Dict[int, int]: A dictionary containing the distances from each node in the path to the starting node
     or int idk
 Example :
     if the path is 4 -  > 5 -  > 8 -  > 2 then {4:5,5:8,8:2}
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L125)
+[Source code](modules/open_digraph_mixins/path_length.py#L126)
 
 ---
 max_id
@@ -652,7 +676,21 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L713)
+[Source code](modules/open_digraph.py#L729)
+
+---
+maximum_path_and_distance
+```py
+maximum_path_and_distance(self: 'open_digraph', u_id: 'int', v_id: 'int')
+```
+<pre>
+Returns :
+a tuple consisting of firstly the max distance between u and v,
+and secondly of the dictionnary representing the longest path between u and v
+</pre>
+
+
+[Source code](modules/open_digraph_mixins/sort.py#L57)
 
 ---
 merge_nodes
@@ -664,7 +702,7 @@ TODO TEST and Docs
 </pre>
 
 
-[Source code](modules/open_digraph.py#L783)
+[Source code](modules/open_digraph.py#L799)
 
 ---
 min_id
@@ -676,7 +714,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L712)
+[Source code](modules/open_digraph.py#L728)
 
 ---
 new_id
@@ -688,7 +726,19 @@ Returns an ID that isnt in the graph
 </pre>
 
 
-[Source code](modules/open_digraph.py#L316)
+[Source code](modules/open_digraph.py#L327)
+
+---
+node_depth
+```py
+node_depth(self: 'open_digraph', node_id: 'int') -> 'int'
+```
+<pre>
+Returns the depth of a given node in a graph
+</pre>
+
+
+[Source code](modules/open_digraph_mixins/sort.py#L42)
 
 ---
 normalize_ids
@@ -700,7 +750,7 @@ passed by reference /!\ side effect
 </pre>
 
 
-[Source code](modules/open_digraph.py#L757)
+[Source code](modules/open_digraph.py#L773)
 
 ---
 open_digraphs
@@ -731,7 +781,7 @@ Notes:
 ---
 parallel
 ```py
-parallel(g1: 'open_digraph', g2: 'open_digraph') -> 'object'
+parallel(g1: 'open_digraph', g2: 'open_digraph') -> 'open_digraph'
 ```
 <pre>
 Creates a parallel composition of two directed graphs.
@@ -746,7 +796,7 @@ returns the composed graph resulting from the parallel composition of g1 and g2.
 ---
 random
 ```py
-random(n: int, bound: int, inputs: int = 0, outputs: int = 0, form: str = 'free', number_generator: Callable[[], float] = <built-in method random of Random object at 0x2644380>) -> object
+random(n: int, bound: int, inputs: int = 0, outputs: int = 0, form: str = 'free', number_generator: Callable[[], float] = <built-in method random of Random object at 0x22636c0>) -> 'open_digraph'
 ```
 <pre>
 Generates a random graph based on specified parameters.
@@ -779,7 +829,7 @@ ValueError: If any of the following conditions are violated:
 </pre>
 
 
-[Source code](modules/open_digraph.py#L581)
+[Source code](modules/open_digraph.py#L597)
 
 ---
 remove_edge
@@ -795,7 +845,7 @@ Removes one edge connecting node at id @src with @tgt
 </pre>
 
 
-[Source code](modules/open_digraph.py#L449)
+[Source code](modules/open_digraph.py#L462)
 
 ---
 remove_edges
@@ -811,7 +861,7 @@ parents * children
 </pre>
 
 
-[Source code](modules/open_digraph.py#L461)
+[Source code](modules/open_digraph.py#L474)
 
 ---
 remove_input_id
@@ -826,7 +876,7 @@ raises ValueError if not found
 </pre>
 
 
-[Source code](modules/open_digraph.py#L424)
+[Source code](modules/open_digraph.py#L437)
 
 ---
 remove_node_by_id
@@ -841,7 +891,7 @@ Removes the node at id @node_id with all the edges connected to it
 </pre>
 
 
-[Source code](modules/open_digraph.py#L483)
+[Source code](modules/open_digraph.py#L499)
 
 ---
 remove_nodes_by_ids
@@ -853,7 +903,7 @@ remove_nodes_by_ids(self, id_list)
 </pre>
 
 
-[Source code](modules/open_digraph.py#L511)
+[Source code](modules/open_digraph.py#L527)
 
 ---
 remove_output_id
@@ -867,7 +917,7 @@ Remove an output id in the graph
 </pre>
 
 
-[Source code](modules/open_digraph.py#L437)
+[Source code](modules/open_digraph.py#L450)
 
 ---
 remove_parallel_edges
@@ -881,7 +931,7 @@ Removes all the edges connecting node at id @src with @tgt
 </pre>
 
 
-[Source code](modules/open_digraph.py#L518)
+[Source code](modules/open_digraph.py#L534)
 
 ---
 remove_several_parallel_edges
@@ -894,12 +944,12 @@ Removes all the edges between multiple pairs of src*tgt
 </pre>
 
 
-[Source code](modules/open_digraph.py#L529)
+[Source code](modules/open_digraph.py#L545)
 
 ---
 save_as_dot_file
 ```py
-save_as_dot_file(self: 'open_digraph', filename: 'str', verbose=False, input_color='blue', output_color='red', node_format: 'Dict[str | Callable, Dict[str, str]]' = None)
+save_as_dot_file(self: 'open_digraph', filename: 'str', verbose=False, input_color='blue', output_color='red', node_format: 'Dict[str | Callable, Dict[str, str]]' = None, log=False)
 ```
 <pre>
 saves the graph in .dot format, at the location specified by filename
@@ -907,7 +957,7 @@ saves the graph in .dot format, at the location specified by filename
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/graphviz_writter.py#L17)
+[Source code](modules/open_digraph_mixins/graphviz_writter.py#L18)
 
 ---
 set_inputs
@@ -919,7 +969,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L324)
+[Source code](modules/open_digraph.py#L335)
 
 ---
 set_nodes
@@ -931,7 +981,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L332)
+[Source code](modules/open_digraph.py#L343)
 
 ---
 set_outputs
@@ -943,7 +993,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L328)
+[Source code](modules/open_digraph.py#L339)
 
 ---
 shift_indices
@@ -955,7 +1005,7 @@ No documentation
 </pre>
 
 
-[Source code](modules/open_digraph.py#L715)
+[Source code](modules/open_digraph.py#L731)
 
 ---
 shortest_path
@@ -963,23 +1013,23 @@ shortest_path
 shortest_path(self: 'open_digraph', src: 'int', tgt: 'int', direction: 'int | None' = None) -> 'Dict[int, int]'
 ```
 <pre>
-Searches the shortest path from src node id to tgt node id\
+Searches the shortest path from src node id to tgt node id
 
-Parameters:\
-    *src* (int): The source node id\
-    **tgt** (int): The target node id\
-    [direction] (int|None): The direction on which the algorithm will work\
-        if direction is set to 1, then only looks for parents\
-        if direction is set to  - 1, then only looks for children\
-        if direction is set to None, then looks both ways\
-        Default is None\
+Parameters:
+ < src >  (int): The source node id
+ < tgt >  (int): The target node id
+[direction] (int|None): The direction on which the algorithm will work
+    if direction is set to 1, then only looks for parents
+    if direction is set to  - 1, then only looks for children
+    if direction is set to None, then looks both ways
+    Default is None
 
 Returns:
 Dict[int, int]: Dictionary associating for each node id in the path its next node id
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L76)
+[Source code](modules/open_digraph_mixins/path_length.py#L71)
 
 ---
 strongly_connected_components
@@ -1051,7 +1101,7 @@ Raises:
 ---
 save_as_dot_file
 ```py
-save_as_dot_file(self: 'open_digraph', filename: 'str', verbose=False, input_color='blue', output_color='red', node_format: 'Dict[str | Callable, Dict[str, str]]' = None)
+save_as_dot_file(self: 'open_digraph', filename: 'str', verbose=False, input_color='blue', output_color='red', node_format: 'Dict[str | Callable, Dict[str, str]]' = None, log=False)
 ```
 <pre>
 saves the graph in .dot format, at the location specified by filename
@@ -1059,7 +1109,7 @@ saves the graph in .dot format, at the location specified by filename
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/graphviz_writter.py#L17)
+[Source code](modules/open_digraph_mixins/graphviz_writter.py#L18)
 
 ---
 from_dot_file
@@ -1076,7 +1126,7 @@ which reads a .dot file and creates an open_digraph from it
 ---
 iparallel
 ```py
-iparallel(self: 'open_digraph', g: 'open_digraph')
+iparallel(self: 'open_digraph', g: 'open_digraph') -> 'open_digraph'
 ```
 <pre>
 Creates a parallel composition of two directed graphs.
@@ -1091,7 +1141,7 @@ The composed graph, which is stored in the current instance.
 ---
 parallel
 ```py
-parallel(g1: 'open_digraph', g2: 'open_digraph') -> 'object'
+parallel(g1: 'open_digraph', g2: 'open_digraph') -> 'open_digraph'
 ```
 <pre>
 Creates a parallel composition of two directed graphs.
@@ -1308,16 +1358,16 @@ Dijkstra
 Dijkstra(self: 'open_digraph', src: 'int', tgt: 'int | None' = None, direction: 'int | None' = None) -> 'Tuple[Dict[int, int], Dict[int, int]]'
 ```
 <pre>
-Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting from the src node id
-if tgt node id is not None, then the algorithms stops as soon as it hits the target node
+Searches shortest distances to other nodes in the graph and the previous node in paths for each node starting
+from the src node id if tgt node id is not None, then the algorithms stops as soon as it hits the target node
 
 Parameters:
-src (int): The source node id
+ < src >  (int): The source node id
 [tgt] (int|None): The target node id
     Default is None
 [direction] (int|None): The direction on which the algorithme will work
-    if direction is set to 1, then only looks for parents
-    if direction is set to  - 1, then only looks for children
+    if direction is set to  - 1, then only looks for parents
+    if direction is set to 1, then only looks for children
     if direction is set to None, then looks both ways
     Default is None
 
@@ -1335,25 +1385,25 @@ else
 [Source code](modules/open_digraph_mixins/path_length.py#L10)
 
 ---
-commun_ancestors
+common_ancestors
 ```py
-commun_ancestors(self, src: 'int', tgt: 'int') -> 'Dict[int, Tuple[int, int]]'
+common_ancestors(self, src: 'int', tgt: 'int') -> 'Dict[int, Tuple[int, int]]'
 ```
 <pre>
-Searches all the commun ancestors of src and tgt nodes
-For every commun ancestor node, it searches the distance from src and target
+Searches all the common ancestors of src and tgt nodes
+For every common ancestor node, it searches the distance from src and target
 
 Parameters:
-:src: (int): The source node id
-:tgt: (int): The target node id
+ < src >  (int): The source node id
+ < tgt >  (int): The target node id
 
 Returns:
-Dict[int, distances]: Dictionary associating to each commun ancestor the distances
+Dict[int, distances]: Dictionary associating to each common ancestor the distances
      -  distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L101)
+[Source code](modules/open_digraph_mixins/path_length.py#L96)
 
 ---
 depth
@@ -1365,7 +1415,7 @@ Returns the depth of the graph.
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L118)
+[Source code](modules/open_digraph_mixins/path_length.py#L119)
 
 ---
 longest_path
@@ -1376,21 +1426,21 @@ longest_path(self: 'open_digraph', u: 'int', v: 'int') -> 'Dict[int:int]'
 Finds the longest path between two nodes.
 
 Note:
-  assuming we have a
+    assuming we have a
 
 Args:
-@u (int): The starting node of the path.
-@v (int): The end node of the path.
+    u (int): The starting node of the path.
+    v (int): The end node of the path.
 
 Returns:
- -  Dict[int, int]: A dictionary containing the distances from each node in the path to the starting node
+    Dict[int, int]: A dictionary containing the distances from each node in the path to the starting node
     or int idk
 Example :
     if the path is 4 -  > 5 -  > 8 -  > 2 then {4:5,5:8,8:2}
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L125)
+[Source code](modules/open_digraph_mixins/path_length.py#L126)
 
 ---
 shortest_path
@@ -1398,23 +1448,61 @@ shortest_path
 shortest_path(self: 'open_digraph', src: 'int', tgt: 'int', direction: 'int | None' = None) -> 'Dict[int, int]'
 ```
 <pre>
-Searches the shortest path from src node id to tgt node id\
+Searches the shortest path from src node id to tgt node id
 
-Parameters:\
-    *src* (int): The source node id\
-    **tgt** (int): The target node id\
-    [direction] (int|None): The direction on which the algorithm will work\
-        if direction is set to 1, then only looks for parents\
-        if direction is set to  - 1, then only looks for children\
-        if direction is set to None, then looks both ways\
-        Default is None\
+Parameters:
+ < src >  (int): The source node id
+ < tgt >  (int): The target node id
+[direction] (int|None): The direction on which the algorithm will work
+    if direction is set to 1, then only looks for parents
+    if direction is set to  - 1, then only looks for children
+    if direction is set to None, then looks both ways
+    Default is None
 
 Returns:
 Dict[int, int]: Dictionary associating for each node id in the path its next node id
 </pre>
 
 
-[Source code](modules/open_digraph_mixins/path_length.py#L76)
+[Source code](modules/open_digraph_mixins/path_length.py#L71)
+
+---
+graph_depth
+```py
+graph_depth(self: 'open_digraph') -> 'int'
+```
+<pre>
+No documentation
+</pre>
+
+
+[Source code](modules/open_digraph_mixins/sort.py#L54)
+
+---
+maximum_path_and_distance
+```py
+maximum_path_and_distance(self: 'open_digraph', u_id: 'int', v_id: 'int')
+```
+<pre>
+Returns :
+a tuple consisting of firstly the max distance between u and v,
+and secondly of the dictionnary representing the longest path between u and v
+</pre>
+
+
+[Source code](modules/open_digraph_mixins/sort.py#L57)
+
+---
+node_depth
+```py
+node_depth(self: 'open_digraph', node_id: 'int') -> 'int'
+```
+<pre>
+Returns the depth of a given node in a graph
+</pre>
+
+
+[Source code](modules/open_digraph_mixins/sort.py#L42)
 
 ---
 topo_sort

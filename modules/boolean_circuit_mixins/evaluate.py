@@ -8,7 +8,8 @@ if TYPE_CHECKING:
 
 # TODO + de modularité
 
-import inspect 
+import inspect
+
 
 class Evaluation():
     i: int
@@ -17,7 +18,7 @@ class Evaluation():
     __maxW: int
     # __tempfolder
     # __gitoutput
-    __evaluation_data : dict # data about last evaluation
+    __evaluation_data: dict  # data about last evaluation
 
     def evaluate(self: BoolCircuit, gifoutput=None, debug=False):
         """
@@ -84,13 +85,13 @@ class Evaluation():
 
     def resetData():
         Evaluation.__evaluation_data = {}
-    
+
     def addData(name):
-        if name not in Evaluation.__evaluation_data :
+        if name not in Evaluation.__evaluation_data:
             Evaluation.__evaluation_data[name] = 1
-        else :
+        else:
             Evaluation.__evaluation_data[name] += 1
-        
+
     def get_data(self):
         return Evaluation.__evaluation_data
 
@@ -588,8 +589,7 @@ class Evaluation():
     # def inclusion(self: BoolCircuit, copyA:node, copyB:node):
     #     pass
     # # La big flemme, en plus on ne va vrm pas en rencontrer souvent
-    
-    
+
     def __log_highligth(g, *nodes):
         """
         Pour faire un aafichage avec les noeuds choisi en vert

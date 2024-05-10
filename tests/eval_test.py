@@ -79,13 +79,13 @@ class AddersTest(unittest.TestCase):
         g.evaluate()
         # print(g.get_data())
         # g.display(url=False)
-        
+
     def test_half_adder(self):
         print("test visuel")
         g = BoolCircuit.half_adder(2)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
-        
-        
+
+
         # g.display(url=False)
         inps['a1'].set_label(node.ONE)
         inps['a2'].set_label(node.ZERO)
@@ -100,7 +100,7 @@ class AddersTest(unittest.TestCase):
 
         g.evaluate()
         # g.display(url=False)
-              
+
 
     def test_half_adder2(self):
         print("test visuel")
@@ -143,13 +143,13 @@ class AddersTest(unittest.TestCase):
         g = BoolCircuit.decoder()
         g.evaluate()
         # g.display(url=False)
-        
+
     def test_custom_random(self):
         # test visuel
         print("test visuel")
         g : BoolCircuit= BoolCircuit.customrandom()
         # g.display(url=False)
-        
+
     def test_end_dec_id(self):
         print("test visuel")
         encg : BoolCircuit = BoolCircuit.encoder()
@@ -158,7 +158,7 @@ class AddersTest(unittest.TestCase):
         encouts = {encg[n].get_label(): encg[n] for n in encg.get_output_ids()}
         encg.iparallel(decg)
         decinps = {decg[n].get_label(): decg[n] for n in decg.get_input_ids()}
-        
+
         for i in range(7):
             output = encouts["o"+str(i)]
             input = decinps["x"+str(i)]
@@ -167,26 +167,26 @@ class AddersTest(unittest.TestCase):
             encg.add_edge(pout,cinp)
             del encg[output.get_id()]
             del encg[input.get_id()]
-        
+
         # encg.display(url=False)
         encg.evaluate()
         # encg.display(url=False)
         inps = {encg[n].get_label(): encg[n] for n in encg.get_input_ids()}
-        inps["x0"].set_label(node.ONE) 
-        inps["x1"].set_label(node.ZERO) 
-        inps["x2"].set_label(node.ZERO) 
-        inps["x3"].set_label(node.ONE) 
+        inps["x0"].set_label(node.ONE)
+        inps["x1"].set_label(node.ZERO)
+        inps["x2"].set_label(node.ZERO)
+        inps["x3"].set_label(node.ONE)
         # encg.display(url=False)
         encg.evaluate()
         # encg.display(url=False)
-        
+
     def test_hamming_property(self):
         print("test visuel")
         ogencg : BoolCircuit = BoolCircuit.encoder()
         ogdecg : BoolCircuit = BoolCircuit.decoder()
-        
+
         for k in range(1):
-            
+
             encg = BoolCircuit(ogencg.copy())
             decg = BoolCircuit(ogdecg.copy())
             encouts = {encg[n].get_label(): encg[n] for n in encg.get_output_ids()}
@@ -194,13 +194,13 @@ class AddersTest(unittest.TestCase):
             decinps = {decg[n].get_label(): decg[n] for n in decg.get_input_ids()}
 
 
-            
+
             for i in range(7):
                 output = encouts["o"+str(i)]
                 input = decinps["x"+str(i)]
                 pout = output.getlistparentmul()[0]
                 cinp = input.bget_children(unckecked=True)
-                if i == 6 : 
+                if i == 6 :
                     newnot = encg.add_node(node.NOT)
                     encg.add_edge(pout,newnot)
                     encg.add_edge(newnot,cinp)
@@ -215,7 +215,7 @@ class AddersTest(unittest.TestCase):
             inps = {encg[n].get_label(): encg[n] for n in encg.get_input_ids()}
             r = [node.ONE, node.ZERO, node.ZERO, node.ONE]
             for i in range(4):
-                inps[f"x{i}"].set_label(r[i]) 
+                inps[f"x{i}"].set_label(r[i])
             # encg.display(url=False)
             encg.evaluate()
             # encg.display(url=False)
@@ -228,7 +228,7 @@ class AddersTest(unittest.TestCase):
         g:BoolCircuit = BoolCircuit.carry_lookahead(2)
         # g.display(url=False)
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
-        
+
         inps['c'].set_label(node.ZERO)
         # g.display(url=False)
         g.evaluate()
@@ -257,10 +257,10 @@ class AddersTest(unittest.TestCase):
         inps['B8'].set_label(node.ZERO)
         inps['B9'].set_label(node.ZERO)
 
-        
+
         g.evaluate(debug=False)
         # g.display(url=False)
-        
+
     def test_absorbtion(self):
         print("test visuel")
         g = BoolCircuit.empty()
@@ -283,8 +283,8 @@ class AddersTest(unittest.TestCase):
         # print(g)
         # g.display(url=False)
         # for n in g.get_nodes():
-            # print(n.is_copy_delete()) 
-            
+            # print(n.is_copy_delete())
+
     def test_morgan(self):
         print("test visuel")
         g = BoolCircuit.empty()
@@ -303,7 +303,7 @@ class AddersTest(unittest.TestCase):
         # g.display(url=False)
         g.evaluate()
         # g.display(url=False)
-        
+
     def test_allegement(self):
         print("test visuel")
         g = BoolCircuit.empty()
@@ -324,15 +324,15 @@ class AddersTest(unittest.TestCase):
         out = g.add_node("out")
         g.add_edge(botpop, out)
         g.add_output_id(out)
-        
+
         g.add_edge(C, topop)
         g.add_edge(D, botpop)
-        
+
         # g.display(url=False)
         g.evaluate()
         # g.display(url=False)
-        
-    
+
+
     def test_reduction(self):
         print("test visuel")
         og:BoolCircuit = BoolCircuit.customrandom(40,60,50,50)
@@ -342,19 +342,19 @@ class AddersTest(unittest.TestCase):
             entree[lab] = random.choice([node.ZERO, node.ONE])
         for l, n in inps.items():
             n.set_label(entree[l])
-            
+
         g = BoolCircuit(og.copy())
         g.evaluate()
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         for l, n in inps.items():
             n.set_label(entree[l])
-            
+
         og.evaluate()
         # og.display(url=False)
-        
+
         g.evaluate()
         # g.display(url=False)
-        
+
     def test_CLA_rec(self):
         print("test visuel")
         g = BoolCircuit.CLA_rec(1)
@@ -380,11 +380,11 @@ class AddersTest(unittest.TestCase):
         inps['b_6'].set_label(node.ZERO)
         inps['b_7'].set_label(node.ONE)
         inps['b_8'].set_label(node.ZERO)
-        
+
         g.evaluate()
         # g.display(url=False)
-    
-        
+
+
     def test_ratio(self):
         print("test visuel")
         import statistics
@@ -396,19 +396,19 @@ class AddersTest(unittest.TestCase):
             print("{}/{}".format(i+1, MAX_I), end='\r')
             g:BoolCircuit = BoolCircuit.customrandom(10,15,6,7)
             # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)
-            
+
             pre = g.number_of_gate()
             preedge = g.number_of_edge()
             # print(pre)
             # g.display(url=False)
-            
+
             g.evaluate()
             # print(g.get_data())
             post = g.number_of_gate()
             postedge = g.number_of_edge()
             # print(post)
             # g.display(url=False)
-            
+
             ratio = (sum(pre.values())-sum(post.values()))/sum(pre.values())
             ratioedge = (preedge-postedge) /preedge
             ratios.append(ratio)
@@ -420,12 +420,12 @@ class AddersTest(unittest.TestCase):
         std_dev_ratio = statistics.stdev(ratios)
         std_dev_ratioedge = statistics.stdev(ratiosedge)
 
-        print("Moyenne de nombre de porte supprimées : ", mean_ratio)   
+        print("Moyenne de nombre de porte supprimées : ", mean_ratio)
         print("Écart type : ", std_dev_ratio)
-        
+
         print("Moyenne d'edges suprimé : ", mean_ratioedge)
         print("Écart type : ", std_dev_ratioedge)
-  
+
     def test_analyse(self):
         print()
         print("test visuel")
@@ -434,7 +434,7 @@ class AddersTest(unittest.TestCase):
         for i in range(MAX_I):
             print("{}/{}".format(i+1, MAX_I), end='\r')
             g:BoolCircuit = BoolCircuit.customrandom(5,10,15,15)
-            # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)            
+            # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)
             # g.display(url=False)
             g.evaluate()
             datas.append(g.get_data())
@@ -447,25 +447,24 @@ class AddersTest(unittest.TestCase):
                     means[k]=v
                 else :
                     means[k]+=v
-                    
+
         for k in means.keys():
             means[k] /= nbreductions
-            
+
         print()
         print()
         for k,v in means.items():
-            print(k,f": {v:%}")  
-        
-                    
-  
+            print(k,f": {v:%}")
+
+
+
 
     def test_random(self):
         print("test visuel")
         g = BoolCircuit.customrandom(3,5,5,5)
         # g.display(url=False)
-        
-        
-        
+
+
+
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
-    
