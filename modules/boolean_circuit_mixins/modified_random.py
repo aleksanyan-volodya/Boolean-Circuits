@@ -23,12 +23,15 @@ class CustomRandom():
         Returns:
             BoolCircuit: Un circuit booléen généré aléatoirement.
         """
+        
+        # TODO fusioner avec la methode de base
 
         from ..boolean_circuit import BoolCircuit
         from ..node_class import node
         import random
-        # Creating a DAG with no inputs/outputs
-        nodes, adjacency = cls.__genDAGinfo()
+
+        # creer le graphe acyclique
+        nodes, adjacency = cls.__genDAGinfo(MIN_PER_RANK, MAX_PER_RANK, MIN_RANKS, MAX_RANKS)
         bCircuit = BoolCircuit.empty()
         for o in range(nodes):
             bCircuit.add_node()
@@ -58,8 +61,6 @@ class CustomRandom():
                         bCircuit.remove_edge(no.get_id(), c)
                     bCircuit.add_edge(no.get_id(), newcop)
                     no.set_label(random.choice([node.AND, node.OR]))
-                    # pass
-                    # bCircuit.add_edge(n.get_id(), bCircuit.max_id())
 
         for no in bCircuit.get_nodes():
             # Adding inputs
@@ -97,55 +98,53 @@ class CustomRandom():
         # MIN_RANKS = 8   # Ranks: How 'tall' the DAG should be
         # MAX_RANKS = 8
         nodes = 0
-        node_counter = 0
+        compteur_node = 0
 
-        ranks = random.randint(MIN_RANKS, MAX_RANKS)
-
-        adjacency = []
-        rank_list = []
+        ranks = random.randint(MIN_RANKS, MAX_RANKS) # le rang du circuit
+        pas_prioritaire = set()
+        liaisons = []
+        node_goupby_rank = []
         i = 0
-        prioritaire = []
+        prioritaire = [] # ceux qui n'ont pas de fils on veut limiter le nombre d'output 
         while i < ranks or len(prioritaire) > 2:
-            # New nodes of 'higher' rank than all nodes generated till now
             if i < ranks:
                 new_nodes = random.randint(MIN_PER_RANK, MAX_PER_RANK)
             else:
-                new_nodes = max(math.ceil(len(rank_list[-1])*0.5), 1)
+                new_nodes = max(math.ceil(len(node_goupby_rank[-1])*0.5), 1)
             liste = []
             for j in range(new_nodes):
-                liste.append(node_counter)
-                node_counter += 1
-            rank_list.append(liste)
-
-            # Edges from old nodes ('nodes') to new ones ('new_nodes')
+                liste.append(compteur_node)
+                compteur_node += 1
+            node_goupby_rank.append(liste)
+            
             if i > 0:
-                prc = []
-                for sub in list(rank_list[:-1]):
-                    prc.extend(sub.copy())
+                noeud_precedent = []
+                for sub in list(node_goupby_rank[:-1]):
+                    noeud_precedent.extend(sub.copy())
                 prioritaire = []
-                for sub in rank_list[:-(2 if i < ranks else 1)]:
+                for sub in node_goupby_rank[:-(2 if i < ranks else 1)]:
                     for s in sub:
-                        res = False
-                        for c in adjacency:
-                            res |= c[0] == s
-                        if not res:
+                        if s not in pas_prioritaire:
                             prioritaire.append(s)
-                for f in rank_list[i]:
+                for f in node_goupby_rank[i]:
                     if random.random() < 0.4:  # not
-                        s = random.choice(prc)
-                        adjacency.append((s, f))
+                        s = random.choice(noeud_precedent)
+                        liaisons.append((s, f))
+                        pas_prioritaire.add(s)
                     else:
-                        s = random.choice(list(rank_list[i-1]))
-                        adjacency.append((s, f))
+                        s = random.choice(list(node_goupby_rank[i-1]))
+                        liaisons.append((s, f))
+                        pas_prioritaire.add(s)
                         s = random.choice(
-                            prc if prioritaire == [] else prioritaire)
-                        adjacency.append((s, f))
+                            noeud_precedent if prioritaire == [] else prioritaire)
+                        liaisons.append((s, f))
+                        pas_prioritaire.add(s)
                         if len(prioritaire) > (2 if i < ranks else 1):
                             s = random.choice(prioritaire)
-                            adjacency.append((s, f))
-            # print(adjacency)
+                            liaisons.append((s, f))
+                            pas_prioritaire.add(s)
 
             nodes += new_nodes
             i += 1
 
-        return nodes, list(set(adjacency))
+        return nodes, list(set(liaisons))

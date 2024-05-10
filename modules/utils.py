@@ -34,3 +34,8 @@ def sub(n: str | int):
     for d in s:
         new_s += SUB.get(d, d)
     return new_s
+
+import inspect
+
+def get_current_function_name():
+    return inspect.currentframe().f_code.co_name

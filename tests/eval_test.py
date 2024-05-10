@@ -52,7 +52,7 @@ class AddersTest(unittest.TestCase):
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         print(inps)
 
-        g.display(url=False)
+        # g.display(url=False)
         inps['c'].set_label(node.ZERO)
         # g.display(url=False)
         g.evaluate()
@@ -69,6 +69,7 @@ class AddersTest(unittest.TestCase):
         inps['b4'].set_label(node.ZERO)
 
         g.evaluate()
+        # print(g.get_data())
         # g.display(url=False)
         
     def test_half_adder(self):
@@ -131,6 +132,11 @@ class AddersTest(unittest.TestCase):
         g = BoolCircuit.decoder()
         g.evaluate()
         g.display(url=False)
+        
+    def test_custom_random(self):
+        # test visuel
+        g : BoolCircuit= BoolCircuit.customrandom()
+        # g.display(url=False)
         
     def test_end_dec_id(self):
         encg : BoolCircuit = BoolCircuit.encoder()
@@ -333,10 +339,13 @@ class AddersTest(unittest.TestCase):
         
     def test_ratio(self):
         import statistics
+        print()
         ratios = []
         ratiosedge = []
-        for _ in range(1000):
-            g:BoolCircuit = BoolCircuit.customrandom(40,60,50,50)
+        MAX_I = 1000
+        for i in range(MAX_I):
+            print("{}/{}".format(i+1, MAX_I), end='\r')
+            g:BoolCircuit = BoolCircuit.customrandom(10,15,6,7)
             # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)
             
             pre = g.number_of_gate()
@@ -345,15 +354,17 @@ class AddersTest(unittest.TestCase):
             # g.display(url=False)
             
             g.evaluate()
+            # print(g.get_data())
             post = g.number_of_gate()
             postedge = g.number_of_edge()
             # print(post)
             # g.display(url=False)
+            
             ratio = (sum(pre.values())-sum(post.values()))/sum(pre.values())
             ratioedge = (preedge-postedge) /preedge
             ratios.append(ratio)
             ratiosedge.append(ratioedge)
-        
+        print()
         mean_ratio = sum(ratios) / len(ratios)
         mean_ratioedge = sum(ratiosedge) / len(ratiosedge)
 
@@ -366,6 +377,36 @@ class AddersTest(unittest.TestCase):
         print("Moyenne d'edges suprimé : ", mean_ratioedge)
         print("Écart type : ", std_dev_ratioedge)
   
+    def test_analyse(self):
+        print()
+        datas = []
+        MAX_I = 10
+        for i in range(MAX_I):
+            print("{}/{}".format(i+1, MAX_I), end='\r')
+            g:BoolCircuit = BoolCircuit.customrandom(5,10,15,15)
+            # g:BoolCircuit = BoolCircuit.random_bool_circ(60, 3, 3)            
+            g.display(url=False)
+            g.evaluate()
+            datas.append(g.get_data())
+        nbreductions = 0
+        means = {}
+        for d in datas:
+            nbreductions += sum(d.values())
+            for k, v in d.items():
+                if k not in means:
+                    means[k]=v
+                else :
+                    means[k]+=v
+                    
+        for k in means.keys():
+            means[k] /= nbreductions
+            
+        print()
+        print()
+        for k,v in means.items():
+            print(k,f": {v:%}")  
+        
+                    
   
 
     def test_random(self):
