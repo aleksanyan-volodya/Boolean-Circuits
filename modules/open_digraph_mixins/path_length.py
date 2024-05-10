@@ -106,10 +106,13 @@ class Lengths:
         Dict[int, distances]: Dictionary associating to each common ancestor the distances
             - distances (Tuple[int, int]): Tuple containing the distance from key node to source and from key node to target
         """
-        ancestors_src: Tuple[Dict[int, int], Dict[int, int]] = self.Dijkstra(src, direction=-1)
-        ancestors_tgt: Tuple[Dict[int, int], Dict[int, int]] = self.Dijkstra(tgt, direction=-1)
+        ancestors_src: Tuple[Dict[int, int], Dict[int, int]
+                             ] = self.Dijkstra(src, direction=-1)
+        ancestors_tgt: Tuple[Dict[int, int], Dict[int, int]
+                             ] = self.Dijkstra(tgt, direction=-1)
 
-        common_ancestors: List[int] = list(set(ancestors_src[1].keys()).intersection(set(ancestors_src[1].keys())))
+        common_ancestors: List[int] = list(
+            set(ancestors_src[1].keys()).intersection(set(ancestors_src[1].keys())))
 
         return {key: (ancestors_src[0][key], ancestors_tgt[0][key]) for key in common_ancestors}
 

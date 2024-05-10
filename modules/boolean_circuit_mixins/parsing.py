@@ -13,7 +13,7 @@ class BoolParser:
         from ..boolean_circuit import BoolCircuit
         from ..node_class import node
         g: BoolCircuit = BoolCircuit.empty()
-        hasNoParent = lambda nid : len(g[nid].get_parents()) == 0
+        def hasNoParent(nid): return len(g[nid].get_parents()) == 0
         # only inputs are named
         known_name = {}
         for graphs_str in graphs_strs:
@@ -44,7 +44,7 @@ class BoolParser:
                     # Since we are creating from the end, we just need the pre created child
                     newLabel = current_node_ref.get_label() + s2
                     current_node_ref.set_label(newLabel)
-                    if hasNoParent(current_id): # then its an input
+                    if hasNoParent(current_id):  # then its an input
                         g.add_input_id(current_id)
                         if s2 not in known_name:
                             known_name[s2] = []
@@ -52,7 +52,8 @@ class BoolParser:
 
                     # TODO custom node class for node ?
                     # Cause boolean nodes should only have one child
-                    current_node_child_id = list(current_node_ref.get_children().keys())[0]
+                    current_node_child_id = list(
+                        current_node_ref.get_children().keys())[0]
                     newcurr = current_node_child_id
                     current_id = newcurr
                     s2 = ''

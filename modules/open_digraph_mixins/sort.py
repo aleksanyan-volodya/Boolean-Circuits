@@ -58,8 +58,8 @@ class TopoSort:
         """
 
 
-        Returns : 
-        a tuple consisting of firstly the max distance between u and v,  
+        Returns :
+        a tuple consisting of firstly the max distance between u and v,
         and secondly of the dictionnary representing the longest path between u and v
         """
         u, v = self.get_node_by_id(u_id), self.get_node_by_id(v_id)

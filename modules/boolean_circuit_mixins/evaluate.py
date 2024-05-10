@@ -14,11 +14,11 @@ class Evaluation():
     __maxW: int
     # __tempfolder
     # __gitoutput
-    
+
     def evaluate(self: BoolCircuit, gifoutput=None, debug=False):
         """
         Permet de reduire et evaluer un circuit
-        
+
         Paramètres :
             gifoutput : str, optionnel
                 Chemin de sortie pour le fichier GIF généré. Par défaut, None.
@@ -43,7 +43,7 @@ class Evaluation():
             transformable = False
             Evaluation.i += 1
             # print(Evaluation.i)
-            if debug :
+            if debug:
                 self.display(url=False)
                 input('i wait : ..')
             from itertools import chain
@@ -76,7 +76,6 @@ class Evaluation():
 
         if Evaluation.__log:
             self.gifity()
-
 
     def __log_highligth(g, *nodes):
         """
@@ -311,8 +310,8 @@ class Evaluation():
         if C.is_and():
             self.associativity(andnode, C)
             return True
-        
-        if all(map(lambda x : self[x].is_not(), andnode.get_parents())):
+
+        if all(map(lambda x: self[x].is_not(), andnode.get_parents())):
             self.morgan(andnode)
             return True
 
@@ -327,7 +326,7 @@ class Evaluation():
                 return True
             elif pn.is_or():
                 inter = set(pn.get_parents()) & set(parents)
-                if len(inter)==1:
+                if len(inter) == 1:
                     nodeA = self[inter.pop()]
                     self.absorbtion(nodeA, pn, andnode)
                     return True
@@ -335,14 +334,14 @@ class Evaluation():
                 if C.is_or() and C in pn.getlistchildmul():
                     self.absorbtion(pn, andnode, C)
                     return True
-            elif pn.is_not() and C.is_and() and self[pn.get_unique_parents()].is_copy() :
-                        inter = set(C.getlistparentmul()) & set([pn.get_unique_parents()])
-                        if len(inter)==1:
-                            copynode = self[inter.pop()]
-                            self.allegement(copynode,pn)
-                            return True
-                    
-                    
+            elif pn.is_not() and C.is_and() and self[pn.get_unique_parents()].is_copy():
+                inter = set(C.getlistparentmul()) & set(
+                    [pn.get_unique_parents()])
+                if len(inter) == 1:
+                    copynode = self[inter.pop()]
+                    self.allegement(copynode, pn)
+                    return True
+
         return False
 
     def ornode_eval(self: BoolCircuit, ornode: node):
@@ -361,7 +360,7 @@ class Evaluation():
             self.associativity(ornode, C)
             return True
 
-        if all(map(lambda x : self[x].is_not(), ornode.get_parents())):
+        if all(map(lambda x: self[x].is_not(), ornode.get_parents())):
             self.morgan(ornode)
             return True
 
@@ -376,7 +375,7 @@ class Evaluation():
                 return True
             elif pn.is_and():
                 inter = set(pn.getlistparentmul()) & set(parents)
-                if len(inter)==1:
+                if len(inter) == 1:
                     nodeA = self[inter.pop()]
                     self.absorbtion(nodeA, pn, ornode)
                     return True
@@ -384,12 +383,13 @@ class Evaluation():
                 if C.is_and() and C in pn.getlistchildmul():
                     self.absorbtion(pn, ornode, C)
                     return True
-            elif pn.is_not() and C.is_and() and self[pn.get_unique_parents()].is_copy() :
-                        inter = set(C.getlistparentmul()) & set([pn.get_unique_parents()])
-                        if len(inter)==1:
-                            copynode = self[inter.pop()]
-                            self.allegement(copynode,pn)
-                            return True
+            elif pn.is_not() and C.is_and() and self[pn.get_unique_parents()].is_copy():
+                inter = set(C.getlistparentmul()) & set(
+                    [pn.get_unique_parents()])
+                if len(inter) == 1:
+                    copynode = self[inter.pop()]
+                    self.allegement(copynode, pn)
+                    return True
         return False
 
     def xornode_eval(self: BoolCircuit, xornode: node):
@@ -521,20 +521,19 @@ class Evaluation():
         self.add_edge(idnode.getlistparentmul()[
                       0], idnode.getlistchildmul()[0])
         del self[idnode.get_id()]
-        
-    def associativity(self: BoolCircuit, parent:node, child:node):
+
+    def associativity(self: BoolCircuit, parent: node, child: node):
         """
         perfom simple associativity of operator
         """
         for p in parent.getlistparentmul():
             self.add_edge(p, child.get_id())
         del self[parent.get_id()]
-        
-        
-    def absorbtion(self:BoolCircuit, nodeA:node, topoperation :node, bottomoperation:node):
+
+    def absorbtion(self: BoolCircuit, nodeA: node, topoperation: node, bottomoperation: node):
         """
         perform Absorbtion theorem
-        
+
         A.(A+B) = A
          ^ bottom operation
         A+(A.B) = A
@@ -545,30 +544,30 @@ class Evaluation():
         assert nodeA.is_copy()
 
         self.remove_edge(nodeA.get_id(), topoperation.get_id())
-        
+
         for p in topoperation.getlistparentmul():
             self.remove_edge(p, topoperation.get_id())
             newdeletecopy = self.add_node(node.COPY)
             self.add_edge(p, newdeletecopy)
         del self[topoperation.get_id()]
-        
+
         self.add_edge(nodeA.get_id(), bottomoperation.get_id())
-    
-    def morgan(self:BoolCircuit, midnode:node):
+
+    def morgan(self: BoolCircuit, midnode: node):
         """
         preform De Morgan Theorems
-        
+
         !A.!B = !(A+B)
         !A+!B = !(A.B)
         """
         from ..node_class import node
-        assert all(map(lambda x : self[x].is_not(), midnode.get_parents()))
+        assert all(map(lambda x: self[x].is_not(), midnode.get_parents()))
         newnot = self.add_node(node.NOT)
         if midnode.is_and():
             newop = self.add_node(node.OR)
         elif midnode.is_or():
             newop = self.add_node(node.AND)
-        else :
+        else:
             raise Exception("This node wasnt attended")
         self.add_edge(newop, newnot)
         self.add_edge(newnot, midnode.bget_children())
@@ -577,8 +576,8 @@ class Evaluation():
             self.add_edge(parent, newop)
             del self[p]
         del self[midnode]
-        
-    def allegement(self:BoolCircuit, nodeA:node, notnode:node):
+
+    def allegement(self: BoolCircuit, nodeA: node, notnode: node):
         """
         Perform allegement theorem
         A.(!A+B)=A.B
@@ -586,7 +585,7 @@ class Evaluation():
         """
         assert nodeA.is_copy()
         del self[notnode]
-        
+
     # def inclusion(self: BoolCircuit, copyA:node, copyB:node):
     #     pass
 
@@ -627,8 +626,7 @@ class Evaluation():
 
             imageio.imwrite(chemin_image, nouvelle_image)
             images.append(nouvelle_image)
-        
+
         import imageio.v2 as imageio
         print(f"generating the gif ({Evaluation.__gitoutput})")
         imageio.mimsave(Evaluation.__gitoutput, images, loop=0)
-
