@@ -381,8 +381,8 @@ class AddersTest(unittest.TestCase):
         inps['b_7'].set_label(node.ONE)
         inps['b_8'].set_label(node.ZERO)
         
-        g.evaluate(gifoutput="evaluationCLA8.gif")
-        g.display(url=False)
+        g.evaluate()
+        # g.display(url=False)
     
         
     def test_ratio(self):
