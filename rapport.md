@@ -78,6 +78,9 @@ On a choisit de developper les inputs dans un premier temps parce que c'est styl
 <div style="display: flex; justify-content: space-between;">
     <img src="./assets/CLA_4_small_develloped.png" alt="Carrylookahead un peut devellopé PNG" width="500"/>
 </div>
+<div style="display: flex; justify-content: space-between;">
+    <img src="./assets/evaluationCLA4.gif" alt="evaluation Carrylookahead 4bits GIF" width="500"/>
+</div>
 
 ---
 
@@ -97,7 +100,11 @@ Ces résultats ne sont pas si étonnants au vu de la définition récursive du $
 
 
 
-TODO Carry look a head (j'imagine une division de la profondeur, mais nb porte ???)
+Il y a $25$ portes (sans les noeud de copie) pour le $CLA_0$, $CLA_n$ est composé de un $CLA_{n-1}$, donc par reccurence le nombre de porte de $CLA_n$ est $25(n+1)$
+
+La profondeur est possiblement celle d'un $Adder$ mais divisée par 4. (le n est pas le meme, il y a  une conversion à faire)
+
+Conclusion, le $CarryLookaHeadAdder$ fait gagner du temps, mais il est beaucoup plus compliqué a metre en place. (Il était trop compliqué de creer le gif pour l'evaluation d'un $CLA_8$)
 
 
 

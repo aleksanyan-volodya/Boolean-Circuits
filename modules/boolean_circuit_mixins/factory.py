@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 from math import log2
 
-    
+
 class CircuitBuilder():
     @classmethod
     def random_bool_circ(cls: BoolCircuit, n: int, nb_inputs: int, nb_outputs: int) -> BoolCircuit:
@@ -208,10 +208,12 @@ class CircuitBuilder():
             n:
 
         Returns:
+        NOT WORKING
 
         """
 
         from ..boolean_circuit import BoolCircuit
+
         def CLA4() -> BoolCircuit:
             def propagate(i): return f"(a{i})^(b{i})"
             def generate(i): return f"(a{i})&(b{i})"
@@ -380,10 +382,165 @@ class CircuitBuilder():
         )
         res.evaluate()  # simplify the circuit
         return bc
-    
-    
-    
-    
-    
-    
-    
+
+    @classmethod
+    def CLA_rec(cls, n: int):
+        from ..boolean_circuit import BoolCircuit
+        from ..node_class import node
+        if n == 0:
+            g = BoolCircuit.empty()
+            for _ in range(79):
+                g.add_node(node.COPY)
+
+            edges = [(0, 1),
+                     (1, 2), (1, 11),
+                     (2, 78),
+                     (3, 59), (59, 10),
+                     (4, 3), (4, 8),
+                     (5, 3), (5, 8),
+                     (6, 4),
+                     (7, 5),
+                     (8, 9),
+                     (9, 13), (9, 23),
+                     (10, 12), (10, 25),
+                     (11, 12), (11, 26),
+                     (12, 13),
+                     (13, 14),
+                     (14, 77),
+                     (15, 16),
+                     (16, 14), (16, 21),
+                     (17, 60),
+                     (18, 58), (58, 15), (58, 17),
+                     (19, 57), (57, 15), (57, 17),
+                     (20, 29),
+                     (21, 27), (21, 24),
+                     # skip (22,)
+                     (23, 27), (23, 40),
+                     (24, 28), (24, 39),
+                     (25, 28), (25, 43),
+                     (26, 28), (26, 44),
+                     (27, 20),
+                     (28, 20),
+                     (29, 76),
+                     (30, 29), (30, 36),
+                     (31, 30),
+                     (32, 35),
+                     (61, 31), (61, 32),
+                     (62, 31), (62, 32),
+                     (33, 61),
+                     (34, 62),
+                     (35, 48), (35, 63),
+                     (36, 45), (36, 38),
+                     (37, 45), (37, 64),
+                     (38, 46), (38, 41),
+                     (39, 46), (39, 42),
+                     (40, 46), (40, 65),
+                     (41, 47),  (41, 70),
+                     (42, 47), (42, 73),
+                     (43, 47), (43, 66),
+                     (44, 47), (44, 66),
+                     (45, 48),
+                     (46, 48),
+                     (47, 48),
+                     (48, 49),
+                     (49, 75),
+                     (50, 49), (50, 68),
+                     (51, 50),
+                     (52, 67),
+                     (53, 52), (53, 51),
+                     (54, 51), (54, 52),
+                     (55, 53),
+                     (56, 54),
+                     (60, 20), (60, 37),
+                     (63, 67),
+                     (64, 67),
+                     (65, 67),
+                     (66, 67),
+                     (67, 74),
+                     (68, 63), (68, 69),
+                     (69, 64), (69, 71),
+                     (70, 64), (70, 72),
+                     (71, 65), (71, 66),
+                     (72, 65), (72, 66),
+                     (73, 65), (73, 66),
+
+                     ]
+
+            g.add_edges(edges)
+            g.set_inputs([0, 6, 7, 19, 18, 33, 34, 55, 56])
+            g.set_outputs([74, 75, 76, 77, 78])
+            g[0].set_label("c")
+            g[6].set_label("a_1")
+            g[7].set_label("b_1")
+            g[19].set_label("a_2")
+            g[18].set_label("b_2")
+            g[33].set_label("a_3")
+            g[34].set_label("b_3")
+            g[55].set_label("a_4")
+            g[56].set_label("b_4")
+            g[74].set_label("c'")
+            g[75].set_label("r_4")
+            g[76].set_label("r_3")
+            g[77].set_label("r_2")
+            g[78].set_label("r_1")
+
+            for idx in [8, 12, 17, 27, 28, 32, 45, 46, 47, 52, 63, 64, 65, 66]:
+                g[idx].set_label(node.AND)
+
+            for idx in [13, 20, 48, 67]:
+                g[idx].set_label(node.OR)
+
+            for idx in [2, 3, 14, 15, 29, 31, 49, 51]:
+                g[idx].set_label(node.XOR)
+            g.remove_node_by_id(22) # forgot
+            g.evaluate() # simplify
+            return g
+
+        else:
+            gn: BoolCircuit = BoolCircuit.CLA_rec(n - 1)  # left
+            gncop: BoolCircuit = gn.copy()  # right
+
+            cright = None
+            cleft = None
+            for out in gncop.get_output_ids():
+                if gncop[out].get_label() == "c'":
+                    cright = gncop[out]
+
+            for inp in gn.get_input_ids():
+                if gn[inp].get_label() == "c":
+                    cleft = gn[inp]
+
+            refs = {}
+            off = 4*n
+            for inp in gn.get_input_ids():
+                lab = gn[inp].get_label()
+                if 'c' not in lab:
+                    r = int(lab[2:])
+                    gn[inp].set_label(lab[:2] + str(r+off))
+                    refs[gn[inp].get_label()] = gn[inp]
+
+            for out in gn.get_output_ids():
+                lab = gn[out].get_label()
+                if 'c' not in lab:
+                    r = int(lab[2:])
+                    gn[out].set_label(lab[:2] + str(r+off))
+                    refs[gn[out].get_label()] = gn[out]
+
+            for inp in gncop.get_input_ids():
+                lab = gncop[inp].get_label()
+                refs[lab] = gncop[inp]
+
+            for out in gncop.get_output_ids():
+                lab = gncop[out].get_label()
+                refs[lab] = gncop[out]
+
+            gn.iparallel(gncop)
+            outpfout = list(cright.get_parents())[0]
+            impfut = list(cleft.get_children())[0]
+
+            gn.add_edge(outpfout, impfut)
+
+            gn.remove_node_by_id(cright.get_id())
+            gn.remove_node_by_id(cleft.get_id())
+            gn.evaluate() # simplify
+            return gn

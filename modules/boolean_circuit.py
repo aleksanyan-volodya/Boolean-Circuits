@@ -46,13 +46,13 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom,CircuitBuil
         fmt = {
             lambda n: n.get_id() in inputs: {"fontcolor": "blue", "shape": "plaintext"},
             lambda n: n.get_id() in outputs: {"fontcolor": "red"},
-            node.is_and: {"label": "\"&\""},
-            node.is_or: {"label": "\"|\""},
-            node.is_not: {"label": "\"~\""},
-            node.is_copy: {"label": "\"\"", "shape": "circle", "width": 0.2},
-            node.is_zero: {"label": "\"0\""},
-            node.is_one: {"label": "\"1\""},
-            node.is_xor: {"label": "\"^\""},
+            node.is_and: {"label": "&"},
+            node.is_or: {"label": "|"},
+            node.is_not: {"label": "~"},
+            node.is_copy: {"label": "", "shape": "circle", "width": 0.2},
+            node.is_zero: {"label": "0"},
+            node.is_one: {"label": "1"},
+            node.is_xor: {"label": "^"},
         }
         fmt.update(additionnalfmt)
         super().save_as_dot_file(filename, verbose, node_format=fmt)

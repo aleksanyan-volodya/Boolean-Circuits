@@ -355,6 +355,35 @@ class AddersTest(unittest.TestCase):
         g.evaluate()
         # g.display(url=False)
         
+    def test_CLA_rec(self):
+        print("test visuel")
+        g = BoolCircuit.CLA_rec(1)
+        g.display(url=False)
+        inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
+
+        inps['c'].set_label(node.ZERO)
+        # g.display(url=False)
+        inps['a_1'].set_label(node.ONE)
+        inps['a_2'].set_label(node.ZERO)
+        inps['a_3'].set_label(node.ZERO)
+        inps['a_4'].set_label(node.ONE)
+        inps['a_5'].set_label(node.ZERO)
+        inps['a_6'].set_label(node.ONE)
+        inps['a_7'].set_label(node.ONE)
+        inps['a_8'].set_label(node.ZERO)
+
+        inps['b_1'].set_label(node.ONE)
+        inps['b_2'].set_label(node.ZERO)
+        inps['b_3'].set_label(node.ONE)
+        inps['b_4'].set_label(node.ZERO)
+        inps['b_5'].set_label(node.ZERO)
+        inps['b_6'].set_label(node.ZERO)
+        inps['b_7'].set_label(node.ONE)
+        inps['b_8'].set_label(node.ZERO)
+        
+        g.evaluate(gifoutput="evaluationCLA8.gif")
+        g.display(url=False)
+    
         
     def test_ratio(self):
         print("test visuel")
@@ -434,6 +463,8 @@ class AddersTest(unittest.TestCase):
         print("test visuel")
         g = BoolCircuit.customrandom(3,5,5,5)
         # g.display(url=False)
+        
+        
         
 if __name__ == '__main__':  # the following code is called only when
     unittest.main(verbosity=2)
