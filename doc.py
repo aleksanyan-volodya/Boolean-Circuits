@@ -41,7 +41,7 @@ def generate_docs(cls, docfile=None):
         docfile = doc_folder+"/"+cls.__name__+".md"
     f = open(docfile, "w")
     sub_class = get_all_superclasses(cls)
-    for sub in [open_digraph]+sub_class:
+    for sub in sub_class:
         def funcpred(x): return (inspect.isfunction(x) or inspect.ismethod(x))
         def notpriv(x): return hasattr(
             x, '__name__') and not x.__name__.startswith("_")
