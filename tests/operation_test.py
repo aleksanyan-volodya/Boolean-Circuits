@@ -136,3 +136,7 @@ class OperationTest(unittest.TestCase):
         e = g2.copy()
         f = g2.icompose(open_digraph.identity(1))
         # self.assertEqual(e, f)
+
+if __name__ == '__main__':  # the following code is called only when
+    unittest.main(verbosity=2)
+    
