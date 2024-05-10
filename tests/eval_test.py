@@ -76,7 +76,7 @@ class AddersTest(unittest.TestCase):
         inps = {g[n].get_label(): g[n] for n in g.get_input_ids()}
         
         
-        g.display(url=False)
+        # g.display(url=False)
         inps['a1'].set_label(node.ONE)
         inps['a2'].set_label(node.ZERO)
         inps['a3'].set_label(node.ZERO)
@@ -86,10 +86,10 @@ class AddersTest(unittest.TestCase):
         inps['b2'].set_label(node.ZERO)
         inps['b3'].set_label(node.ONE)
         inps['b4'].set_label(node.ZERO)
-        g.display(url=False)
+        # g.display(url=False)
 
         g.evaluate()
-        g.display(url=False)
+        # g.display(url=False)
               
 
     def test_half_adder2(self):

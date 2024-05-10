@@ -282,3 +282,9 @@ class node:
         r = self.getlistparentmul()
         assert len(r) == 1
         return r[0]
+    
+    def is_neutral(self):
+        return (self.is_and() or self.is_or() or self.is_xor()) and len(self.get_parents()) == 0
+
+    def is_alone(self):
+        return len(self.get_children()) == 0 and len(self.get_parents()) == 0

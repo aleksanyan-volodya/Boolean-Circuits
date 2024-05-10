@@ -6,21 +6,87 @@ if TYPE_CHECKING:
     from ..boolean_circuit import BoolCircuit
     from ..node_class import node
 
-from collections import deque
 
 class Evaluation():
     i: int
     __log: bool
     __maxH: int
     __maxW: int
-    __priority : deque
+    # __tempfolder
+    # __gitoutput
+    
+    def evaluate(self: BoolCircuit, gifoutput=None, debug=False):
+        """
+        Permet de reduire et evaluer un circuit
+        
+        Paramètres :
+            gifoutput : str, optionnel
+                Chemin de sortie pour le fichier GIF généré. Par défaut, None.
+            debug : bool, optionnel
+                Si True, active le mode debug pour l'évaluation. Par défaut, False.
+        """
+        import tempfile
+
+        transformable = True
+        Evaluation.__log = bool(gifoutput)
+        Evaluation.i = 0
+
+        if Evaluation.__log:
+            Evaluation.__tempfolder = tempfile.mkdtemp()
+            Evaluation.__gitoutput = gifoutput
+            Evaluation.__maxW = 0
+            Evaluation.__maxH = 0
+
+        while transformable:
+            if Evaluation.__log:
+                Evaluation.__log_highligth(self)
+            transformable = False
+            Evaluation.i += 1
+            # print(Evaluation.i)
+            if debug :
+                self.display(url=False)
+                input('i wait : ..')
+            from itertools import chain
+            for n in chain(map(self.get_node_by_id, self.get_input_ids()), self.get_nodes()):
+                # could use a match case
+                if n.is_alone():
+                    del self[n.get_id()]
+                    transformable = True
+                elif n.is_bit():
+                    transformable |= self.bit_eval(n)
+                elif n.is_neutral():
+                    transformable |= self.neutral_eval(n)
+                elif n.is_copy_delete():
+                    self.deletation(self[n.get_unique_parents()], n)
+                    transformable = True
+                elif n.is_copy():
+                    transformable |= self.copynode_eval(n)
+                elif n.is_not():
+                    transformable |= self.notnode_eval(n)
+                elif n.is_and():
+                    transformable |= self.andnode_eval(n)
+                elif n.is_or():
+                    transformable |= self.ornode_eval(n)
+                elif n.is_xor():
+                    transformable |= self.xornode_eval(n)
+
+                if transformable:
+                    Evaluation.i += 1
+                    break
+
+        if Evaluation.__log:
+            self.gifity()
+
 
     def __log_highligth(g, *nodes):
+        """
+        Pour faire un aafichage avec les noeuds choisi en vert
+        """
+        if not Evaluation.__log:
+            return
         import os
         import subprocess
         import imageio.v3 as imageio
-        if not Evaluation.__log:
-            return
         fmt = {
             lambda x: any(x.get_id() == n.get_id() for n in nodes):
                 {"fillcolor": "\"#33ff3380\"", "style": "filled"}
@@ -42,7 +108,9 @@ class Evaluation():
         Evaluation.__maxH = max(Evaluation.__maxH, h)
 
     def copy_eval(self: BoolCircuit, bit: node, copynode: node):
-        """table copy"""
+        """
+        Evaluation d'un copy
+        """
         Evaluation.__log_highligth(self, bit, copynode)
         # todo add new bits to next to eval
         for c in copynode.bget_children():
@@ -53,6 +121,7 @@ class Evaluation():
         del self[bit.get_id()]
 
     def not_eval(self: BoolCircuit, bit: node, notnode: node):
+        """Evaluation d'un not"""
         Evaluation.__log_highligth(self,  bit, notnode)
 
         # todo add bit ton next eval
@@ -67,7 +136,10 @@ class Evaluation():
         del self[notnode.get_id()]
 
     def bad_cdition(self: BoolCircuit, bit: node, cnode: node, cdt):
-        """cnode should not be a copy, but an operator"""
+        """
+        Block the rest if bad condition
+        for rules AND and OR from TP11
+        """
         Evaluation.__log_highligth(self, bit, cnode)
 
         from ..node_class import node
@@ -84,14 +156,17 @@ class Evaluation():
         del self[cnode.get_id()]
 
     def and_eval(self: BoolCircuit, bit: node, andnode: node):
+        """evaluate an and"""
         from ..node_class import node
         self.bad_cdition(bit, andnode, node.is_zero)
 
     def or_eval(self: BoolCircuit, bit: node, ornode: node):
+        """evaluate an OR"""
         from ..node_class import node
         self.bad_cdition(bit, ornode, node.is_one)
 
     def xor_eval(self: BoolCircuit, bit: node, xornode: node):
+        """Evaluate a XOR"""
         # todo add the not to next eval
         Evaluation.__log_highligth(self, bit, xornode)
 
@@ -107,6 +182,7 @@ class Evaluation():
             self.add_edge(newnot, nexte)
 
     def neutral_eval(self: BoolCircuit, netral: node) -> bool:
+        """Evaluate a neutral element"""
         from ..node_class import node
         Evaluation.__log_highligth(self, netral)
 
@@ -121,19 +197,11 @@ class Evaluation():
             print(netral)
             raise Exception("idk what is the neutral of this node")
 
-    def bit_check(self, bitnode: node, cdt):
-        assert bitnode.is_bit(), "this is not a bit"
-        return cdt(self[bitnode.bget_children()])
-
-    def bit_cdt_copy_eval(self: BoolCircuit, bitnode: node):
-        from ..node_class import node
-        return self.bit_check(bitnode, node.is_copy)
-
-    def bit_cdt_not_eval(self: BoolCircuit, notnode: node):
-        from ..node_class import node
-        return self.bit_check(notnode, node.is_not)
-
     def bit_eval(self: BoolCircuit, bitnode: node):
+        """
+        reconize a pattern and apply transform
+        return true if a pattern have been reconized and performed
+        """
         # if noden is a bit
         from ..node_class import node
         if bitnode.bget_children() == []:
@@ -143,28 +211,32 @@ class Evaluation():
         c = bitnode.bget_children()
         c = self[c]
 
-        if self.bit_check(bitnode, node.is_copy_delete):
+        if c.is_copy_delete():
             self.deletation(bitnode, c)
             return True
-        elif self.bit_check(bitnode, node.is_copy):
+        elif c.is_copy():
             self.copy_eval(bitnode, c)
             return True
-        elif self.bit_check(bitnode, node.is_not):
+        elif c.is_not():
             self.not_eval(bitnode, c)
             return True
-        elif self.bit_check(bitnode, node.is_and):
+        elif c.is_and():
             self.and_eval(bitnode, c)
             return True
-        elif self.bit_check(bitnode, node.is_or):
+        elif c.is_or():
             self.or_eval(bitnode, c)
             return True
-        elif self.bit_check(bitnode, node.is_xor):
+        elif c.is_xor():
             self.xor_eval(bitnode, c)
             return True
         # else :
         return False
 
     def copynode_eval(self: BoolCircuit, copynode: node):
+        """
+        reconize the pattern and apply transform
+        return true if a pattern have been reconized and performed
+        """
         if len(copynode.getlistchildmul()) == 1:
             self.as_identity(copynode)
             return True
@@ -195,6 +267,10 @@ class Evaluation():
             return False
 
     def notnode_eval(self: BoolCircuit, notnode: node):
+        """
+        reconize the pattern and apply transform
+        return true if a pattern have been reconized and performed
+        """
         C = self[notnode.bget_children()]
         if C.is_copy_delete():
             self.deletation(notnode, C)
@@ -220,6 +296,10 @@ class Evaluation():
         return False
 
     def andnode_eval(self: BoolCircuit, andnode: node):
+        """
+        reconize the pattern and apply transform
+        return true if a pattern have been reconized and performed
+        """
         if len(andnode.get_parents().keys()) == 1:
             self.as_identity(andnode)
             return True
@@ -266,6 +346,10 @@ class Evaluation():
         return False
 
     def ornode_eval(self: BoolCircuit, ornode: node):
+        """
+        reconize the pattern and apply transform
+        return true if a pattern have been reconized and performed
+        """
         if len(ornode.get_parents().keys()) == 1:
             self.as_identity(ornode)
             return True
@@ -309,6 +393,10 @@ class Evaluation():
         return False
 
     def xornode_eval(self: BoolCircuit, xornode: node):
+        """
+        reconize the pattern and apply transform
+        return true if a pattern have been reconized and performed
+        """
         # if len(xornode.getlistparentmul())==1:
         # self.as_not(xornode)
         # return True
@@ -340,87 +428,28 @@ class Evaluation():
 
         return False
 
-    def evaluate(self: BoolCircuit, gifoutput=None, debug=False):
-        import tempfile
-        import os
-
-        def is_neutral(n: node):
-            return (n.is_and() or n.is_or() or n.is_xor()) and len(n.get_parents()) == 0
-
-        def is_alone(n: node):
-            return len(n.get_children()) == 0 and len(n.get_parents()) == 0
-        transformable = True
-        Evaluation.__log = bool(gifoutput)
-        Evaluation.i = 0
-
-        if Evaluation.__log:
-            Evaluation.__tempfolder = tempfile.mkdtemp()
-            Evaluation.__gitoutput = gifoutput
-            Evaluation.__maxW = 0
-            Evaluation.__maxH = 0
-
-        while transformable:
-            if Evaluation.__log:
-                Evaluation.__log_highligth(self)
-            transformable = False
-            Evaluation.i += 1
-            # print(Evaluation.i)
-            if debug :
-                self.display(url=False)
-                input('i wait : ..')
-            from itertools import chain
-            for n in chain(map(self.get_node_by_id, self.get_input_ids()), self.get_nodes()):
-                if is_alone(n):
-                    # print("alone")
-                    del self[n.get_id()]
-                    transformable = True
-                elif n.is_bit():
-                    # print("bit")
-                    transformable |= self.bit_eval(n)
-                elif is_neutral(n):
-                    # print("neutral")
-                    transformable |= self.neutral_eval(n)
-                elif n.is_copy_delete():
-                    # print("Copy delete")
-                    self.deletation(self[n.get_unique_parents()], n)
-                    transformable = True
-                elif n.is_copy():
-                    # print("copy")
-                    transformable |= self.copynode_eval(n)
-                elif n.is_not():
-                    # print("not")
-                    transformable |= self.notnode_eval(n)
-                elif n.is_and():
-                    # print("and")
-                    transformable |= self.andnode_eval(n)
-                elif n.is_or():
-                    # print("or")
-                    transformable |= self.ornode_eval(n)
-                elif n.is_xor():
-                    # print("xor")
-                    transformable |= self.xornode_eval(n)
-
-
-                if transformable:
-                    Evaluation.i += 1
-                    break
-
-        if Evaluation.__log:
-            self.gifity()
-
     def xor_associativity(self: BoolCircuit, parentXor: node, childXor: node):
+        """
+        perform xor association
+        """
         Evaluation.__log_highligth(self, parentXor, childXor)
         for p in parentXor.getlistparentmul():
             self.add_edge(p, childXor.get_id())
         del self[parentXor.get_id()]
 
     def copy_associativity(self: BoolCircuit, parentCopy: node, childCopy: node):
+        """
+        perform copy association
+        """
         Evaluation.__log_highligth(self, parentCopy, childCopy)
         for c in childCopy.getlistchildmul():
             self.add_edge(parentCopy.get_id(), c)
         del self[childCopy.get_id()]
 
     def xor_involution(self: BoolCircuit, copynode: node, xornode: node):
+        """
+        perform xor involution
+        """
         Evaluation.__log_highligth(self, copynode, xornode)
         copId = copynode.get_id()
         parents = xornode.get_parents()  # reference
@@ -428,6 +457,9 @@ class Evaluation():
             self.remove_edge(copynode.get_id(), xornode.get_id())
 
     def deletation(self: BoolCircuit, opnode: node, copynode: node):
+        """
+        perform a delete copy node
+        """
         from ..node_class import node
         assert len(opnode.getlistchildmul()) == 1,  "not an operator"
         Evaluation.__log_highligth(self, opnode, copynode)
@@ -442,6 +474,9 @@ class Evaluation():
         # self[opnode.get_id()].set_label(node.COPY)
 
     def not_trough_xor(self: BoolCircuit, notnode: node, xornode: node):
+        """
+        pass a not trough a xor
+        """
         Evaluation.__log_highligth(self, notnode, xornode)
 
         self.add_edge(notnode.get_unique_parents(), notnode.bget_children())
@@ -452,6 +487,9 @@ class Evaluation():
         self.add_edge(xornode.get_id(), notnode.get_id())
 
     def not_trough_copy(self: BoolCircuit, notnode: node, copynode: node):
+        """
+        move not throught a copy node
+        """
         from ..node_class import node
         Evaluation.__log_highligth(self, notnode, copynode)
 
@@ -464,6 +502,9 @@ class Evaluation():
         del self[notnode.get_id()]
 
     def not_involution(self: BoolCircuit, topnot: node, bottomnot: node):
+        """
+        perform a not involution
+        """
         Evaluation.__log_highligth(self, topnot, bottomnot)
 
         self.add_edge(topnot.get_unique_parents(), bottomnot.bget_children())
@@ -471,21 +512,20 @@ class Evaluation():
         del self[bottomnot.get_id()]
 
     def as_identity(self: BoolCircuit, idnode: node):
+        """
+        transform a node into identity
+        """
         assert len(idnode.getlistchildmul()) == 1, "not a identity node (c)"
         assert len(idnode.get_parents().keys()) == 1, "not a identity node (p)"
         Evaluation.__log_highligth(self, idnode)
         self.add_edge(idnode.getlistparentmul()[
                       0], idnode.getlistchildmul()[0])
         del self[idnode.get_id()]
-
-    def as_not(self: BoolCircuit, idnode: node):
-        from ..node_class import node
-        assert len(idnode.getlistchildmul()) == 1, "not a identity node (c)"
-        assert len(idnode.getlistparentmul()) == 1, "not a identity node (p)"
-        Evaluation.__log_highligth(self, idnode)
-        idnode.set_label(node.NOT)
         
     def associativity(self: BoolCircuit, parent:node, child:node):
+        """
+        perfom simple associativity of operator
+        """
         for p in parent.getlistparentmul():
             self.add_edge(p, child.get_id())
         del self[parent.get_id()]
@@ -493,6 +533,8 @@ class Evaluation():
         
     def absorbtion(self:BoolCircuit, nodeA:node, topoperation :node, bottomoperation:node):
         """
+        perform Absorbtion theorem
+        
         A.(A+B) = A
          ^ bottom operation
         A+(A.B) = A
@@ -514,6 +556,8 @@ class Evaluation():
     
     def morgan(self:BoolCircuit, midnode:node):
         """
+        preform De Morgan Theorems
+        
         !A.!B = !(A+B)
         !A+!B = !(A.B)
         """
@@ -536,6 +580,7 @@ class Evaluation():
         
     def allegement(self:BoolCircuit, nodeA:node, notnode:node):
         """
+        Perform allegement theorem
         A.(!A+B)=A.B
         A+(!A.B)=A+B
         """
@@ -546,6 +591,9 @@ class Evaluation():
     #     pass
 
     def gifity(self):
+        """
+        generate the gif of the evaluation
+        """
         import os
         import imageio.v3 as imageio
         import numpy as np

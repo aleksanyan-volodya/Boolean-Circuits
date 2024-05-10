@@ -174,7 +174,7 @@ En moyenne, nous supprimons plus de portes avec les nouvelles règles, mais nous
 
 ## Tests
 
-Nous ne maitrons pas enormement unittest et nous n'avons pas consacré du temps pour apprendre a utiliser cette librairie. Cependant de nombreux tests on été effectué et se sont relevé utile (voir [open_digraph_test](./tests/open_digraph_test.py)). La plupart sont des tests visuels
+Nous ne maitrons pas enormement unittest et nous n'avons pas consacré du temps pour apprendre a utiliser cette librairie. Cependant de nombreux tests on été effectué et se sont relevé utile. La plupart sont des tests visuels.
 
 
 ---
@@ -184,14 +184,14 @@ Nous ne maitrons pas enormement unittest et nous n'avons pas consacré du temps 
 - fonction custom pour generer les circuits
 - regles suplementaires pour l'evaluation
 - possibilitée de generer un gif de l'evaluation d'un circuit (besoin de imagio et pil)
-- script pour compter les ligne et generer une doc :sob:
+- script pour compter les ligne et generer une documentations :sob:
 
 ---
 
 ## Proposition d'amélioration
 
 - Avoir des stats sur l'evaluation d'un circuit (nombre de transfo par regles)
--  carrylookahead adder de taille variable
+- carrylookahead adder de taille variable
 - Ameliorer les visuels (utilisation de rank et de sous graphe)
 
 ---
@@ -201,7 +201,7 @@ Nous ne maitrons pas enormement unittest et nous n'avons pas consacré du temps 
 ### Arthur SAILLANT
 [I ♥ graphs and branchs](https://gitlab.dsi.universite-paris-saclay.fr/arthur.saillant/info-project/-/network/master)
 c'est quoi ce code franco anglais ? On aurait pu avoir les sujet en avance pour pourvoir mieux se repartir ? Et meme savoir où on va, et eviter de faire des trucs pour rien (rendre le code modulaire puis le tp suivant dit comment faire), la fin etait beaucoup pus interessante, on passe trop notre temps sur des trucs nuls, on a pas le temps de taffer les trucs "fun". D'ailleurs les sujets laissent suggerer une structure solide et non libre, dites le nous si on peut faire ce qu'on veut ou si vous vous attendez a un truc precis
-(a modifier pour ne pas etre impoli)
+(a modifier pour ne pas etre **impoli**)
 
 ### Clement COURNIL-RABEUX
 
