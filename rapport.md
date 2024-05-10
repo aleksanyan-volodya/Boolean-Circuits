@@ -226,4 +226,6 @@ Cette UE à un vrai potentiel de faire dzcouvir la recherche.
 
 ### Clement COURNIL-RABEUX
 
+Le projet nous permet d'aborder plusieurs concepts qui sont intéressant, comme par exemple le code de hamming qui est mon favori . Cependant, vu que les TP s'enchainent, on ne peut pas réellement creuser en profondeur sur un concept, vu que pratiquement chaque TP aborde un nouveau concept . Par conséquent je pense qu'il aurait été meilleur d'avoir plusieurs TPs sur un même concept, pour l'aborder en profondeur, quitte à aborder moins de sujets différents. De plus, le concept du code de hamming a été mon favori, mais aussi et surtout parce que j'ai pu me renseigner sur Internet. 
+
 ### Volodya ALEKSANYAN
