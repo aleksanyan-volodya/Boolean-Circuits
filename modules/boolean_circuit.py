@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from open_digraph import open_digraph
     from boolean_circuit import BoolCircuit
 
+
 class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
     def __init__(self, g: open_digraph):
         assert not g.is_cyclic(), "A boolean circuit should not be cyclic"
@@ -91,7 +92,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
     #     print("\033[92mSuccesfully saved\033[0m")
 
     @classmethod
-    def random_bool_circ(cls: BoolCircuit, n: int, nb_inputs: int, nb_outputs: int)-> BoolCircuit:
+    def random_bool_circ(cls: BoolCircuit, n: int, nb_inputs: int, nb_outputs: int) -> BoolCircuit:
         """
         TODO Docu + Tests
 
@@ -105,11 +106,12 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
         Returns:
             bool_circ: Boolean circuit object representing the generated random circuit
         """
-        assert (nb_inputs >= 1 or nb_outputs >= 1), "The number of inputs/outputs must be at least 1"
+        assert (nb_inputs >= 1 or nb_outputs >=
+                1), "The number of inputs/outputs must be at least 1"
         import random
         # Creating a DAG with no inputs/outputs
         bCircuit: open_digraph = super().random(n, 1, form="loop-free DAG")
-        
+
         countinput = 0
         countoutput = 0
 
@@ -162,7 +164,7 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
                     no.set_label(random.choice([node.AND, node.OR]))
                     # pass
                     # bCircuit.add_edge(n.get_id(), bCircuit.max_id())
-                    
+
         for no in bCircuit.get_nodes():
             # Adding inputs
             if no.get_parents() == {}:
@@ -177,9 +179,6 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
                 countoutput += 1
 
         return BoolCircuit(bCircuit)
-    
-    
-
 
     @classmethod
     def from_int(cls, k: int, n: int = 8) -> BoolCircuit:
@@ -399,7 +398,8 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
                       (inputs[1], xors[1]),
                       (inputs[2], xors[0]), (inputs[2], xors[1]),
                      (inputs[3], xors[2]),
-                     (inputs[4], xors[0]), (inputs[4], xors[2]), (inputs[5], xors[1]),
+                     (inputs[4], xors[0]), (inputs[4],
+                      xors[2]), (inputs[5], xors[1]),
                      (inputs[5], xors[2]),
                      (inputs[6], xors[0]), (inputs[6], xors[1]), (inputs[6], xors[2])])
         for i in range(3):
@@ -458,19 +458,18 @@ class BoolCircuit(open_digraph, BoolParser, Evaluation, CustomRandom):
     def number_of_gate(self):
         from .node_class import node
         res = {
-            node.AND : 0,
-            node.XOR : 0,
-            node.OR : 0,
-            node.COPY : 0,
-            node.ONE : 0,
-            node.ZERO : 0,
-            node.NOT : 0,
+            node.AND: 0,
+            node.XOR: 0,
+            node.OR: 0,
+            node.COPY: 0,
+            node.ONE: 0,
+            node.ZERO: 0,
+            node.NOT: 0,
         }
         for n in self.get_interior_node_ids():
             res[self[n].get_label()] += 1
         return res
-            
-            
+
     def number_of_edge(self):
         from .node_class import node
         res = 0

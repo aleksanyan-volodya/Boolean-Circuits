@@ -37,13 +37,14 @@ class ToDot:
             node_id = xnode.get_id()
             node_attributes = dict()
             # basic attributes
-            node_attributes['label'] = "\"" + xnode.get_formatted_label() + "\""
+            node_attributes['label'] = "\"" + \
+                xnode.get_formatted_label() + "\""
             node_attributes['color'] = input_color if node_id in inputs else output_color if node_id in outputs else None
 
             # custom atributes
             other_attr = get_format_attribute(xnode)
             node_attributes.update(other_attr)
-            if verbose :
+            if verbose:
                 node_attributes['label'] += f"({node_id})"
             return node_attributes
 
@@ -63,7 +64,8 @@ class ToDot:
 
         if not filename.endswith(".dot"):
             filename = filename + ".dot"
-        if log : print("Saving in " + filename + "...", end="")
+        if log:
+            print("Saving in " + filename + "...", end="")
         fichier = open(filename, "w")
         fichier.write("digraph {\n")
         inputs, outputs, nodes = self.get_info()
@@ -94,4 +96,5 @@ class ToDot:
             fichier.write(f"\t{src_id} -> " + ", ".join(list_child) + ";\n")
         fichier.write("}\n")
         fichier.close()
-        if log : print("\033[92mSuccesfully saved\033[0m")
+        if log:
+            print("\033[92mSuccesfully saved\033[0m")

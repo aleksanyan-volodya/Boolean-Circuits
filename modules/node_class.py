@@ -79,7 +79,7 @@ class node:
     def get_id(self): return self.__id
 
     def get_label(self): return self.__label
-    
+
     def get_formatted_label(self):
         import re
         s = self.__label
@@ -282,3 +282,9 @@ class node:
         r = self.getlistparentmul()
         assert len(r) == 1
         return r[0]
+
+    def is_neutral(self):
+        return (self.is_and() or self.is_or() or self.is_xor()) and len(self.get_parents()) == 0
+
+    def is_alone(self):
+        return len(self.get_children()) == 0 and len(self.get_parents()) == 0

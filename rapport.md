@@ -16,7 +16,7 @@
   - [Architecture](#architecture)
   - [Défis rencontrés](#défis-rencontrés)
   - [Exemple d'Evaluation](#exemple-devaluation)
-  - [Question théorique sur la profondeur](#question-théorique-sur-la-profondeur)
+  - [Question théorique sur la profondeur et le nombre de porte](#question-théorique-sur-la-profondeur-et-le-nombre-de-porte)
   - [Propriété du code de Hamming](#propriété-du-code-de-hamming)
   - [Reduction de circuit](#reduction-de-circuit)
   - [Tests](#tests)
@@ -36,6 +36,8 @@ Nous avons choisi de separer le code en fonctionnalité comme en temoigne le gra
 
 ![Graphe de dependance des fichiers](./assets/dependencies.svg)
 
+(Tou les fichiers ne sont pas forcement apparant sur l'image, mais ils sont tous listé ici)
+
 | Module | Description |
 |--------|-------------|
 | [node_class](./modules/node_class.py) | Structure de noeud (de graphe et de circuit booléen) |
@@ -51,6 +53,7 @@ Nous avons choisi de separer le code en fonctionnalité comme en temoigne le gra
 | [boolean_circuit](./modules/boolean_circuit.py) | Structure de circuit booléen |
 | [parsing](./modules/boolean_circuit_mixins/parsing.py) | Conversion string -> BoolCircuit |
 | [evaluate](./modules/boolean_circuit_mixins/evaluate.py) | Pour évaluer un circuit booléen |
+| [custom random](./modules/boolean_circuit_mixins/modified_random.py) | Pour génerer un circuit booléen |
 
 ---
 
@@ -77,7 +80,7 @@ On a choisit de developper les inputs dans un premier temps parce que c'est styl
 
 ---
 
-## Question théorique sur la profondeur
+## Question théorique sur la profondeur et le nombre de porte
 
 Le $HalfAdder_0$, défini par $(a,b) \mapsto (c,r) = a \cdot b, a \oplus b$, est l'élément fondamental dans la conception des circuits additifs.
 
@@ -126,11 +129,13 @@ Cependant, cette méthode échoue lorsque deux bits ont été modifiés. Par exe
 
 Nous avons ajouté de nouvelles règles provenant de l'algèbre de Boole :
 
-- [Théorème d'allègement](./modules/boolean_circuit_mixins/evaluate.py)
-- [Théorème d'absorption](./modules/boolean_circuit_mixins/evaluate.py)
-- [Théorème de De Morgan](./modules/boolean_circuit_mixins/evaluate.py)
+- [Théorème d'allègement](./modules/boolean_circuit_mixins/evaluate.py#L578)
+- [Théorème d'absorption](./modules/boolean_circuit_mixins/evaluate.py#L530)
+- [Théorème de De Morgan](./modules/boolean_circuit_mixins/evaluate.py#L553)
 
-Nous avons recréé une [méthode statique](./modules/boolean_circuit_mixins/modified_random.py) pour générer un circuit booléen, car la version précédente n'était pas satisfaisante. Elle était simplement focalisée sur la génération de DAG (trop d'arêtes, pas assez de nœuds, rang trop flou, etc.).
+(les liens menent directement à la fonction correspondante)
+
+Nous avons recréé une [méthode statique](./modules/boolean_circuit_mixins/modified_random.py#L13) pour générer un circuit booléen, car la version précédente n'était pas satisfaisante. Elle était simplement focalisée sur la génération de DAG (trop d'arêtes, pas assez de nœuds, rang trop flou, etc.).
 
 <div style="display: flex; justify-content: space-between;">
     <img src="./assets/circuitaleatoire.png" alt="Exemple circuit aleatoire PNG" width="200"/>
@@ -139,7 +144,7 @@ Nous avons recréé une [méthode statique](./modules/boolean_circuit_mixins/mod
 Voici les résultats de nos tests avec seulement les règles du sujet :
 
 ```
-# Tests réalisés sur 1000 circuits d'environ 50*50 nœuds
+# Tests réalisés sur 1000 circuits d'environ 10*6 nœuds
 # Nombre moyen de portes supprimées :
 Moyenne : 0.250800042650128
 Écart type : 0.07937904137065135
@@ -156,49 +161,68 @@ Ainsi, en moyenne, une porte sur quatre a été supprimée, et environ 17 % des 
 Voici les mêmes tests avec toutes les règles :
 
 ```
-# Tests réalisés sur 1000 circuits d'environ 50*50 nœuds
-# Nombre moyen de portes supprimées :
-Moyenne de nombre de portes supprimées : 0.3167181456409071
-Écart type : 0.13972722482366265
-
-# Nombre moyen de liaisons supprimées :
-Moyenne d'edges supprimé : 0.23964416494315624
-Écart type : 0.14024320411589852
+# Tests réalisés sur 1000 circuits d'environ 10*6 nœuds
+Moyenne de nombre de porte supprimées :  0.3564090091634944
+Écart type :  0.13035272136938444
+Moyenne d'edges suprimé :  0.267802432814144
+Écart type :  0.14411057721738324
 ```
 
 En moyenne, nous supprimons plus de portes avec les nouvelles règles, mais nous remarquons que l'écart type a légèrement augmenté. Cela est dû au fait qu'il est plus difficile de retrouver les motifs complexes des théorèmes dans un circuit aléatoire.
 
+
+On a aussi fait une annalyse des tranformations :
+```
+copy_associativity : 48.959000%
+simple_association : 31.472822%
+not_involution : 1.898246%
+absorbtion : 3.035225%
+as_identity : 6.542961%
+allegement : 0.377352%
+deletation : 4.989254%
+not_trough_copy : 1.486440%
+deMorgan : 1.238700%
+```
+
+On remarque que en genérale, on effectue un associativitée de copy.
 
 
 ---
 
 ## Tests
 
-Nous ne maitrons pas enormement unittest et nous n'avons pas consacré du temps pour apprendre a utiliser cette librairie. Cependant de nombreux tests on été effectué et se sont relevé utile (voir [open_digraph_test](./tests/open_digraph_test.py)). La plupart sont des tests visuels
-
+Nous n'avons pas fait enormement de tests unitaire. Ils sont surtout visuel, notament lors de la reduction/evaluation de circuit. 
 
 ---
 
 ## Fonctionnalités supplémentaires
 
 - fonction custom pour generer les circuits
+- regles suplementaires pour l'evaluation
 - possibilitée de generer un gif de l'evaluation d'un circuit (besoin de imagio et pil)
-- script pour compter les ligne et generer une doc :sob:
+- script pour compter les ligne et generer une documentations :sob:
+- Avoir des stats sur l'evaluation d'un circuit (nombre de transformations par regles)
 
 ---
 
 ## Proposition d'amélioration
 
-- Avoir des stats sur l'evaluation d'un circuit (nombre de transfo par regles)
--  carrylookahead adder de taille variable
+- Carrylookahead adder de taille variable
 - Ameliorer les visuels (utilisation de rank et de sous graphe)
+- Creer plus de classe, notament pour des noeuds de cicuit
+- Mieux gerer les tests (modularitée)
+- ajouter theoreme d'inclusion
 
 ---
 
 
 ## Commentaires personnels
 ### Arthur SAILLANT
-[I ♥ graphs and branchs](https://gitlab.dsi.universite-paris-saclay.fr/arthur.saillant/info-project/-/network/master)
+
+J'ai à moitié aimé ce projet. Il était difficile de se projeter lors des premières semaines. Les sujets ne suggèrent jamais d'explorer et de chercher dans ce sujet, seulement à la fin, quand nous sommes débordés par les examens. Ça ruine un peu le fun. Il m'est arrivé de voir faire du bonus (notamment vers le TP7 avant le rendu), je voulais rendre le code modulaire, ce qui n'était pas suggéré avant le TP8. Devions-nous coder dans un seul fichier pendant 8 semaines ? J'ai passé beaucoup de temps à chercher la bonne solution pour qu'elle se trouve dans le TP suivant. Il aurait été bien d'avoir les sujets en avance, rien que pour se projeter et éviter de tasser le travail en fin de semestre. D'ailleurs, les sujets ne sont pas clairs, d'abord ils sont en français, puis en anglais... Comment devons-nous savoir ce qui est attendu ? Un code français ? anglais ?
+J'ai beaucoup codé, je vous invite vraiment à voir l'[historique du repo git](https://gitlab.dsi.universite-paris-saclay.fr/arthur.saillant/info-project/-/network/master).
+Cette UE à un vrai potentiel de faire dzcouvir la recherche.
+
 
 ### Clement COURNIL-RABEUX
 
