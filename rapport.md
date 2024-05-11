@@ -34,7 +34,7 @@
 
 Nous avons choisi de separer le code en fonctionnalité comme en temoigne le graphe ci dessous
 
-![Graphe de dependance des fichiers](./assets/dependencies.svg)
+![Graphe de dependance des fichiers](./assets/dependencies.png)
 
 (Tou les fichiers ne sont pas forcement apparant sur l'image, mais ils sont tous listé ici)
 

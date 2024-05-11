@@ -39,6 +39,8 @@ digraph G {
         node [style=filled,fillcolor="#3333cc",fontcolor="#ffffff",fontname="helvetica"];
         evaluate[label="evaluate.py"];
         parsing[label="parsing.py"];
+        factory[label="factory.py"];
+        random[label="modified_random.py"];
 
         // evaluate -> boolean_circuit
         // parsing -> boolean_circuit
